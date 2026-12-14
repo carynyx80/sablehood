@@ -18,7 +18,7 @@ function walk(dir) {
   });
 }
 
-const brandName = new RegExp(["Sable", "hold"].join(""), "i");
+const brandName = new RegExp(["Sable", "ho(?:l|o)d"].join(""), "i");
 const banned = [
   "unhackable",
   "military-grade",

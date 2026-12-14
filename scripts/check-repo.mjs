@@ -26,7 +26,7 @@ const isTest = (p) => /(^|[\\/])(test|tests|e2e|__tests__)[\\/]|\.(test|spec)\.[
 // 1. Banned words: everywhere user-facing (apps, packages/config, docs except the spec and this guide).
 const BANNED = [/unhackable/i, /military-grade/i, /\bguaranteed\b/i, /risk-free/i, /trustless bridge/i, /\binsured\b/i, /passive income/i, /APY guaranteed/i];
 const bannedScope = [...walk(join(ROOT, "apps")), ...walk(join(ROOT, "packages/config"))]
-  .filter((p) => !isTest(p));
+  .filter((p) => !isTest(p) && !/[\\/]scripts[\\/]check-[^\\/]+$/.test(p));
 for (const f of bannedScope) {
   const txt = readFileSync(f, "utf8");
   for (const re of BANNED) {
@@ -53,7 +53,7 @@ for (const f of appSrc) {
   const r = rel(f);
   if (r.split(sep).includes("config") || r.endsWith(".mdx") || r.endsWith(".md")) continue;
   const txt = readFileSync(f, "utf8").replace(/sablehold\/v1\/[a-z-]+/g, "").replace(/@sablehold\//g, "");
-  if (/Sablehold|sbSATS/.test(txt)) errors.push(`brand literal outside config in ${r}`);
+  if (/Sablehold|Sablehood|sbSATS/.test(txt)) errors.push(`brand literal outside config in ${r}`);
 }
 
 // 4. E2E wallet code must not be in a production web build.

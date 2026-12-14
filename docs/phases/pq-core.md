@@ -28,7 +28,7 @@ export PATH=/root/.foundry/bin:$PATH
 pnpm install && pnpm --filter @sablehold/wots build        # the ffi signer imports packages/wots/dist
 cd packages/contracts
 
-forge build --offline --ast                                  # --ast: see "check-opcodes" below
+forge build --offline --ast --force                          # --ast (+ --force if out/ is cached): see "check-opcodes" below
 forge test --offline                                         # default profile, no ffi
 FOUNDRY_PROFILE=ffi forge test --offline                     # everything, with real TS signatures via vm.ffi
 FOUNDRY_PROFILE=ffi FOUNDRY_FUZZ_RUNS=1000 FOUNDRY_INVARIANT_RUNS=64 \
@@ -136,7 +136,7 @@ No deployment file and no `docs/build-hashes.json` were committed. Nothing is de
 
 - **check-opcodes needs ASTs.** `scripts/check-opcodes.mjs` selects artifacts by `art.ast.absolutePath`. Plain
   `forge build --offline` artifacts in this repo have no `ast` key, so the script reports "0 deployed contracts
-  clean" and passes vacuously. Run `forge build --offline --ast` first (CI should do the same, or set `ast = true`).
+  clean" and passes vacuously. Run `forge build --offline --ast --force` first (`--force` because a cached build without ASTs is otherwise reused; CI should do the same, or set `ast = true`).
   `build-hashes.mjs` also uses the ASTs, to name immutables.
 - `deployments/` must exist before running the deploy script, because forge's fs permission check refuses to create it.
 - The deploy script cannot know tx hashes during execution. `build-hashes.mjs --update-deployment` fills them in from

@@ -1,0 +1,36 @@
+{
+  "name": "@sablehold/btc-watcher",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bitcoin watcher: Bitcoin Core RPC + a second Esplora-style source, compared; headers, deposits, payouts; operator registerScript. Exports the two-source clients (./sources).",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "exports": {
+    "./sources": "./src/sources/index.ts"
+  },
+  "scripts": {
+    "build": "tsup",
+    "start": "node dist/main.js",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@sablehold/btc": "workspace:*",
+    "drizzle-orm": "^0.45.0",
+    "pg": "^8.13.1",
+    "viem": "^2.58.13",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.0",
+    "@sablehold/abi": "workspace:*",
+    "@sablehold/config": "workspace:*",
+    "@sablehold/indexer": "workspace:*",
+    "@sablehold/relayer": "workspace:*",
+    "@types/node": "^22.10.0",
+    "@types/pg": "^8.11.10",
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

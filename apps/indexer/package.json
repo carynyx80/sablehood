@@ -1,0 +1,43 @@
+{
+  "name": "@sablehold/indexer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Robinhood Chain log indexer (viem) into Postgres (Drizzle). Owns the database schema and migrations.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    "./schema": "./src/schema.ts",
+    "./db": "./src/db.ts",
+    "./kit": "./src/kit/index.ts"
+  },
+  "scripts": {
+    "build": "tsup",
+    "start": "node dist/main.js",
+    "migrate": "node dist/main.js migrate",
+    "reindex": "node dist/main.js reindex",
+    "db:generate": "drizzle-kit generate",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "test:integration": "vitest run test/anvil.integration.test.ts"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.0",
+    "pg": "^8.13.1",
+    "viem": "^2.58.13",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.0",
+    "@sablehold/abi": "workspace:*",
+    "@sablehold/btc": "workspace:*",
+    "@sablehold/config": "workspace:*",
+    "@types/node": "^22.10.0",
+    "@types/pg": "^8.11.10",
+    "drizzle-kit": "^0.31.0",
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

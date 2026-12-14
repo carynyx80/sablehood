@@ -1,0 +1,33 @@
+{
+  "fetchedAt": "2026-12-14",
+  "note": "Public repositories pinned by commit. extract_sources.py clones each at the commit, checks the sha256 of every file it reads, cross-verifies the data between sources and writes data/mainnet.json. No Bitcoin data API was used (none is reachable from the build environment).",
+  "repos": {
+    "bitcoin-core": { "url": "https://github.com/bitcoin/bitcoin", "commit": "65800c81b1aa85d1e5f4b0a9d515891d38cc1d15" },
+    "btcd": { "url": "https://github.com/btcsuite/btcd", "commit": "6097befacb9de3e10d25aa53bc5a3ddf5af2ead3" },
+    "bitcoinj": { "url": "https://github.com/bitcoinj/bitcoinj", "commit": "2e3122e47fca259373b162b4fd957e6b59f3bb69" },
+    "electrum": { "url": "https://github.com/spesmilo/electrum", "commit": "4eb224f4b74108cfde8151a175f6d25050bd4f56" },
+    "rust-bitcoin": { "url": "https://github.com/rust-bitcoin/rust-bitcoin", "commit": "f7fd0dfe53633420da5d21b656c6b904c7a34848" },
+    "summa-relays": { "url": "https://github.com/summa-tx/relays", "commit": "30704ab2c443a8a24bdb1228da1e453347f62d3b" },
+    "summa-bitcoin-spv": { "url": "https://github.com/summa-tx/bitcoin-spv", "commit": "fb2a61e7a941d421ae833789d97ed10d2ad79cfe" },
+    "bitcoinjs-lib": { "url": "https://github.com/bitcoinjs/bitcoinjs-lib", "commit": "213563ff6b6ee363541449ebc0f6927d4d556921" },
+    "bips": { "url": "https://github.com/bitcoin/bips", "commit": "c1adae92e056679a24d0849d46a9909e5f3cbf93" }
+  },
+  "files": {
+    "core-block413567": { "repo": "bitcoin-core", "path": "src/bench/data/block413567.raw" },
+    "core-pow-tests": { "repo": "bitcoin-core", "path": "src/test/pow_tests.cpp" },
+    "core-arith-tests": { "repo": "bitcoin-core", "path": "src/test/arith_uint256_tests.cpp" },
+    "core-kernel-tests": { "repo": "bitcoin-core", "path": "src/test/kernel/test_kernel.cpp" },
+    "core-key-io-valid": { "repo": "bitcoin-core", "path": "src/test/data/key_io_valid.json" },
+    "core-key-io-invalid": { "repo": "bitcoin-core", "path": "src/test/data/key_io_invalid.json" },
+    "btcd-blk-0-14131": { "repo": "btcd", "path": "blockchain/testdata/blk_0_to_14131.dat" },
+    "btcd-block277647": { "repo": "btcd", "path": "blockchain/testdata/277647.dat.bz2" },
+    "bitcoinj-checkpoints": { "repo": "bitcoinj", "path": "core/src/main/resources/org.bitcoin.production.checkpoints.txt" },
+    "electrum-checkpoints": { "repo": "electrum", "path": "electrum/chains/mainnet/checkpoints.json" },
+    "rust-bitcoin-block702861": { "repo": "rust-bitcoin", "path": "bitcoin/tests/data/mainnet_block_000000000000000000000c835b2adcaedc20fdf6ee440009c249452c726dafae.raw" },
+    "relays-headers-retarget": { "repo": "summa-relays", "path": "solidity/test/headersWithRetarget.json" },
+    "spv-test-vectors": { "repo": "summa-bitcoin-spv", "path": "testVectors.json" },
+    "bitcoinjs-block-fixtures": { "repo": "bitcoinjs-lib", "path": "test/fixtures/block.json" },
+    "bip32": { "repo": "bips", "path": "bip-0032.mediawiki" },
+    "bip350": { "repo": "bips", "path": "bip-0350.mediawiki" }
+  }
+}

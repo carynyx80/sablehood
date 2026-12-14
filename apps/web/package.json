@@ -1,0 +1,51 @@
+{
+  "name": "@sablehold/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "gen": "node scripts/bundle-deployments.mjs",
+    "predev": "pnpm gen",
+    "dev": "next dev",
+    "prebuild": "pnpm gen",
+    "build": "next build",
+    "start": "next start",
+    "pretypecheck": "pnpm gen",
+    "typecheck": "tsc --noEmit",
+    "pretest": "pnpm gen",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "screenshots": "node scripts/screenshots.mjs",
+    "check:src": "node scripts/check-src.mjs"
+  },
+  "dependencies": {
+    "@mdx-js/loader": "^3.1.0",
+    "@mdx-js/react": "^3.1.0",
+    "@next/mdx": "15.5.29",
+    "@rainbow-me/rainbowkit": "^2.2.11",
+    "@sablehold/config": "workspace:*",
+    "@tanstack/react-query": "^5.108.7",
+    "geist": "^1.10.0",
+    "motion": "^12.43.0",
+    "next": "15.5.29",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "remark-gfm": "^4.0.1",
+    "viem": "^2.58.13",
+    "wagmi": "^2.19.5",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "@playwright/test": "1.63.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/mdx": "^2.0.13",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

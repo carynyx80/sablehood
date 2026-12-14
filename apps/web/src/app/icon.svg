@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Logo mark">
+  <path d="M17 58V25a15 15 0 0 1 30 0v33z" fill="#1c1c22" stroke="#ece6da" stroke-opacity=".28" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M32 11.5V30M32 44.5V57" stroke="#e3b45f" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="32" cy="34.6" r="2.6" fill="#e3b45f"/>
+  <path d="M30.7 36.2 29.9 41.6h4.2l-.8-5.4z" fill="#e3b45f"/>
+</svg>

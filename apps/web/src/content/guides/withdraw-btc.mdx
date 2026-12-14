@@ -1,0 +1,18 @@
+This guide burns sats and receives BTC on Bitcoin.
+
+## Steps
+
+1. **Enter the amount** in sats or BTC, at least the minimum withdrawal.
+2. **Enter your Bitcoin address.** The app checks the network prefix and the checksum.
+3. **Set a fee cap.** The app shows a range from two fee sources. You receive the amount minus the actual fee, which never exceeds your cap.
+4. **Review and burn.** Your request is recorded on chain as pending.
+5. **Watch for the payout.** When the custodians pay, the payout is proven on chain and the request turns paid, with a link to the Bitcoin transaction.
+
+## If it is late
+
+A request older than the payout deadline is shown as overdue to everyone, and minting stops until it is paid.
+
+## What this does not protect against
+
+- Custodians who do not pay. Lateness becomes visible; it is not prevented.
+- A wrong address you typed correctly. Bitcoin payments cannot be reversed.

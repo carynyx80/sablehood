@@ -1,0 +1,12 @@
+This guide protects a margin account with a one-time hash key. Read [Margin quantum mode](/docs/margin-quantum-mode) first.
+
+## Steps
+
+1. **Create a key tree** for the perps contract. The same recovery phrase can serve, since trees are bound to the contract address.
+2. **Set the root.** Quantum mode is now on, permanently, for this account.
+3. **Withdraw with your key** when you need collateral out. The key meter shows margin-key usage.
+
+## What this does not protect against
+
+- Someone with your wallet key opening or closing positions.
+- A missed 14-day exit.

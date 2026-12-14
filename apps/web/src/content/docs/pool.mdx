@@ -1,0 +1,23 @@
+The pool is the counterparty to every perps trade. **When traders win, the pool loses.** (spec §7.4)
+
+## Shares
+
+You deposit sats and receive pool shares at the current net asset value. NAV counts assets plus unrealised trader losses, minus unrealised trader gains up to their caps.
+
+## Withdrawals queue
+
+A withdrawal request becomes claimable after a cooldown, 48 hours by default, at the NAV then, and only up to assets not reserved for open positions. This stops liquidity providers from leaving just ahead of known losses.
+
+## Solvency by construction
+
+Every position's maximum payout is reserved when it opens, and opening is refused if reserved assets would exceed the utilisation cap (80% by default). So the pool can always pay every capped profit.
+
+## History, not promises
+
+The pool screen will show realised history only: fees, funding, trader results and bad debt, by period, from chain events. It will never show a forward-looking rate.
+
+## What this does not protect against
+
+- Losing money when traders win.
+- Bad debt from gaps and failed liquidations.
+- Waiting through the cooldown while losses accrue.

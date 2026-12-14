@@ -1,0 +1,5 @@
+/src/generated/
+/test-results/
+/playwright-report/
+/.next/
+tsconfig.tsbuildinfo

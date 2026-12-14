@@ -1,0 +1,25 @@
+This guide sets up a vault account. Allow ten minutes, and have paper ready for your recovery phrase.
+
+## Before you start
+
+- Use a wallet you control, on a device you trust.
+- Check that the [status screen](/status) shows the vault as deployed on your network, and that the contracts match those on the [contracts screen](/contracts).
+
+## Steps
+
+1. **Open the [vault](/vault) and connect your wallet.** The app reads your account state from two RPC endpoints. If they disagree, signing stays blocked.
+2. **Create a key tree.** The app generates a 24-word recovery phrase on your device and builds 1,024 one-time keys in the background. Progress is shown as it runs.
+3. **Write the phrase down.** On paper, in order. The app asks you to confirm a few words.
+4. **Set a password for the encrypted copy** kept on this device. It protects the local copy only; the phrase is the real backup.
+5. **Register your root.** One wallet transaction stores the root on chain. A root can belong to one account, ever.
+6. **Deposit.** Approve the exact amount, then deposit. Only you can deposit into your own account.
+
+## Check
+
+- The key meter shows 1,024 unused keys.
+- Your balance on the vault screen matches the amount that left your wallet, less any fee charged by the token itself.
+
+## What this does not protect against
+
+- Losing the phrase and the device together. Your wallet can still exit after 14 days, and that closes the account.
+- Someone photographing your phrase.

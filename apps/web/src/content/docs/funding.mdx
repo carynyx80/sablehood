@@ -1,0 +1,22 @@
+Funding moves value between longs and shorts so that open interest stays balanced. It is continuous and skew-based (spec §7.2).
+
+## The rate
+
+The rate per second is proportional to the imbalance between long and short open interest, divided by a skew scale, and clamped to a maximum. When longs outweigh shorts the rate is positive and longs pay shorts.
+
+## Accrual
+
+A cumulative funding index updates on every interaction and at least hourly through keeper pokes. A position owes its notional times the change in the index since it opened.
+
+## Zero-sum
+
+Funding is paid between traders. The pool takes the imbalanced side, so the total paid equals the total received, and any rounding dust goes to the pool.
+
+## Borrow fee
+
+Separately, positions pay a borrow fee to the pool, growing with utilisation: the share of pool assets reserved for open positions.
+
+## What this does not protect against
+
+- Funding that persists for a long time and erodes a position.
+- A rate that changes quickly when large positions open on one side.

@@ -1,0 +1,25 @@
+This page answers one question per part: who could take your money, and what limits them. It mirrors the trust table in the build specification (spec §1.4).
+
+<TrustTable />
+
+## Vault
+
+Nobody can move vault funds without your one-time key. With only your wallet key, the most anyone can do is start an exit that waits 14 days in public and can be cancelled. An executed exit closes the account for good, so a thief cannot register a fresh key tree and drain the rest (spec §4.1, Appendix Q7.2).
+
+## Sats and the bridge
+
+Sats are minted only against Bitcoin payments proven on chain. The BTC itself is held by a custodian signer set, 2-of-3 by default. That is a trust assumption, and the interface says so on every bridge screen with a badge that never goes away (spec §6.1).
+
+## Pool and perps
+
+Losses here come from bad prices, bad parameters or bugs. Two price sources, staleness and market-hours checks, circuit breakers, and profit caps reserved at open all reduce that risk (spec §7.3).
+
+## Admin
+
+The governor can adjust bounded risk parameters, pause new risk and swap oracle adapters. Each action needs a multisig, a guardian WOTS+ signature and a timelock. It cannot move balances or mint (spec §8).
+
+## What this does not protect against
+
+- Collusion of enough bridge custodians.
+- A governor that acts within its bounds but against your interest, if you do not watch the timelock queue.
+- Contract bugs in any part, since nothing here is audited yet.

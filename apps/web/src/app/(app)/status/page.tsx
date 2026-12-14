@@ -1,0 +1,101 @@
+import { CHAINS, DEX, MARKETS, STOCK_TOKENS, TOKENS, copy, type Sourced } from "@/config";
+import { ApiStatus } from "@/components/status/ApiStatus";
+import { RpcHealth } from "@/components/status/RpcHealth";
+import { Badge } from "@/components/ui/Badge";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { SourceTag } from "@/components/ui/SourceTag";
+import { activeChainConfig } from "@/lib/chains";
+import { getDeployment } from "@/lib/deployments";
+import { shortAddress } from "@/lib/format";
+import { pageMeta } from "@/lib/metadata";
+import { requireGate } from "@/lib/stage";
+
+export const metadata = pageMeta("status", "/status");
+
+interface Row {
+  item: string;
+  value: string;
+  src: Pick<Sourced<unknown>, "verified" | "sourceUrl" | "asOf" | "vItem"> | null;
+}
+
+function configRows(): Row[] {
+  const R = copy.status.rows;
+  const rows: Row[] = [];
+  for (const c of Object.values(CHAINS)) {
+    rows.push({ item: `${c.name} · ${R.chainId}`, value: String(c.id), src: c.publicRpc });
+    rows.push({ item: `${c.name} · ${R.rpc}`, value: c.publicRpc.value, src: c.publicRpc });
+    rows.push({ item: `${c.name} · ${R.explorer}`, value: c.explorer.value, src: c.explorer });
+  }
+  for (const [id, list] of Object.entries(TOKENS))
+    for (const t of list) rows.push({ item: `${CHAINS[Number(id)]?.name ?? id} · ${t.symbol}`, value: shortAddress(t.address.value), src: t.address });
+  for (const [id, list] of Object.entries(MARKETS))
+    for (const m of list)
+      rows.push({
+        item: `${CHAINS[Number(id)]?.name ?? id} · ${R.feed(m.id)}`,
+        value: m.primaryFeed ? shortAddress(m.primaryFeed.value) : "—",
+        src: m.primaryFeed ?? { verified: false, sourceUrl: "", asOf: "", vItem: "V13" },
+      });
+  for (const [id, list] of Object.entries(STOCK_TOKENS))
+    rows.push({ item: `${CHAINS[Number(id)]?.name ?? id} · ${R.allowlist}`, value: String(list.length), src: list.length ? list[0]!.address : { verified: false, sourceUrl: "", asOf: "", vItem: "V5" } });
+  for (const [id, list] of Object.entries(DEX))
+    rows.push({ item: `${CHAINS[Number(id)]?.name ?? id} · ${R.venues}`, value: String(list.length), src: list.length ? list[0]!.factory : { verified: false, sourceUrl: "", asOf: "", vItem: "V19" } });
+  return rows;
+}
+
+export default function StatusPage() {
+  requireGate(1);
+  const s = copy.status;
+  const deployment = getDeployment();
+  const rows = configRows();
+  return (
+    <>
+      <PageHeader title={s.title} lead={s.lead} />
+      <div className="grid gap-6">
+        <ApiStatus />
+        <RpcHealth />
+        <section className="card overflow-hidden" aria-labelledby="dep-title">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-4">
+            <h2 id="dep-title" className="font-display text-2xl text-bone">
+              {s.deploymentsTitle}
+            </h2>
+            {deployment ? (
+              <Badge tone="frost" dot>
+                {Object.keys(deployment.contracts).length} · {activeChainConfig.name}
+              </Badge>
+            ) : (
+              <Badge tone="lamp" dot>
+                {copy.notDeployed.title}
+              </Badge>
+            )}
+          </div>
+        </section>
+        <section className="card overflow-hidden" aria-labelledby="cfg-title" data-testid="config-verification">
+          <div className="border-b border-seam px-5 py-4">
+            <h2 id="cfg-title" className="font-display text-2xl text-bone">
+              {s.configTitle}
+            </h2>
+            <p className="mt-1 text-sm text-ash">{s.configNote}</p>
+          </div>
+          <ul className="divide-y divide-[#ffffff12]">
+            {rows.map((r) => (
+              <li key={r.item} className="grid gap-2 px-5 py-3 md:grid-cols-[1.2fr_1fr_1.4fr] md:items-center">
+                <span className="text-sm text-bone">{r.item}</span>
+                <span className="font-mono text-xs break-all text-ash">{r.value}</span>
+                <span>
+                  {r.src && r.src.sourceUrl ? (
+                    <SourceTag s={r.src} />
+                  ) : (
+                    <Badge tone="lamp" dot>
+                      {copy.badges.unverified}
+                      {r.src?.vItem ? ` · ${r.src.vItem}` : ""}
+                    </Badge>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </>
+  );
+}

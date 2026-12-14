@@ -1,0 +1,25 @@
+The spot desk swaps Stock Tokens against WETH, USDG or ETH through existing on-chain pools. Your wallet calls the venue's router directly.
+
+## Before you start
+
+- Read the issuer's own disclaimer, linked on the [spot desk](/spot). Stock Tokens are not offered to US persons and are restricted elsewhere.
+- The desk only quotes tokens and venues verified against official sources. If it shows that no verified liquidity exists yet, there is nothing to trade.
+
+## Steps
+
+1. **Choose the pair and amount.** The desk finds pools for routes of up to two hops and quotes each one on chain.
+2. **Read the quote.** Route, price impact against the pool's current price, and the minimum you will receive.
+3. **Set slippage.** The default is 0.5%. Anything above 1% is flagged. The minimum received is always set on the transaction.
+4. **Check the reference price.** If the pool price differs from the oracle price by more than 3%, the desk asks you to confirm.
+5. **Approve the exact amount.** Never unlimited by default.
+6. **Swap.** The transaction expires after 10 minutes if not mined.
+
+## Check
+
+The amount received is at least the minimum shown, in your wallet, after the transaction confirms.
+
+## What this does not protect against
+
+- Thin pools: a quote can be honest and still poor.
+- Prices outside market hours, which may reflect the last close.
+- The token issuer's own restrictions on who can hold or transfer.

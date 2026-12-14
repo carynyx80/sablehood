@@ -1,0 +1,29 @@
+The bridge turns BTC on Bitcoin into sats on Robinhood Chain, one token unit per satoshi. It is **custodial**. This page says exactly what that means (spec §6).
+
+## Who holds the BTC
+
+A custodian signer set holds every deposited bitcoin, 2-of-3 by default, with keys on separate hardware held by separate people. If enough of them collude or are compromised, deposited BTC can be stolen. Nothing on Robinhood Chain can prevent that.
+
+## What the contracts do check
+
+Sats are minted only for a Bitcoin payment proven on chain: a header chain with enough work, a Merkle proof of the transaction, an output paying exactly your registered deposit script, and enough confirmations (6 by default). Each output can be minted once.
+
+Minting is also limited by a per-deposit cap, a rolling 24-hour limit and a global supply cap. Over-cap deposits are not minted; they are marked for refund on Bitcoin. When reserves fall short, or any withdrawal is overdue, minting stops and deposits queue.
+
+## Your deposit address
+
+Each account gets its own address, derived from three published keys. The app derives it again in your browser and refuses to show it if the result differs from the script registered on chain.
+
+## Withdrawals
+
+You burn sats and name a Bitcoin address and a fee cap. The request is recorded on chain. When the custodians pay, the payout is proven on chain as well. A request older than the payout deadline (24 hours by default) is shown as overdue to everyone.
+
+## Pause
+
+A pause guardian can stop minting and new withdrawal requests at once. It cannot touch balances, cancel pending withdrawals, mint or burn. Unpausing goes through the governor, and a pause expires by itself after 14 days unless renewed.
+
+## What this does not protect against
+
+- Theft by enough custodians. This is the central trust assumption.
+- Slow or missing payouts. They become visible; they are not prevented.
+- A Bitcoin reorganisation deeper than the confirmation requirement.

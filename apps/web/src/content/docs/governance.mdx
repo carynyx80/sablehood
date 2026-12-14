@@ -1,0 +1,21 @@
+The governor is the only admin in the system, and its reach is deliberately small. Every action needs three things: a multisig proposal, a guardian WOTS+ signature, and a timelock (spec §8).
+
+## The path of a proposal
+
+1. The multisig proposes a target and calldata.
+2. A guardian signs the proposal digest with a one-time key from a separate tree, held by a different person on a different device.
+3. The proposal waits out the timelock: 48 hours by default, 24 hours for unpausing the bridge.
+4. Anyone can execute it once the timelock has passed. The multisig or the guardian can cancel it at any time before.
+
+## What it can change
+
+Bounded risk parameters, oracle adapters and market-hours calendars, bridge caps, limits and the unpause, the list of reserve scripts, the fee recipient, and adding a market or setting it close-only. Every parameter has hard bounds written into the contracts; a proposal outside them reverts.
+
+## What it can never touch
+
+The vault: it has no admin at all. User balances. Minting. These limits are enforced by a target and selector allowlist fixed at deploy time.
+
+## What this does not protect against
+
+- A multisig and guardian who agree to act against users within the bounds. The timelock gives you time to leave; it does not stop them.
+- Not watching the queue. Pending proposals and their decoded calldata will be shown on the contracts screen once the governor is deployed.

@@ -1,0 +1,20 @@
+Quantum mode gives a margin account the same protection as the vault: collateral can leave only with your wallet and a one-time hash key (spec §4.2).
+
+## Turning it on
+
+Setting a root on the perps contract turns quantum mode on for that account. It cannot be turned off; it can be rotated. Seeds bind the contract address, so the same recovery phrase gives an unrelated key tree here and in the vault.
+
+## Ways out
+
+With quantum mode on, collateral leaves the margin account in two ways only: a withdrawal signed by your wallet and a one-time key, to any address; or a 14-day wallet-only exit, which needs no open positions and closes the account for good.
+
+There is no wallet-only shortcut into the vault. The vault accepts only self-deposits, so funds would pass through a possibly compromised wallet first. The normal route is withdraw with key, then deposit to the vault.
+
+## Trading stays fast
+
+Opening, closing and changing orders use the wallet alone. Closing cannot move funds out, so it does not need the hash key.
+
+## What this does not protect against
+
+- Trading losses caused by someone with your wallet key. They can open and close positions.
+- A missed 14-day exit on the margin account, exactly as with the vault.

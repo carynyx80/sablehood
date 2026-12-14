@@ -1,0 +1,19 @@
+Proof of reserves compares the BTC the custodians hold with the sats in circulation plus withdrawals still owed (spec §6.3).
+
+## How an attestation is made
+
+Every 10 minutes by default, a reserves job sums the confirmed outputs of every reserve script from two independent Bitcoin sources. If both agree, it posts the total, the Bitcoin block it was read at, and a Merkle root of the sorted output list. The full list is published, so anyone can recompute the total and the root.
+
+## What the contract checks
+
+Reserves count as healthy only when the attested total covers sats supply plus unpaid withdrawals, the attested block is in the relay's best chain with enough confirmations, and the attestation is no older than 2 hours by default. If any check fails, minting stops.
+
+## What an attestation cannot prove
+
+The contract can check that the block is real. It cannot check that the listed outputs exist and are unspent, because Bitcoin has no UTXO-set commitment a contract can read. That is why every reserve output links to two public explorers: you can check each one yourself.
+
+## What this does not protect against
+
+- A reserves job that lists outputs it does not control. Check the descriptor and the outputs.
+- Funds moved after an attestation and before the next one.
+- Theft by the custodians, which reserves reveal after the fact rather than prevent.

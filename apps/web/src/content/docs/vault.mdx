@@ -1,0 +1,29 @@
+The vault holds ETH, WETH, USDG and Stock Tokens, and from stage 2 also sats. Moving anything out normally needs two signatures from unrelated maths: your wallet's, and one unused WOTS+ key (spec §4.1, Appendix Q7.2).
+
+## Setting up
+
+You create a key tree from a 24-word recovery phrase on your device. The tree's root is stored on chain with `setRoot`. A root can be registered by one account, ever. Deposits require a root, and only you can deposit into your own account.
+
+## Withdrawing
+
+A withdrawal names the token, recipient, amount and the one-time key used. The key signs a digest that binds all of those, the chain id and the vault address. The vault marks the key as used before verifying, and reverts the whole call on a bad signature.
+
+## Rotating
+
+Rotation moves you to a new tree. It is signed by one key from the old tree and one from the new tree. The old root is retired forever, and any pending exit is cleared.
+
+## The wallet-only exit
+
+If your key backup is lost, your wallet alone can request an exit. It unlocks after 14 days and stays executable for 7 more. Anyone holding an unused one-time key of yours can cancel it; the signature itself is the permission, so a friend or a relay can submit it.
+
+When an exit executes, it moves every token to the chosen address and **closes the account permanently**. Without this, a thief with only the wallet key could get one exit through, register their own tree, and drain the rest at once (spec §4.1).
+
+## Fees and admin
+
+There is no fee, no pause and no admin over balances. The vault's owner can only sweep tokens sent to the contract by mistake, beyond what accounts hold.
+
+## What this does not protect against
+
+- A thief who holds both your wallet key and your recovery phrase.
+- Missing a pending exit for 14 days. Watch the exit alarm, or ask someone to watch for you.
+- Tokens whose own contracts misbehave: fee-on-transfer tokens are credited what arrived, and rebasing tokens are not supported.

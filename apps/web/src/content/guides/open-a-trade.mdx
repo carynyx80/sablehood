@@ -1,0 +1,18 @@
+This guide opens a perps position. Read [Perps maths](/docs/perps-math) and [Liquidations](/docs/liquidations) first.
+
+## Steps
+
+1. **Choose a market** and read its status pill: Open, Close-only with a reason, or Frozen.
+2. **Deposit collateral** in sats.
+3. **Set side, collateral and leverage.** The ticket shows size, liquidation price, fees including any skew fee, and the maximum payout.
+4. **Set an acceptable price.** If the fresh oracle price is worse, the order is cancelled and your collateral returned.
+5. **Submit.** The order is requested, waits for a fresh price, then executes or cancels with a reason.
+
+## Check
+
+The position appears with its liquidation distance bar. Watch it; it turns amber as the distance shrinks.
+
+## What this does not protect against
+
+- Losing all collateral.
+- Stock gaps between sessions.

@@ -13,6 +13,7 @@
   "devDependencies": {
     "turbo": "^2.3.3",
     "typescript": "^5.7.2",
-    "prettier": "^3.4.2"
+    "prettier": "^3.4.2",
+    "viem": "^2.58.13"
   }
 }

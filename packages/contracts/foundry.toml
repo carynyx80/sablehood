@@ -32,3 +32,9 @@ depth = 128
 
 [fmt]
 line_length = 120
+
+# Tests that need real WOTS+ signatures from the TypeScript signer (packages/wots/bin/sign.mjs via vm.ffi).
+# Build the signer first: `pnpm -C packages/wots build`. Run: `FOUNDRY_PROFILE=ffi forge test --offline`.
+# The default profile keeps ffi off; ffi suites skip themselves there.
+[profile.ffi]
+ffi = true

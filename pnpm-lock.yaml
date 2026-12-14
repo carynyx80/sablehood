@@ -17,6 +17,9 @@ importers:
       typescript:
         specifier: ^5.7.2
         version: 5.9.3
+      viem:
+        specifier: ^2.58.13
+        version: 2.58.13(typescript@5.9.3)
 
   packages/btc:
     dependencies:

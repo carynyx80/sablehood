@@ -30,7 +30,9 @@ for (const dir of readdirSync(OUT)) {
   for (const f of readdirSync(join(OUT, dir))) {
     if (!f.endsWith(".json")) continue;
     const art = JSON.parse(readFileSync(join(OUT, dir, f), "utf8"));
-    const srcPath = art?.ast?.absolutePath ?? "";
+    const target = art?.metadata?.settings?.compilationTarget ?? {};
+    const srcPath = Object.keys(target)[0] ?? art?.ast?.absolutePath ?? "";
+    if (Object.values(target)[0] && `${Object.values(target)[0]}.json` !== f) continue;
     if (!srcPath.startsWith(SRC_PREFIX)) continue;
     const hex = art?.deployedBytecode?.object;
     if (!hex || hex === "0x") continue;
@@ -39,5 +41,6 @@ for (const dir of readdirSync(OUT)) {
     if (hits.length) { bad++; console.error(`${srcPath}:${f} ${hits.map(([o, i]) => `${o}@${i}`).join(", ")}`); }
   }
 }
+if (n === 0) { console.error("check-opcodes: no contract artifacts under src/ found — refusing to pass vacuously"); process.exit(2); }
 if (bad) process.exit(1);
 console.log(`check-opcodes: ${n} deployed contracts clean (no DELEGATECALL / SELFDESTRUCT)`);

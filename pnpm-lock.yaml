@@ -156,6 +156,61 @@ importers:
         specifier: ^2.1.8
         version: 2.1.9(@types/node@22.20.8)
 
+  apps/reserves:
+    dependencies:
+      '@sablehold/btc':
+        specifier: workspace:*
+        version: link:../../packages/btc
+      drizzle-orm:
+        specifier: ^0.45.0
+        version: 0.45.4(@electric-sql/pglite@0.3.16)(@types/pg@8.23.1)(pg@8.23.1)
+      pg:
+        specifier: ^8.13.1
+        version: 8.23.1
+      viem:
+        specifier: ^2.58.13
+        version: 2.58.13(typescript@5.9.3)(zod@3.25.76)
+      zod:
+        specifier: ^3.25.76
+        version: 3.25.76
+    devDependencies:
+      '@electric-sql/pglite':
+        specifier: ^0.3.0
+        version: 0.3.16
+      '@noble/hashes':
+        specifier: ^2.0.0
+        version: 2.5.0
+      '@sablehold/abi':
+        specifier: workspace:*
+        version: link:../../packages/abi
+      '@sablehold/btc-watcher':
+        specifier: workspace:*
+        version: link:../btc-watcher
+      '@sablehold/config':
+        specifier: workspace:*
+        version: link:../../packages/config
+      '@sablehold/indexer':
+        specifier: workspace:*
+        version: link:../indexer
+      '@sablehold/relayer':
+        specifier: workspace:*
+        version: link:../relayer
+      '@types/node':
+        specifier: ^22.10.0
+        version: 22.20.8
+      '@types/pg':
+        specifier: ^8.11.10
+        version: 8.23.1
+      tsup:
+        specifier: ^8.3.5
+        version: 8.5.1(postcss@8.5.35)(tsx@4.23.16)(typescript@5.9.3)
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+      vitest:
+        specifier: ^2.1.8
+        version: 2.1.9(@types/node@22.20.8)
+
   packages/abi:
     dependencies:
       zod:

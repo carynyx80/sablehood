@@ -1,4 +1,4 @@
-# Phase: WOTS+ cross-language lock (Python ref + KATs + `@sablehold/wots`)
+# Phase: WOTS+ cross-language lock (Python ref + KATs + `@sablehood/wots`)
 
 Stage 1, build phase 2 (section 18): Python WOTS+ reference, known-answer tests, TypeScript library.
 The Solidity `WotsVerifier` is a separate workstream; it consumes the files in `kat/` and `packages/wots/bin/sign.mjs`.
@@ -13,11 +13,11 @@ The Solidity `WotsVerifier` is a separate workstream; it consumes the files in `
 | `kat/wots.json` | 12 trees, 288 full signatures, 120 corrupted vectors, 3 sanity vectors (Q10.2). |
 | `kat/proof-vectors.json` | Exactly 28 vectors for /proof (Q10.3). |
 | `kat/digests.json` | Tag hashes and withdraw/rotate/cancel (Q6) plus margin-withdraw/margin-rotate/margin-cancel/governor (section 4.4) digests, with inputs and the full `abi.encode` bytes. |
-| `packages/wots/` | `@sablehold/wots`: TS strict, ESM, built with `tsc` to `dist/`. |
-| `packages/wots/src/worker.ts` | Web Worker entry (`new Worker(new URL("@sablehold/wots/worker", import.meta.url), {type: "module"})`); `buildTreeInWorker()` is the main-thread client. |
+| `packages/wots/` | `@sablehood/wots`: TS strict, ESM, built with `tsc` to `dist/`. |
+| `packages/wots/src/worker.ts` | Web Worker entry (`new Worker(new URL("@sablehood/wots/worker", import.meta.url), {type: "module"})`); `buildTreeInWorker()` is the main-thread client. |
 | `packages/wots/bin/sign.mjs` | Node CLI for Foundry `vm.ffi`. |
 
-### `@sablehold/wots` exports (Q9)
+### `@sablehood/wots` exports (Q9)
 - `digits(m)`, `checksum`, `adrs(fields)`, `adrsBigInt`, `deriveSeeds(M, chainId, vault, epoch)`, `ctxBytes`
 - `buildTree(seeds, onProgress)` → `{root, merkleRoot, pubSeed, nodes}`; `treeFromNodes(pubSeed, nodes, expectedRoot?)` rebuilds and re-validates a persisted tree; `treeNode(tree, h, i)`
 - `sign(tree, skSeed, leaf, m)` (pure), `verify(m, root, leaf, sig)` (never throws)
@@ -49,9 +49,9 @@ cd packages/wots-ref && python3 -m venv .venv && .venv/bin/pip install -r requir
 packages/wots-ref/.venv/bin/python packages/wots-ref/gen_kat.py   # ~24 s wall with 4 worker processes
 
 # TypeScript
-pnpm --filter @sablehold/wots build          # tsc -p tsconfig.build.json → dist/
-pnpm --filter @sablehold/wots typecheck      # clean
-pnpm --filter @sablehold/wots test           # builds, then vitest: 11 files, 147 tests passed (~15 s)
+pnpm --filter @sablehood/wots build          # tsc -p tsconfig.build.json → dist/
+pnpm --filter @sablehood/wots typecheck      # clean
+pnpm --filter @sablehood/wots test           # builds, then vitest: 11 files, 147 tests passed (~15 s)
 ```
 
 The Vitest suites cover:
@@ -99,8 +99,8 @@ The Vitest suites cover:
 
 ## Spec ambiguities and how they were resolved (Python and TS agree on all)
 
-1. **Q10.2 `k` in `keccak256("sablehold kat digest " ‖ u32(k))`.** The spec does not define `k`. Here `k` is the leaf being signed, so the "keccak" digest differs per leaf. This is recorded in `kat/wots.json` `meta.digestFormula`.
-2. **Trailing spaces.** The KAT tags are used exactly as written in Q10.2, with the trailing space: `"sablehold kat master "` and `"sablehold kat digest "`.
+1. **Q10.2 `k` in `keccak256("sablehood kat digest " ‖ u32(k))`.** The spec does not define `k`. Here `k` is the leaf being signed, so the "keccak" digest differs per leaf. This is recorded in `kat/wots.json` `meta.digestFormula`.
+2. **Trailing spaces.** The KAT tags are used exactly as written in Q10.2, with the trailing space: `"sablehood kat master "` and `"sablehood kat digest "`.
 3. **`kat/wots.json` shape.** It has a flat `trees` array, a flat `signatures` array and a flat `corrupted` array, which keeps parsing simple in Foundry and TS.
    - Tree order is masterIndex → chainId → epoch.
    - Large numbers are never emitted as JSON numbers.
@@ -130,7 +130,7 @@ The Vitest suites cover:
 11. **Digest function signatures.** They take one object: `{vault, chainId, account, ...}` for vault digests and `{perps, ...}` for margin digests.
 12. **`bin/sign.mjs`.**
     - It imports `../dist`, so build first.
-    - It caches only public tree nodes, under `<os.tmpdir()>/sablehold-wots-cache/<keccak(skSeed‖pubSeed)>.nodes`, and re-validates every internal node when it loads them.
+    - It caches only public tree nodes, under `<os.tmpdir()>/sablehood-wots-cache/<keccak(skSeed‖pubSeed)>.nodes`, and re-validates every internal node when it loads them.
     - It uses no ledger and is for public test seeds only.
 
 ## Not done here / handed to other workstreams

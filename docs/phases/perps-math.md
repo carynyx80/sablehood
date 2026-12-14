@@ -9,8 +9,8 @@ orders, liquidations, PqGuard) is a later phase — see `docs/perps-integration.
 |---|---|
 | Normative math spec (units, scales, per-formula rounding) | `packages/perps-ref/SPEC.md` |
 | Python Decimal reference (80 digits) + independent integer cross-check | `packages/perps-ref/perps_ref/math.py` |
-| KAT generator (seed `sablehold/v1/perps-kat`, 506 cases) | `packages/perps-ref/gen_kat.py` → `kat/perps.json` |
-| TS bigint port `@sablehold/perps-math` | `packages/perps-math/` |
+| KAT generator (seed `sablehood/v1/perps-kat`, 506 cases) | `packages/perps-ref/gen_kat.py` → `kat/perps.json` |
+| TS bigint port `@sablehood/perps-math` | `packages/perps-math/` |
 | Solidity library (OZ `mulDiv`, explicit rounding) | `packages/contracts/src/perps/PerpsMath.sol` |
 | Bounded risk parameters + market registry | `packages/contracts/src/perps/SableRiskConfig.sol` |
 | Oracle adapter (staleness, divergence, market hours, gap band, breaker, sequencer, corporate action) | `packages/contracts/src/perps/SableOracle.sol` |
@@ -32,7 +32,7 @@ accumulators and side pnl for NAV.
 
 ```
 packages/perps-ref/.venv/bin/python -m pytest -q packages/perps-ref        # 9 passed
-pnpm --filter @sablehold/perps-math build && pnpm --filter @sablehold/perps-math test   # 510 passed
+pnpm --filter @sablehood/perps-math build && pnpm --filter @sablehood/perps-math test   # 510 passed
 cd packages/contracts && forge test --offline --match-path 'test/perps/*'  # 75 passed (6 suites)
 ```
 

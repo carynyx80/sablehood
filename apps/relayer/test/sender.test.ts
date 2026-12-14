@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { TxSender, gweiToWei } from "../src/tx/sender";
 import { NonceManager } from "../src/tx/nonce";
 import { KeyedRateLimiter, TokenBucket } from "../src/tx/rate-limit";
-import { createLogger } from "@sablehold/indexer/kit";
+import { createLogger } from "@sablehood/indexer/kit";
 import { FakeTxChain } from "./fake-tx-chain";
 
 const log = createLogger("test", { sink: () => undefined });

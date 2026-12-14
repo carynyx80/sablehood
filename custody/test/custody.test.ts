@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import * as btc from "@scure/btc-signer";
 import { HDKey } from "@scure/bip32";
-import { deriveDepositAddress } from "@sablehold/btc";
+import { deriveDepositAddress } from "@sablehood/btc";
 import { buildPayout } from "../src/build";
 import { checkPayoutPsbt } from "../src/check";
 import { Refusal, type PayoutPlan, type PendingFile, type ReserveUtxo } from "../src/types";

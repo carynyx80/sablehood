@@ -26,5 +26,5 @@ Shared interfaces: `packages/contracts/src/interfaces/` (`IWotsVerifier.sol`, `I
 - Never guess a [VERIFY] value. Log in `docs/verification-log.md`.
 - No `TODO`, `FIXME`, `mock`, `dummy`, `lorem` in `apps/*/src` or contract `src/`. Mocks only in test files.
 - The literal brand name only in `packages/config`, MDX content, docs.
-- Crypto tags `sablehold/v1/...` are frozen constants.
+- Crypto tags `sablehood/v1/...` are frozen constants.
 - Banned words: unhackable, military-grade, guaranteed, risk-free, trustless bridge, insured, passive income, APY guaranteed.

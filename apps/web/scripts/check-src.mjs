@@ -44,7 +44,7 @@ for (const f of files) {
   const allowBrand = rel.startsWith("src/config/") || f.endsWith(".mdx");
   lines.forEach((line, i) => {
     const at = `${rel}:${i + 1}`;
-    if (!allowBrand && brandName.test(line.replace(/@sablehold\//gi, ""))) problems.push(`${at} brand name literal: ${line.trim()}`);
+    if (!allowBrand && brandName.test(line.replace(/@sablehood\//gi, ""))) problems.push(`${at} brand name literal: ${line.trim()}`);
     if (hygiene.test(line)) problems.push(`${at} placeholder marker: ${line.trim()}`);
     const low = line.toLowerCase();
     for (const w of banned) if (low.includes(w)) problems.push(`${at} banned word "${w}"`);

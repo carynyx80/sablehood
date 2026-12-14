@@ -1,8 +1,8 @@
-"""Sablehold WOTS+ reference implementation (Python).
+"""Sablehood WOTS+ reference implementation (Python).
 
 Written from Appendix Q, section Q5 of docs/spec/build-prompt.md only.
 This module is the independent reference that the TypeScript library
-(`@sablehold/wots`) and the Solidity verifier are checked against via the
+(`@sablehood/wots`) and the Solidity verifier are checked against via the
 known-answer tests in `kat/`.
 
 Conventions (Q4):
@@ -36,8 +36,8 @@ T_TREE_NODE = 2
 T_ROOT = 3
 T_SECRET = 4
 
-SK_SEED_TAG = b"sablehold/v1/sk-seed"
-PUB_SEED_TAG = b"sablehold/v1/pub-seed"
+SK_SEED_TAG = b"sablehood/v1/sk-seed"
+PUB_SEED_TAG = b"sablehood/v1/pub-seed"
 
 # Signature layout (Q5.6)
 OFF_LEAF = 0

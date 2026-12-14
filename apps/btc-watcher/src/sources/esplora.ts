@@ -1,7 +1,7 @@
 // Esplora-style REST source (BTC_SECOND_SOURCE_URL), e.g. a self-hosted electrs/esplora instance.
 // Endpoints: /blocks/tip/height, /blocks/tip/hash, /block-height/:h, /block/:hash/header,
 // /block/:hash/txids, /tx/:txid/hex, /tx/:txid, /scripthash/:hash/utxo, /scripthash/:hash/txs.
-import { sha256 } from "@sablehold/btc";
+import { sha256 } from "@sablehood/btc";
 import { SourceError, normHex, type BtcSource, type Tip, type Utxo } from "./types";
 
 export interface EsploraTx {

@@ -56,8 +56,8 @@ def test_seed_derivation_formula():
     m = bytes(range(32))
     sk, pk = w.derive_seeds(m, 4663, VAULT, 0)
     c = w.ctx_bytes(4663, VAULT, 0)
-    assert sk == w.H(b"sablehold/v1/sk-seed" + m + c)
-    assert pk == w.H(b"sablehold/v1/pub-seed" + m + c)
+    assert sk == w.H(b"sablehood/v1/sk-seed" + m + c)
+    assert pk == w.H(b"sablehood/v1/pub-seed" + m + c)
     # different chain / vault / epoch => unrelated seeds
     assert w.derive_seeds(m, 46630, VAULT, 0) != (sk, pk)
     assert w.derive_seeds(m, 4663, VAULT, 1) != (sk, pk)

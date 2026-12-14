@@ -17,12 +17,12 @@ contract SableGovernor is ReentrancyGuard {
     // ------------------------------------------------------------------ constants
     uint32 public constant LEAVES = 1024;
 
-    /// Crypto tags (frozen at sablehold/v1).
-    bytes32 public constant GOV_TAG = keccak256("sablehold/v1/governor");
+    /// Crypto tags (frozen at sablehood/v1).
+    bytes32 public constant GOV_TAG = keccak256("sablehood/v1/governor");
     /// Addition to the spec (section 4.4 encoding style): guardian rotation digest tag.
-    bytes32 public constant GOV_ROTATE_TAG = keccak256("sablehold/v1/governor-rotate");
+    bytes32 public constant GOV_ROTATE_TAG = keccak256("sablehood/v1/governor-rotate");
     /// Addition to the spec (section 4.4 encoding style): guardian cancel digest tag.
-    bytes32 public constant GOV_CANCEL_TAG = keccak256("sablehold/v1/governor-cancel");
+    bytes32 public constant GOV_CANCEL_TAG = keccak256("sablehood/v1/governor-cancel");
 
     /// Timelock bounds (packages/config/src/risk.ts `governor`).
     uint64 public constant MIN_STANDARD_DELAY = 24 hours;

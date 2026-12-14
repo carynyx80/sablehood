@@ -3,10 +3,10 @@
 // agreed) and btc_deposits (indexer). Nothing here can mint without a proof or move anyone's funds.
 import { and, asc, eq, gte, isNotNull } from "drizzle-orm";
 import { encodeFunctionData, type Address, type PublicClient } from "viem";
-import { BtcHeaderRelayAbi, SableBridgeAbi } from "@sablehold/abi";
-import type { Db } from "@sablehold/indexer/db";
-import { btcDeposits, btcHeadersObserved, btcPayments, btcPayouts } from "@sablehold/indexer/schema";
-import type { Logger } from "@sablehold/indexer/kit";
+import { BtcHeaderRelayAbi, SableBridgeAbi } from "@sablehood/abi";
+import type { Db } from "@sablehood/indexer/db";
+import { btcDeposits, btcHeadersObserved, btcPayments, btcPayouts } from "@sablehood/indexer/schema";
+import type { Logger } from "@sablehood/indexer/kit";
 import type { TxSender } from "./tx/sender";
 import { concatHeaders, planHeaderBatch } from "./headers";
 import { outputPaysScriptHash, verifyInclusion } from "./proofs";

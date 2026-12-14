@@ -30,7 +30,7 @@ jobs:
         with: { node-version: 22 }
       - uses: pnpm/action-setup@v4
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @sablehold/wots build
+      - run: pnpm --filter @sablehood/wots build
       - name: forge fmt
         working-directory: packages/contracts
         run: forge fmt --check

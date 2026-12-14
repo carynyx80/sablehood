@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hexToBytes, merkleVerify } from "@sablehold/btc";
+import { hexToBytes, merkleVerify } from "@sablehood/btc";
 import { agreedBlockAt, agreedInclusion, compareUtxos, confirmed, twoSourceUtxos } from "../src/sources/compare";
 import { BitcoinCoreSource } from "../src/sources/core";
 import { electrumScriptHash } from "../src/sources/esplora";

@@ -58,9 +58,9 @@ deploy if they are to be changeable.
 
 ### Digests (Q4 encoding: `abi.encode`, 32-byte words)
 ```
-GOV_TAG        = keccak256("sablehold/v1/governor")          // spec 4.4
-GOV_ROTATE_TAG = keccak256("sablehold/v1/governor-rotate")   // ADDITION
-GOV_CANCEL_TAG = keccak256("sablehold/v1/governor-cancel")   // ADDITION
+GOV_TAG        = keccak256("sablehood/v1/governor")          // spec 4.4
+GOV_ROTATE_TAG = keccak256("sablehood/v1/governor-rotate")   // ADDITION
+GOV_CANCEL_TAG = keccak256("sablehood/v1/governor-cancel")   // ADDITION
 
 govDigest       = keccak256(abi.encode(GOV_TAG, block.chainid, address(governor), proposalId, target, keccak256(callData), uint256(eta)))
 govRotateDigest = keccak256(abi.encode(GOV_ROTATE_TAG, block.chainid, address(governor), proposalId, oldRoot, newRoot, uint256(eta)))

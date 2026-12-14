@@ -1,4 +1,4 @@
-// @sablehold/perps-math — exact bigint port of the perps math.
+// @sablehood/perps-math — exact bigint port of the perps math.
 // Normative spec: packages/perps-ref/SPEC.md. Locked by kat/perps.json (Python, TS and Solidity agree to
 // the last integer). Rounding is always against the trader (towards the pool) unless SPEC says otherwise.
 

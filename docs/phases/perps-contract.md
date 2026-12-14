@@ -70,7 +70,7 @@ and every token transfer stay in `SablePerps`. Calc and Views hold no funds and 
 
 ```
 export PATH=/root/.foundry/bin:$PATH; cd packages/contracts
-pnpm install && pnpm --filter @sablehold/wots build                       # ffi signer
+pnpm install && pnpm --filter @sablehood/wots build                       # ffi signer
 
 forge test --offline                         -> 48 suites, 497 passed, 0 failed, 9 skipped (ffi suites skip)
 FOUNDRY_PROFILE=ffi forge test --offline     -> 48 suites, 560 passed, 0 failed, 0 skipped

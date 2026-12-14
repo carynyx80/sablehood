@@ -12,7 +12,7 @@ wagmi 2 + RainbowKit 2 + viem 2 · MDX (`@next/mdx` + remark-gfm) · zod (`zod/v
 Deploys to Vercel as is (`outputFileTracingRoot` is the repo root, so the workspace config package is traced).
 
 **Foundation**
-- `@sablehold/web` depends on `@sablehold/config` (workspace). `src/config/` is the only place app code
+- `@sablehood/web` depends on `@sablehood/config` (workspace). `src/config/` is the only place app code
   imports brand, copy, chains, tokens, risk and sources from.
 - Fonts with `next/font`: Instrument Serif (local woff2 from @fontsource, OFL text in `src/fonts/`),
   Geist and Geist Mono (`geist` package). Tabular numerals on every number (`.tnum`).
@@ -32,7 +32,7 @@ Deploys to Vercel as is (`outputFileTracingRoot` is the repo root, so the worksp
 - Dual reads (`src/lib/dualRead.ts`): both RPCs read at the lower head; results are `agree`,
   `disagree`, `single` or `unavailable`. `canSign()` is true only for `agree`.
 
-**Identity.** `public/brand/sablehold-mark.svg` (original arch door, gold seam broken by a keyhole
+**Identity.** `public/brand/sablehood-mark.svg` (original arch door, gold seam broken by a keyhole
 notch, no text), `app/icon.svg`, `apple-icon` and `/og` (next/og, edge). `pageMeta()` gives every
 page a title, description, canonical URL and OG image.
 

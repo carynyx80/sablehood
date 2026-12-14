@@ -17,9 +17,9 @@ contract SableVault is PqGuard, ReentrancyGuard {
 
     address public constant NATIVE = address(0);
     uint256 public constant MAX_TOKENS_PER_ACCOUNT = 32;
-    bytes32 public constant WITHDRAW_TAG = keccak256("sablehold/v1/withdraw");
-    bytes32 public constant ROTATE_TAG = keccak256("sablehold/v1/rotate");
-    bytes32 public constant CANCEL_TAG = keccak256("sablehold/v1/cancel");
+    bytes32 public constant WITHDRAW_TAG = keccak256("sablehood/v1/withdraw");
+    bytes32 public constant ROTATE_TAG = keccak256("sablehood/v1/rotate");
+    bytes32 public constant CANCEL_TAG = keccak256("sablehood/v1/cancel");
 
     /// May only call sweepSurplus.
     address public immutable owner;

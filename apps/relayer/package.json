@@ -1,5 +1,5 @@
 {
-  "name": "@sablehold/relayer",
+  "name": "@sablehood/relayer",
   "version": "0.1.0",
   "private": true,
   "description": "Hot-EOA relayer: Bitcoin headers, deposit and payout proofs, queued mints, cancelExit relays. Exports the shared transaction sender (./tx).",
@@ -15,7 +15,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@sablehold/btc": "workspace:*",
+    "@sablehood/btc": "workspace:*",
     "drizzle-orm": "^0.45.0",
     "pg": "^8.13.1",
     "viem": "^2.58.13",
@@ -23,9 +23,9 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.3.0",
-    "@sablehold/abi": "workspace:*",
-    "@sablehold/config": "workspace:*",
-    "@sablehold/indexer": "workspace:*",
+    "@sablehood/abi": "workspace:*",
+    "@sablehood/config": "workspace:*",
+    "@sablehood/indexer": "workspace:*",
     "@types/node": "^22.10.0",
     "@types/pg": "^8.11.10",
     "tsup": "^8.3.5",

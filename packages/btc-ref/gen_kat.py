@@ -567,7 +567,7 @@ def main() -> None:
     }
     kat = {
         "meta": {
-            "description": "Sablehold Bitcoin known-answer tests. Mainnet data (headers, blocks, transactions, "
+            "description": "Sablehood Bitcoin known-answer tests. Mainnet data (headers, blocks, transactions, "
                            "retarget values) comes from pinned public repositories, cross-verified by "
                            "packages/btc-ref/extract_sources.py; negative cases and deposit derivations are "
                            "synthetic and labelled as such.",

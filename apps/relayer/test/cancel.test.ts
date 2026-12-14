@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { decodeFunctionData } from "viem";
 import { CANCEL_EXIT_ABI, relayCancel } from "../src/cancel";
 import { TxSender } from "../src/tx/sender";
-import { createLogger } from "@sablehold/indexer/kit";
+import { createLogger } from "@sablehood/indexer/kit";
 import { RelayerEnv } from "../src/env";
-import { parseEnv } from "@sablehold/indexer/kit";
+import { parseEnv } from "@sablehood/indexer/kit";
 import { FakeTxChain } from "./fake-tx-chain";
 
 const VAULT = "0x00000000000000000000000000000000000000f1" as const;

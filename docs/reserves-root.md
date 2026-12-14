@@ -2,7 +2,7 @@
 
 `ReserveLedger.attest(btcHeight, blockHash, totalSats, utxoSetRoot)` commits to the exact list of
 Bitcoin outputs the reserves job counted. This document is the normative definition of `utxoSetRoot`.
-The single implementation is `apps/reserves/src/root.ts` (import it as `@sablehold/reserves/root`);
+The single implementation is `apps/reserves/src/root.ts` (import it as `@sablehood/reserves/root`);
 the api (`GET /v1/reserves`) and the web `/reserves` page recompute the root from the published list
 with that module, and `apps/reserves/test/root.test.ts` checks it against an independent
 implementation and the fixed vector below.

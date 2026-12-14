@@ -1,10 +1,10 @@
 // Relayer service: one hot EOA. Jobs loop every RELAY_POLL_MS; cancelExit intake over HTTP
 // (POST /relay/cancel, normally reached through the api's POST /v1/relay/cancel).
-import { loadDeployments } from "@sablehold/abi/node";
-import { addressOf, SableBridgeAbi, BtcHeaderRelayAbi, PendingSableVaultAbi } from "@sablehold/abi";
+import { loadDeployments } from "@sablehood/abi/node";
+import { addressOf, SableBridgeAbi, BtcHeaderRelayAbi, PendingSableVaultAbi } from "@sablehood/abi";
 import type { Abi } from "viem";
-import { createLogger, createRpcClient, errorMessage, loadEnvOrExit, startHealthServer, writeHeartbeat } from "@sablehold/indexer/kit";
-import { openPostgres, pingDb } from "@sablehold/indexer/db";
+import { createLogger, createRpcClient, errorMessage, loadEnvOrExit, startHealthServer, writeHeartbeat } from "@sablehood/indexer/kit";
+import { openPostgres, pingDb } from "@sablehood/indexer/db";
 import { RelayerEnv } from "./env";
 import { TxSender } from "./tx/sender";
 import { viemTxChain } from "./tx/viem-chain";

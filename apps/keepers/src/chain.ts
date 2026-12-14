@@ -1,7 +1,7 @@
 // viem implementation of KeeperReads (oracle + risk config are generated ABIs).
 import { encodeFunctionData, type Address, type PublicClient } from "viem";
-import { SableOracleAbi, SableRiskConfigAbi } from "@sablehold/abi";
-import type { TxChain } from "@sablehold/relayer/tx";
+import { SableOracleAbi, SableRiskConfigAbi } from "@sablehood/abi";
+import type { TxChain } from "@sablehood/relayer/tx";
 import type { KeeperReads, MarketInfo } from "./keeper";
 
 export const encodeUpdatePrice = (marketId: bigint) => encodeFunctionData({ abi: SableOracleAbi, functionName: "updatePrice", args: [marketId] });

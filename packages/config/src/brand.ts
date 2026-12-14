@@ -1,5 +1,5 @@
 // Every user-visible string, colour, logo path, domain, link, ticker and the sats-token name.
-// Crypto domain tags (sablehold/v1/...) are frozen constants and deliberately NOT here.
+// Crypto domain tags (sablehood/v1/...) are frozen constants and deliberately NOT here.
 export const brand = {
   name: "Sablehood",
   ticker: "$SABLE",

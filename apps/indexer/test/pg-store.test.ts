@@ -2,7 +2,7 @@
 // committed migrations; set TEST_DATABASE_URL to run the same checks against a real server.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { type Abi } from "viem";
-import { SableBridgeAbi } from "@sablehold/abi";
+import { SableBridgeAbi } from "@sablehood/abi";
 import { IndexerEngine } from "../src/engine";
 import { PgStore } from "../src/pg-store";
 import { migrateDb, openPglite, openPostgres, type DbHandle } from "../src/db";

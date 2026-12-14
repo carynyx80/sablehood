@@ -1,6 +1,6 @@
 {
  "meta": {
-  "description": "Sablehold Bitcoin known-answer tests. Mainnet data (headers, blocks, transactions, retarget values) comes from pinned public repositories, cross-verified by packages/btc-ref/extract_sources.py; negative cases and deposit derivations are synthetic and labelled as such.",
+  "description": "Sablehood Bitcoin known-answer tests. Mainnet data (headers, blocks, transactions, retarget values) comes from pinned public repositories, cross-verified by packages/btc-ref/extract_sources.py; negative cases and deposit derivations are synthetic and labelled as such.",
   "generator": "packages/btc-ref/gen_kat.py",
   "input": "packages/btc-ref/data/mainnet.json",
   "inputSha256": "74473affd0d4041718466422f078071f885a2dfd749430099522b32cff166c0e",

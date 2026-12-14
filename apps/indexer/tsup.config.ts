@@ -8,7 +8,7 @@ export default defineConfig({
   target: "node22",
   sourcemap: true,
   clean: true,
-  noExternal: [/^@sablehold\/(config|abi)(\/|$)/],
+  noExternal: [/^@sablehood\/(config|abi)(\/|$)/],
   // test-only in-process Postgres: never part of a service bundle
   external: [/^@electric-sql\//],
 });

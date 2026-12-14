@@ -1,6 +1,6 @@
 // Header relaying: submit agreed Bitcoin headers (from the btc-watcher's two-source view) that extend the
 // relay contract's chain. On a Bitcoin reorg the batch starts from the highest header the relay knows.
-import { bytesToHex, hexToBytes, parseHeader, sha256d } from "@sablehold/btc";
+import { bytesToHex, hexToBytes, parseHeader, sha256d } from "@sablehood/btc";
 
 export interface ObservedHeader {
   height: number;

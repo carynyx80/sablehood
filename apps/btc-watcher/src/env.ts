@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { chainId, gwei, httpUrl, opt, port, positiveInt, postgresUrl, privateKey, req, wei, withDefault } from "@sablehold/indexer/kit";
+import { chainId, gwei, httpUrl, opt, port, positiveInt, postgresUrl, privateKey, req, wei, withDefault } from "@sablehood/indexer/kit";
 
 // Required: BITCOIN_RPC_URL, BTC_SECOND_SOURCE_URL, DATABASE_URL, CHAIN_ID, RPC_ARCHIVE_URL.
 // OPERATOR_PRIVATE_KEY (registers deposit scripts only; it cannot move BTC or mint) needs CUSTODY_XPUBS.

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { chainId, httpUrl, opt, port, positiveInt, postgresUrl, req, withDefault } from "@sablehold/indexer/kit";
+import { chainId, httpUrl, opt, port, positiveInt, postgresUrl, req, withDefault } from "@sablehood/indexer/kit";
 
 const origins = z
   .string()

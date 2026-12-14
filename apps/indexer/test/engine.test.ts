@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type Abi } from "viem";
-import { SableBridgeAbi, DepositRegistryAbi, ReserveLedgerAbi } from "@sablehold/abi";
+import { SableBridgeAbi, DepositRegistryAbi, ReserveLedgerAbi } from "@sablehood/abi";
 import { IndexerEngine } from "../src/engine";
 import { MemoryStore } from "../src/store";
 import { createLogger } from "../src/kit/log";

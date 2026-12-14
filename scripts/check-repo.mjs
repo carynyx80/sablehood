@@ -52,8 +52,8 @@ const appSrc = walk(join(ROOT, "apps")).filter((p) => rel(p).split(sep).includes
 for (const f of appSrc) {
   const r = rel(f);
   if (r.split(sep).includes("config") || r.endsWith(".mdx") || r.endsWith(".md")) continue;
-  const txt = readFileSync(f, "utf8").replace(/sablehold\/v1\/[a-z-]+/g, "").replace(/@sablehold\//g, "");
-  if (/Sablehold|Sablehood|sbSATS/.test(txt)) errors.push(`brand literal outside config in ${r}`);
+  const txt = readFileSync(f, "utf8").replace(/sablehood\/v1\/[a-z-]+/g, "").replace(/@sablehood\//g, "");
+  if (/Sablehood|Sablehood|sbSATS/.test(txt)) errors.push(`brand literal outside config in ${r}`);
 }
 
 // 4. E2E wallet code must not be in a production web build.

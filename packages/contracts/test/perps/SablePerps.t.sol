@@ -38,9 +38,9 @@ contract SablePerpsTest is SablePerpsBase {
         assertEq(perps.feeCollector(), address(fc));
         assertEq(address(perps.verifier()), address(verifier));
         assertEq(perps.minExecutionFee(), MIN_FEE);
-        assertEq(perps.MARGIN_WITHDRAW_TAG(), keccak256("sablehold/v1/margin-withdraw"));
-        assertEq(perps.MARGIN_ROTATE_TAG(), keccak256("sablehold/v1/margin-rotate"));
-        assertEq(perps.MARGIN_CANCEL_TAG(), keccak256("sablehold/v1/margin-cancel"));
+        assertEq(perps.MARGIN_WITHDRAW_TAG(), keccak256("sablehood/v1/margin-withdraw"));
+        assertEq(perps.MARGIN_ROTATE_TAG(), keccak256("sablehood/v1/margin-rotate"));
+        assertEq(perps.MARGIN_CANCEL_TAG(), keccak256("sablehood/v1/margin-cancel"));
         assertEq(address(calc.riskConfig()), address(rc));
         assertEq(address(calc.pool()), address(pool));
         assertEq(address(views.perps()), address(perps));
@@ -1015,7 +1015,7 @@ contract SablePerpsTest is SablePerpsBase {
             views.marginWithdrawDigest(alice, address(sats), bob, 5, 3),
             keccak256(
                 abi.encode(
-                    keccak256("sablehold/v1/margin-withdraw"),
+                    keccak256("sablehood/v1/margin-withdraw"),
                     block.chainid,
                     address(perps),
                     alice,
@@ -1031,7 +1031,7 @@ contract SablePerpsTest is SablePerpsBase {
             views.marginRotateDigest(alice, r, bytes32(uint256(7))),
             keccak256(
                 abi.encode(
-                    keccak256("sablehold/v1/margin-rotate"),
+                    keccak256("sablehood/v1/margin-rotate"),
                     block.chainid,
                     address(perps),
                     alice,
@@ -1042,7 +1042,7 @@ contract SablePerpsTest is SablePerpsBase {
         );
         assertEq(
             views.marginCancelDigest(alice, 2),
-            keccak256(abi.encode(keccak256("sablehold/v1/margin-cancel"), block.chainid, address(perps), alice, r, 2))
+            keccak256(abi.encode(keccak256("sablehood/v1/margin-cancel"), block.chainid, address(perps), alice, r, 2))
         );
     }
 

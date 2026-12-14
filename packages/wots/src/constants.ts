@@ -1,4 +1,4 @@
-/** WOTS+ parameters (Appendix Q, Q5.1). Frozen at sablehold/v1. */
+/** WOTS+ parameters (Appendix Q, Q5.1). Frozen at sablehood/v1. */
 export const N = 32;
 export const W = 16;
 export const LEN1 = 64;
@@ -27,17 +27,17 @@ export const ADRS_TYPE = {
 } as const;
 
 /**
- * Crypto tags (Q4/Q5.3/Q6/section 4.4). FROZEN at sablehold/v1; not part of brand config,
+ * Crypto tags (Q4/Q5.3/Q6/section 4.4). FROZEN at sablehood/v1; not part of brand config,
  * a rebrand must never change them. Identical to packages/config/src/crypto-tags.ts.
  */
 export const TAGS = {
-  skSeed: "sablehold/v1/sk-seed",
-  pubSeed: "sablehold/v1/pub-seed",
-  withdraw: "sablehold/v1/withdraw",
-  rotate: "sablehold/v1/rotate",
-  cancel: "sablehold/v1/cancel",
-  marginWithdraw: "sablehold/v1/margin-withdraw",
-  marginRotate: "sablehold/v1/margin-rotate",
-  marginCancel: "sablehold/v1/margin-cancel",
-  governor: "sablehold/v1/governor",
+  skSeed: "sablehood/v1/sk-seed",
+  pubSeed: "sablehood/v1/pub-seed",
+  withdraw: "sablehood/v1/withdraw",
+  rotate: "sablehood/v1/rotate",
+  cancel: "sablehood/v1/cancel",
+  marginWithdraw: "sablehood/v1/margin-withdraw",
+  marginRotate: "sablehood/v1/margin-rotate",
+  marginCancel: "sablehood/v1/margin-cancel",
+  governor: "sablehood/v1/governor",
 } as const;

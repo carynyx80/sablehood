@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from perps_ref import math as m  # noqa: E402
 from perps_ref.math import exact  # noqa: E402
 
-SEED_STRING = "sablehold/v1/perps-kat"
+SEED_STRING = "sablehood/v1/perps-kat"
 SEED = int.from_bytes(hashlib.sha256(SEED_STRING.encode()).digest()[:8], "big")
 U96 = 2**96 - 1
 
@@ -441,7 +441,7 @@ def main() -> None:
     gen_health()
     gen_pool()
     doc = {
-        "name": "sablehold perps math known-answer tests",
+        "name": "sablehood perps math known-answer tests",
         "version": 1,
         "spec": "packages/perps-ref/SPEC.md",
         "generator": "packages/perps-ref/gen_kat.py",

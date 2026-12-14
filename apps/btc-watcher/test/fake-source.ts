@@ -1,5 +1,5 @@
 // Test-only in-memory Bitcoin source and synthetic transaction builder.
-import { bytesToHex, concatBytes, encodeVarint, hexToBytes, merkleRoot, sha256d, u32LE } from "@sablehold/btc";
+import { bytesToHex, concatBytes, encodeVarint, hexToBytes, merkleRoot, sha256d, u32LE } from "@sablehood/btc";
 import type { BtcSource, Tip, Utxo } from "../src/sources/types";
 
 const le64 = (v: bigint) => { const b = new Uint8Array(8); let x = v; for (let i = 0; i < 8; i++) { b[i] = Number(x & 0xffn); x >>= 8n; } return b; };

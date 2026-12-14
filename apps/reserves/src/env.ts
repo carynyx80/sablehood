@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { risk } from "@sablehold/config";
-import { chainId, gwei, httpUrl, opt, port, positiveInt, postgresUrl, privateKey, req, wei, withDefault } from "@sablehold/indexer/kit";
+import { risk } from "@sablehood/config";
+import { chainId, gwei, httpUrl, opt, port, positiveInt, postgresUrl, privateKey, req, wei, withDefault } from "@sablehood/indexer/kit";
 
 // Required: BITCOIN_RPC_URL, BTC_SECOND_SOURCE_URL, RESERVES_ATTESTER_KEY, DATABASE_URL, CHAIN_ID, RPC_ARCHIVE_URL.
 export const ReservesEnv = z.object({

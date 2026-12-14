@@ -1,6 +1,6 @@
 // Local re-verification of Bitcoin inclusion proofs before spending gas. The contracts check all of this
 // again; these checks only stop the relayer from submitting obviously bad data.
-import { bytesToHex, hexToBytes, merkleVerify, parseTx, sha256d } from "@sablehold/btc";
+import { bytesToHex, hexToBytes, merkleVerify, parseTx, sha256d } from "@sablehood/btc";
 
 const strip = (h: string) => h.toLowerCase().replace(/^0x/, "");
 

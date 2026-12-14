@@ -1,5 +1,5 @@
 {
-  "name": "@sablehold/api",
+  "name": "@sablehood/api",
   "version": "0.1.0",
   "private": true,
   "description": "Public read API (Fastify): status, accounts, bridge, reserves, markets, positions, pool, spot quotes, BTC address scan, cancel relay intake.",
@@ -14,7 +14,7 @@
   "dependencies": {
     "@fastify/cors": "^11.1.0",
     "@fastify/rate-limit": "^11.3.0",
-    "@sablehold/btc": "workspace:*",
+    "@sablehood/btc": "workspace:*",
     "drizzle-orm": "^0.45.0",
     "fastify": "^5.6.0",
     "pg": "^8.13.1",
@@ -23,11 +23,11 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.3.0",
-    "@sablehold/abi": "workspace:*",
-    "@sablehold/btc-watcher": "workspace:*",
-    "@sablehold/config": "workspace:*",
-    "@sablehold/indexer": "workspace:*",
-    "@sablehold/reserves": "workspace:*",
+    "@sablehood/abi": "workspace:*",
+    "@sablehood/btc-watcher": "workspace:*",
+    "@sablehood/config": "workspace:*",
+    "@sablehood/indexer": "workspace:*",
+    "@sablehood/reserves": "workspace:*",
     "@types/node": "^22.10.0",
     "@types/pg": "^8.11.10",
     "tsup": "^8.3.5",

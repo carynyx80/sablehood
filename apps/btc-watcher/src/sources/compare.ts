@@ -1,6 +1,6 @@
 // Two-source agreement. Every piece of evidence that leads to a proof or an attestation must be identical
 // from both sources; any difference means "no proof" and an alert in status.
-import { bytesToHex, hexToBytes, merkleProof, merkleRoot, parseHeader, parseTx, sha256d, stripWitness } from "@sablehold/btc";
+import { bytesToHex, hexToBytes, merkleProof, merkleRoot, parseHeader, parseTx, sha256d, stripWitness } from "@sablehood/btc";
 import { normHex, toInternal, type BtcSource, type Tip, type Utxo } from "./types";
 
 export const utxoId = (u: Pick<Utxo, "txid" | "vout">) => `${u.txid}:${u.vout}`;

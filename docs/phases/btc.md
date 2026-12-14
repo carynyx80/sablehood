@@ -8,7 +8,7 @@ Date: 2026-12-14. Branch `wave1/btc` (from 96680ba).
 |---|---|
 | `packages/btc-ref/` | Python reference written from section 6.2 and the public Bitcoin spec: double-SHA256, header parsing, compact bits <-> target (rejects negative and overflowing encodings), Core-exact retarget (timespan clamp to [1/4, 4x], mul mod 2^256, cap at powLimit), chainwork `2^256 / (target + 1)`, median-time-past (11), Merkle root / proof / verify with odd-level duplication, stripped tx parsing (canonical CompactSize, segwit marker rejected, 64-byte tx rejected), script classification, P2WSH `sortedmulti(2, ...)` and `scriptHash = sha256(witnessScript)`, bech32 / bech32m / Base58Check, BIP-32 public derivation. `extract_sources.py` clones pinned public repositories, checks file hashes and cross-verifies; `gen_kat.py` writes `kat/btc.json`. |
 | `kat/btc.json` | Known-answer tests. Mainnet data only from pinned public repositories (no Bitcoin API), every header PoW- and link-checked; synthetic cases are labelled. See `docs/verification/btc.md`. |
-| `packages/btc/` | `@sablehold/btc`: verify-only TypeScript library (no signing, no keys). Header / PoW / retarget / chainwork / MTP / chain validation, Merkle, tx parsing, script classification, address validation and `addressToScript`, `deriveDepositAddress(xpubs[3], index, network)`. |
+| `packages/btc/` | `@sablehood/btc`: verify-only TypeScript library (no signing, no keys). Header / PoW / retarget / chainwork / MTP / chain validation, Merkle, tx parsing, script classification, address validation and `addressToScript`, `deriveDepositAddress(xpubs[3], index, network)`. |
 | `packages/contracts/src/bridge/BtcLib.sol` | Pure library: hashing, header field readers, compact decode / encode, retarget, work, Merkle verify (depth <= 24), CompactSize, stripped tx parse, P2WSH hash, withdrawal-script whitelist. |
 | `packages/contracts/src/bridge/BtcHeaderRelay.sol` | Header relay from a retarget-boundary checkpoint: PoW, exact nBits (mainnet), MTP, chainwork fork choice with reorg, confirmations. `SIGNET_MODE` is an immutable; `BtcHeaderRelayMainnet` hard-codes it to `false`. |
 | `packages/contracts/src/bridge/SableSats.sol` | ERC-20, 0 decimals, mint / burn only by the immutable bridge. |
@@ -29,9 +29,9 @@ cd packages/btc-ref && .venv/bin/python -m pytest -q
 cd packages/btc-ref && .venv/bin/python -I gen_kat.py
 
 # TypeScript
-pnpm --filter @sablehold/btc build        -> ok (tsc)
-pnpm --filter @sablehold/btc typecheck    -> ok
-pnpm --filter @sablehold/btc test         -> 2 files, 187 passed
+pnpm --filter @sablehood/btc build        -> ok (tsc)
+pnpm --filter @sablehood/btc typecheck    -> ok
+pnpm --filter @sablehood/btc test         -> 2 files, 187 passed
 
 # Foundry (forge 1.5.1, solc 0.8.26), from packages/contracts
 export PATH=/root/.foundry/bin:$PATH

@@ -1,8 +1,8 @@
 {
-  "name": "@sablehold/wots",
+  "name": "@sablehood/wots",
   "version": "0.1.0",
   "private": true,
-  "description": "WOTS+ one-time signatures for Sablehold (keygen, sign, verify, signer ledger, digests, encrypted backup)",
+  "description": "WOTS+ one-time signatures for Sablehood (keygen, sign, verify, signer ledger, digests, encrypted backup)",
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.js",
@@ -19,7 +19,7 @@
     "./package.json": "./package.json"
   },
   "bin": {
-    "sablehold-wots-sign": "./bin/sign.mjs"
+    "sablehood-wots-sign": "./bin/sign.mjs"
   },
   "files": [
     "dist",

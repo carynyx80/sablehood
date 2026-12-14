@@ -1,7 +1,7 @@
 // `custody fetch`: the only online step. Read-only RPC calls produce pending.json (Pending withdrawals and
 // declared reserve scripts) that the offline machine uses. No transaction is ever sent.
 import { createPublicClient, http, keccak256, type Address, type PublicClient } from "viem";
-import { DepositRegistryAbi, ReserveLedgerAbi, SableBridgeAbi } from "@sablehold/abi";
+import { DepositRegistryAbi, ReserveLedgerAbi, SableBridgeAbi } from "@sablehood/abi";
 import type { PendingFile } from "./types";
 
 const WITHDRAWAL_PENDING = 1;

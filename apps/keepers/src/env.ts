@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { blockNumber, chainId, gwei, httpUrl, opt, port, positiveInt, postgresUrl, privateKey, req, wei, withDefault } from "@sablehold/indexer/kit";
+import { blockNumber, chainId, gwei, httpUrl, opt, port, positiveInt, postgresUrl, privateKey, req, wei, withDefault } from "@sablehood/indexer/kit";
 
 // Required: CHAIN_ID, RPC_ARCHIVE_URL, KEEPER_PRIVATE_KEY, KEEPER_MAX_FEE_GWEI (section 16).
 // DATABASE_URL is optional: only used to publish the heartbeat that the api shows on /v1/status.

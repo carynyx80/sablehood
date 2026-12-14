@@ -67,7 +67,7 @@ export class MemoryLedger implements Ledger {
 }
 
 export interface IndexedDbLedgerOptions {
-  /** Database name. Default "sablehold-wots". */
+  /** Database name. Default "sablehood-wots". */
   dbName?: string;
   /** IDBFactory to use. Default globalThis.indexedDB. */
   factory?: IDBFactory;
@@ -102,7 +102,7 @@ export class IndexedDbLedger implements Ledger {
   private readonly factory: IDBFactory | undefined;
 
   constructor(opts: IndexedDbLedgerOptions = {}) {
-    this.dbName = opts.dbName ?? "sablehold-wots";
+    this.dbName = opts.dbName ?? "sablehood-wots";
     this.factory = opts.factory ?? (globalThis as { indexedDB?: IDBFactory }).indexedDB;
   }
 

@@ -8,5 +8,5 @@ export default defineConfig({
   sourcemap: true,
   clean: true,
   banner: { js: "#!/usr/bin/env node" },
-  noExternal: [/^@sablehold\/(abi)(\/|$)/],
+  noExternal: [/^@sablehood\/(abi)(\/|$)/],
 });

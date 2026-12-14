@@ -23,7 +23,7 @@ export function ctxBytes(chainId: bigint | number, vault: BytesLike, epoch: numb
 }
 
 /**
- * skSeed = H("sablehold/v1/sk-seed" ‖ M ‖ ctx), pubSeed = H("sablehold/v1/pub-seed" ‖ M ‖ ctx).
+ * skSeed = H("sablehood/v1/sk-seed" ‖ M ‖ ctx), pubSeed = H("sablehood/v1/pub-seed" ‖ M ‖ ctx).
  * `M` is the 32-byte master secret (BIP-39 entropy, not the PBKDF2 seed). `vault` is the contract
  * the tree is bound to (the vault, or the perps contract for margin accounts).
  */

@@ -3,7 +3,7 @@
 // change to a declared reserve script, and the fee is within the withdrawals' maxFeeSats. Anything else is
 // refused with the full list of reasons. Signers run `custody check` on the exact PSBT they are asked to sign.
 import * as btc from "@scure/btc-signer";
-import { bytesToHex, scriptToAddress, type BtcNetwork } from "@sablehold/btc";
+import { bytesToHex, scriptToAddress, type BtcNetwork } from "@sablehood/btc";
 import { Refusal, type PayoutPlan, type PendingFile, type ReserveUtxo } from "./types";
 
 export const MAX_PAYOUT_BATCH = 64; // SableBridge.MAX_PAYOUT_BATCH

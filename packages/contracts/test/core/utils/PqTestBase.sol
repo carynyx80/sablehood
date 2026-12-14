@@ -9,9 +9,9 @@ import {Test} from "forge-std/Test.sol";
 /// `_requireFfi()` in setUp, which skips them cleanly when ffi is off (the default profile).
 /// The masters are public test constants and guard nothing.
 abstract contract PqTestBase is Test {
-    bytes32 internal constant MASTER_A = keccak256("sablehold test master A");
-    bytes32 internal constant MASTER_B = keccak256("sablehold test master B");
-    bytes32 internal constant MASTER_C = keccak256("sablehold test master C");
+    bytes32 internal constant MASTER_A = keccak256("sablehood test master A");
+    bytes32 internal constant MASTER_B = keccak256("sablehood test master B");
+    bytes32 internal constant MASTER_C = keccak256("sablehood test master C");
     string internal constant SIGNER = "../wots/bin/sign.mjs";
 
     function _ffiAvailable() internal returns (bool) {
@@ -51,6 +51,6 @@ abstract contract PqTestBase is Test {
     /// The account root of (master, chainId, ctxAddr, epoch), read from the signer's output for a fixed probe
     /// digest (the signature itself is discarded; these test seeds guard nothing).
     function _treeRoot(bytes32 master, address ctxAddr, uint32 epoch) internal returns (bytes32 root) {
-        (root,) = _wots(master, ctxAddr, epoch, 1023, keccak256("sablehold test root probe"));
+        (root,) = _wots(master, ctxAddr, epoch, 1023, keccak256("sablehood test root probe"));
     }
 }

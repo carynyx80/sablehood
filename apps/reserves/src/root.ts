@@ -1,6 +1,6 @@
 // Reserve UTXO set root, version 1. Normative definition: docs/reserves-root.md.
 // This module is the single implementation: the reserves job, the api (/v1/reserves) and the web
-// /reserves page all import it (`@sablehold/reserves/root`). Browser-safe (no Node APIs).
+// /reserves page all import it (`@sablehood/reserves/root`). Browser-safe (no Node APIs).
 import { keccak256, toBytes, concat, type Hex } from "viem";
 
 export interface ReserveUtxo {

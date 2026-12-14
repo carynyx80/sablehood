@@ -1,6 +1,6 @@
 // Decide whether to attest. Pure: inputs are the two-source UTXO read and what the relay knows.
-import type { TwoSourceUtxos } from "@sablehold/btc-watcher/sources";
-import { toInternal } from "@sablehold/btc-watcher/sources";
+import type { TwoSourceUtxos } from "@sablehood/btc-watcher/sources";
+import { toInternal } from "@sablehood/btc-watcher/sources";
 import { totalSats, utxoSetRoot } from "./root";
 
 export interface AttestationPlan {

@@ -4,7 +4,7 @@
 // event OrderRequested. When the contract lands, switch the import below to the generated SablePerpsAbi and
 // adjust `decodePerpsLogs` to its event fields; nothing else in the keepers changes.
 import { decodeEventLog, encodeFunctionData, type Address, type Hex, type Log } from "viem";
-import { PendingSablePerpsAbi as PERPS_ABI } from "@sablehold/abi";
+import { PendingSablePerpsAbi as PERPS_ABI } from "@sablehood/abi";
 
 export const PERPS_ABI_SOURCE = "pending (packages/abi/src/pending/perps.ts)";
 export const perpsErrorsAbi = PERPS_ABI.filter((x) => (x as { type: string }).type === "error");

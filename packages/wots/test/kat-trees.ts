@@ -24,7 +24,7 @@ export function runTreeKats(masterIndex: number): void {
       const seeds = deriveSeeds(t.master, t.chainId, t.vault, t.epoch);
 
       it("master, ctx and seeds", () => {
-        const prefix = new TextEncoder().encode("sablehold kat master ");
+        const prefix = new TextEncoder().encode("sablehood kat master ");
         const idx = new Uint8Array(4);
         new DataView(idx.buffer).setUint32(0, t.masterIndex, false);
         expect(toHex(H(prefix, idx))).toBe(t.master);

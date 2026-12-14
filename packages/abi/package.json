@@ -1,5 +1,5 @@
 {
-  "name": "@sablehold/abi",
+  "name": "@sablehood/abi",
   "version": "0.1.0",
   "private": true,
   "description": "Typed contract ABIs generated from forge artifacts, plus the deployments/<chainId>.json loader",

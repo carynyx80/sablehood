@@ -1,5 +1,5 @@
 {
-  "name": "@sablehold/custody",
+  "name": "@sablehood/custody",
   "version": "0.1.0",
   "private": true,
   "description": "OFFLINE payout PSBT builder/checker for the 2-of-3 custodians. Never deployed. Holds no keys.",
@@ -13,13 +13,13 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@sablehold/btc": "workspace:*",
+    "@sablehood/btc": "workspace:*",
     "@scure/btc-signer": "^2.0.1",
     "viem": "^2.58.13",
     "zod": "^3.25.76"
   },
   "devDependencies": {
-    "@sablehold/abi": "workspace:*",
+    "@sablehood/abi": "workspace:*",
     "@scure/bip32": "^2.0.0",
     "@types/node": "^22.10.0",
     "tsup": "^8.3.5",

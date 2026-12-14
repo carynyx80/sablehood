@@ -1,8 +1,8 @@
 // Keeper decisions. Chain reads go through `KeeperReads` and transactions through the shared TxSender, so
 // every rule here is unit-tested with fakes. The keeper is permissionless: anyone can run it.
 import type { Address, Hex } from "viem";
-import { liquidationPrice } from "@sablehold/perps-math";
-import type { Simulation, SubmitResult, TxRequest } from "@sablehold/relayer/tx";
+import { liquidationPrice } from "@sablehood/perps-math";
+import type { Simulation, SubmitResult, TxRequest } from "@sablehood/relayer/tx";
 import type { PerpsEvent } from "./perps-adapter";
 
 /** ISableOracle.ExecutionCheck */

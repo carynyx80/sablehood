@@ -3,8 +3,8 @@
 // cap; refuse to send below the minimum balance; one nonce manager per key; resubmit stuck transactions
 // with the same nonce and a fee bump (never above the cap).
 import type { Address, Hash, Hex } from "viem";
-import type { Logger } from "@sablehold/indexer/kit";
-import { errorMessage } from "@sablehold/indexer/kit";
+import type { Logger } from "@sablehood/indexer/kit";
+import { errorMessage } from "@sablehood/indexer/kit";
 import { NonceManager } from "./nonce";
 import { KeyedRateLimiter, TokenBucket } from "./rate-limit";
 

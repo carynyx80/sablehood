@@ -41,9 +41,9 @@ contract SablePerps is PqGuard, ReentrancyGuard, IPerpsAggregates {
     using SafeERC20 for IERC20;
     using SafeCast for uint256;
 
-    bytes32 public constant MARGIN_WITHDRAW_TAG = keccak256("sablehold/v1/margin-withdraw");
-    bytes32 public constant MARGIN_ROTATE_TAG = keccak256("sablehold/v1/margin-rotate");
-    bytes32 public constant MARGIN_CANCEL_TAG = keccak256("sablehold/v1/margin-cancel");
+    bytes32 public constant MARGIN_WITHDRAW_TAG = keccak256("sablehood/v1/margin-withdraw");
+    bytes32 public constant MARGIN_ROTATE_TAG = keccak256("sablehood/v1/margin-rotate");
+    bytes32 public constant MARGIN_CANCEL_TAG = keccak256("sablehood/v1/margin-cancel");
 
     enum OrderKind {
         MarketIncrease,

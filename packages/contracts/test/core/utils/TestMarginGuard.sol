@@ -7,9 +7,9 @@ import {IWotsVerifier} from "../../../src/interfaces/IWotsVerifier.sol";
 /// Test-only PqGuard inheritor with the margin tags of section 4.4, standing in for SablePerps' quantum mode.
 /// Shows the parameterisation (digests match the margin KATs) and the `_beforeExitExecute` hook.
 contract TestMarginGuard is PqGuard {
-    bytes32 public constant MARGIN_WITHDRAW_TAG = keccak256("sablehold/v1/margin-withdraw");
-    bytes32 public constant MARGIN_ROTATE_TAG = keccak256("sablehold/v1/margin-rotate");
-    bytes32 public constant MARGIN_CANCEL_TAG = keccak256("sablehold/v1/margin-cancel");
+    bytes32 public constant MARGIN_WITHDRAW_TAG = keccak256("sablehood/v1/margin-withdraw");
+    bytes32 public constant MARGIN_ROTATE_TAG = keccak256("sablehood/v1/margin-rotate");
+    bytes32 public constant MARGIN_CANCEL_TAG = keccak256("sablehood/v1/margin-cancel");
 
     mapping(address => uint256) public openPositions;
     mapping(address => uint256) public paidOut;

@@ -1,12 +1,12 @@
 // btc-watcher service.
 // Commands: `run` (default), `register-script <account> <index>` (one-off operator registration).
-import { loadDeployments } from "@sablehold/abi/node";
-import { addressOf, BtcHeaderRelayAbi, DepositRegistryAbi } from "@sablehold/abi";
-import { deriveDepositAddress } from "@sablehold/btc";
+import { loadDeployments } from "@sablehood/abi/node";
+import { addressOf, BtcHeaderRelayAbi, DepositRegistryAbi } from "@sablehood/abi";
+import { deriveDepositAddress } from "@sablehood/btc";
 import { encodeFunctionData, getAddress, type Abi } from "viem";
-import { createLogger, createRpcClient, errorMessage, loadEnvOrExit, startHealthServer, writeHeartbeat } from "@sablehold/indexer/kit";
-import { openPostgres, pingDb } from "@sablehold/indexer/db";
-import { TxSender, viemTxChain } from "@sablehold/relayer/tx";
+import { createLogger, createRpcClient, errorMessage, loadEnvOrExit, startHealthServer, writeHeartbeat } from "@sablehood/indexer/kit";
+import { openPostgres, pingDb } from "@sablehood/indexer/db";
+import { TxSender, viemTxChain } from "@sablehood/relayer/tx";
 import { CORE_CHAIN, WatcherEnv } from "./env";
 import { BitcoinCoreSource } from "./sources/core";
 import { EsploraSource } from "./sources/esplora";

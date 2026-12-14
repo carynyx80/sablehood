@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bytesToHex, concatBytes, sha256d, u32LE } from "@sablehold/btc";
+import { bytesToHex, concatBytes, sha256d, u32LE } from "@sablehood/btc";
 import { planHeaderBatch, type ObservedHeader } from "../src/headers";
 
 // regtest-difficulty headers (synthetic, test-only): only linkage and hashing matter for the planner

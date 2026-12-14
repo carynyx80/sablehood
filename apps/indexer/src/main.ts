@@ -1,6 +1,6 @@
 // Indexer service. Commands: `run` (default), `migrate`, `reindex`.
-import { loadDeployments } from "@sablehold/abi/node";
-import { firstDeployBlock } from "@sablehold/abi";
+import { loadDeployments } from "@sablehood/abi/node";
+import { firstDeployBlock } from "@sablehood/abi";
 import { createLogger, createRpcClient, loadEnvOrExit, startHealthServer, writeHeartbeat, errorMessage } from "./kit/index";
 import { IndexerEnv } from "./env";
 import { migrateDb, openPostgres, pingDb } from "./db";

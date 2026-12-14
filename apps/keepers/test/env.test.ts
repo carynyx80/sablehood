@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseEnv } from "@sablehold/indexer/kit";
+import { parseEnv } from "@sablehood/indexer/kit";
 import { KeepersEnv } from "../src/env";
 
 const base = { CHAIN_ID: "46630", RPC_ARCHIVE_URL: "https://rpc.example", KEEPER_PRIVATE_KEY: "0x" + "22".repeat(32), KEEPER_MAX_FEE_GWEI: "0.5" };

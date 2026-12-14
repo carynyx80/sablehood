@@ -31,10 +31,10 @@ def test_regeneration_is_byte_identical(tmp_path):
 
 
 def test_master_seed_strings():
-    assert gen_kat.MASTER_PREFIX == b"sablehold kat master "
+    assert gen_kat.MASTER_PREFIX == b"sablehood kat master "
     k = load("wots.json")
     for t in k["trees"]:
-        assert b(t["master"]) == w.H(b"sablehold kat master " + t["masterIndex"].to_bytes(4, "big"))
+        assert b(t["master"]) == w.H(b"sablehood kat master " + t["masterIndex"].to_bytes(4, "big"))
         sk, pk = w.derive_seeds(b(t["master"]), t["chainId"], t["vault"], t["epoch"])
         assert (b(t["skSeed"]), b(t["pubSeed"])) == (sk, pk)
     assert len(k["trees"]) == 12
@@ -83,4 +83,4 @@ def test_tag_hashes():
     d = load("digests.json")
     for name, t in d["tags"].items():
         assert w.H(t["string"].encode()) == b(t["hash"])
-        assert t["string"].startswith("sablehold/v1/")
+        assert t["string"].startswith("sablehood/v1/")

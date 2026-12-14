@@ -99,9 +99,9 @@ function _payOutExit(address account, address to) internal virtual;             
 
 ```solidity
 contract SablePerps is PqGuard, ReentrancyGuard /*, ... */ {
-    bytes32 public constant MARGIN_WITHDRAW_TAG = keccak256("sablehold/v1/margin-withdraw");
-    bytes32 public constant MARGIN_ROTATE_TAG   = keccak256("sablehold/v1/margin-rotate");
-    bytes32 public constant MARGIN_CANCEL_TAG   = keccak256("sablehold/v1/margin-cancel");
+    bytes32 public constant MARGIN_WITHDRAW_TAG = keccak256("sablehood/v1/margin-withdraw");
+    bytes32 public constant MARGIN_ROTATE_TAG   = keccak256("sablehood/v1/margin-rotate");
+    bytes32 public constant MARGIN_CANCEL_TAG   = keccak256("sablehood/v1/margin-cancel");
 
     constructor(IWotsVerifier verifier_, /* ... */)
         PqGuard(verifier_, MARGIN_WITHDRAW_TAG, MARGIN_ROTATE_TAG, MARGIN_CANCEL_TAG) { /* ... */ }

@@ -1,7 +1,7 @@
 /**
  * Web Worker entry: builds a WOTS+ tree off the main thread and reports real progress.
  *
- *   const worker = new Worker(new URL("@sablehold/wots/worker", import.meta.url), { type: "module" });
+ *   const worker = new Worker(new URL("@sablehood/wots/worker", import.meta.url), { type: "module" });
  *   const tree = await buildTreeInWorker(worker, seeds, (done, total) => ...);
  *
  * Protocol: see worker-protocol.ts. The 65,504-byte node buffer is transferred, not copied.

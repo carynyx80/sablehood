@@ -166,7 +166,7 @@ if s.badDebt > 0: the shortfall that is owed to OTHER parties (funding receivers
 ### 6.5 Display / views
 `liquidationPrice(inverse, isLong, size, entry, collateral - fundingDue - borrowDue, feeBps, mmrBps)`
 (long: liquidatable at or below; short: at or above; 0 / `type(uint256).max` sentinels per SPEC 9.3). The TS
-package `@sablehold/perps-math` returns identical integers for the UI.
+package `@sablehood/perps-math` returns identical integers for the UI.
 
 ## 7. Invariants and who enforces them
 
@@ -248,7 +248,7 @@ function cancelOrder(uint256 id) external;                                    //
 function executeOrder(uint256 id) external;                                   // anyone (keeper); fee to msg.sender
 function liquidate(address account, uint256 market) external;                 // anyone; reward to msg.sender
 function pokeFunding(uint256 market) external;                                // anyone; reverts MarketFrozen when frozen
-// quantum mode (PqGuard, section 4.2 / Appendix Q, margin tags sablehold/v1/margin-{withdraw,rotate,cancel})
+// quantum mode (PqGuard, section 4.2 / Appendix Q, margin tags sablehood/v1/margin-{withdraw,rotate,cancel})
 function setRoot(bytes32 root) external;
 function rotateRoot(bytes32 newRoot, uint32 oldLeaf, bytes calldata oldSig, uint32 newLeaf, bytes calldata newSig) external;
 function requestExit(address to) external returns (uint64 nonce);             // 14-day lock, 7-day window
@@ -335,7 +335,7 @@ by `id`.
 ```solidity
 IERC20 sats; ISablePool pool; ISableOracle oracle; ISableRiskConfig riskConfig; SablePerpsCalc calc;
 address feeCollector; IWotsVerifier verifier; uint256 minExecutionFee;
-bytes32 MARGIN_WITHDRAW_TAG, MARGIN_ROTATE_TAG, MARGIN_CANCEL_TAG;   // keccak256("sablehold/v1/margin-...")
+bytes32 MARGIN_WITHDRAW_TAG, MARGIN_ROTATE_TAG, MARGIN_CANCEL_TAG;   // keccak256("sablehood/v1/margin-...")
 mapping(address => uint256) freeCollateral, openPositionCount, pendingOrderCount;
 mapping(address => mapping(uint256 => Position)) positions;        // tuple getter; prefer views.getPosition
 mapping(uint256 => Order) orders;                                   // tuple getter; prefer views.getOrder

@@ -1,5 +1,5 @@
 {
-  "name": "@sablehold/btc",
+  "name": "@sablehood/btc",
   "version": "0.1.0",
   "private": true,
   "description": "Verify-only Bitcoin header, transaction, Merkle and address library (cross-checked against kat/btc.json)",

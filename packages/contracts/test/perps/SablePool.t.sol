@@ -37,7 +37,7 @@ contract SablePoolTest is PerpsFixtures {
     function setUp() public {
         sats = new MockSats();
         rc = new SableRiskConfig(gov);
-        pool = new SablePool(IERC20(address(sats)), rc, "Sablehold LP", "sLP");
+        pool = new SablePool(IERC20(address(sats)), rc, "Sablehood LP", "sLP");
         perps = new MockPerps(ISablePool(address(pool)), IERC20(address(sats)));
         pool.setPerps(address(perps));
         for (uint256 i = 0; i < 3; i++) {
@@ -67,7 +67,7 @@ contract SablePoolTest is PerpsFixtures {
     // ------------------------------------------------------------------ construction / wiring
 
     function test_constructor() public {
-        assertEq(pool.name(), "Sablehold LP");
+        assertEq(pool.name(), "Sablehood LP");
         assertEq(pool.symbol(), "sLP");
         assertEq(pool.decimals(), 8);
         assertEq(pool.asset(), address(sats));

@@ -25,9 +25,9 @@ contract SableVaultTest is VaultTestBase {
         assertEq(vault.EXIT_WINDOW(), 7 days);
         assertEq(vault.LEAVES(), 1024);
         assertEq(vault.MAX_TOKENS_PER_ACCOUNT(), 32);
-        assertEq(vault.WITHDRAW_TAG(), keccak256("sablehold/v1/withdraw"));
-        assertEq(vault.ROTATE_TAG(), keccak256("sablehold/v1/rotate"));
-        assertEq(vault.CANCEL_TAG(), keccak256("sablehold/v1/cancel"));
+        assertEq(vault.WITHDRAW_TAG(), keccak256("sablehood/v1/withdraw"));
+        assertEq(vault.ROTATE_TAG(), keccak256("sablehood/v1/rotate"));
+        assertEq(vault.CANCEL_TAG(), keccak256("sablehood/v1/cancel"));
     }
 
     function test_constructor_revert_zeroVerifier() public {
@@ -681,7 +681,7 @@ contract SableVaultTest is VaultTestBase {
             vault.withdrawDigest(alice, address(tok), bob, 5, 9),
             keccak256(
                 abi.encode(
-                    keccak256("sablehold/v1/withdraw"),
+                    keccak256("sablehood/v1/withdraw"),
                     block.chainid,
                     address(vault),
                     alice,
@@ -695,19 +695,19 @@ contract SableVaultTest is VaultTestBase {
         );
         assertEq(
             vault.rotateDigest(alice, R1, R2),
-            keccak256(abi.encode(keccak256("sablehold/v1/rotate"), block.chainid, address(vault), alice, R1, R2))
+            keccak256(abi.encode(keccak256("sablehood/v1/rotate"), block.chainid, address(vault), alice, R1, R2))
         );
         assertEq(
             vault.cancelDigest(alice, 3),
             keccak256(
-                abi.encode(keccak256("sablehold/v1/cancel"), block.chainid, address(vault), alice, R1, uint256(3))
+                abi.encode(keccak256("sablehood/v1/cancel"), block.chainid, address(vault), alice, R1, uint256(3))
             )
         );
         // digests over "no root" use bytes32(0)
         assertEq(
             vault.cancelDigest(bob, 1),
             keccak256(
-                abi.encode(keccak256("sablehold/v1/cancel"), block.chainid, address(vault), bob, bytes32(0), uint256(1))
+                abi.encode(keccak256("sablehood/v1/cancel"), block.chainid, address(vault), bob, bytes32(0), uint256(1))
             )
         );
     }

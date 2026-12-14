@@ -11,7 +11,7 @@ export interface WorkerLike {
 
 let nextId = 1;
 
-/** Builds a tree in a worker started from `@sablehold/wots/worker`; resolves with the finished tree. */
+/** Builds a tree in a worker started from `@sablehood/wots/worker`; resolves with the finished tree. */
 export function buildTreeInWorker(
   worker: WorkerLike,
   seeds: Seeds,

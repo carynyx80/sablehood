@@ -9,7 +9,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import type { Address } from "viem";
-import type { BtcNetwork } from "@sablehold/btc";
+import type { BtcNetwork } from "@sablehood/btc";
 import { buildPayout } from "./build";
 import { checkPayoutPsbt } from "./check";
 import { fetchPending } from "./fetch";

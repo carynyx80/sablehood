@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { planPayouts } from "../src/payouts";
 import type { EsploraTx } from "../src/sources/esplora";
 import { WatcherEnv } from "../src/env";
-import { parseEnv } from "@sablehold/indexer/kit";
+import { parseEnv } from "@sablehood/indexer/kit";
 
 const RESERVE = "0020" + "aa".repeat(32);
 const W1 = "0014" + "01".repeat(20);

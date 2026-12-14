@@ -1,4 +1,4 @@
-"""Sablehold perps math — Python reference (normative together with SPEC.md).
+"""Sablehood perps math — Python reference (normative together with SPEC.md).
 
 Every value is computed with ``decimal.Decimal`` at 80 significant digits and then
 rounded to an integer with the direction documented in SPEC.md. Rounding is always

@@ -11,7 +11,7 @@ import {GovTarget} from "./utils/GovTarget.sol";
 /// (vm.ffi), and a real 2-of-3 SableMultisig (ECDSA): propose (multisig) -> queue (guardian one-time signature)
 /// -> timelock -> execute; plus guardian cancel and guardian rotation. Run with FOUNDRY_PROFILE=ffi.
 contract GovernorWotsE2ETest is PqTestBase {
-    bytes32 constant GUARDIAN_MASTER = keccak256("sablehold test guardian master");
+    bytes32 constant GUARDIAN_MASTER = keccak256("sablehood test guardian master");
     uint64 constant STD = 48 hours;
     uint64 constant BRIDGE = 24 hours;
 

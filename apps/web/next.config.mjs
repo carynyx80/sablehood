@@ -43,7 +43,7 @@ const nextConfig = {
   poweredByHeader: false,
   outputFileTracingRoot: fileURLToPath(new URL("../../", import.meta.url)),
   pageExtensions: ["ts", "tsx", "mdx"],
-  transpilePackages: ["@sablehold/config"],
+  transpilePackages: ["@sablehood/config"],
   experimental: { optimizePackageImports: ["motion", "viem"] },
   webpack(config) {
     // Optional peer deps of wallet SDKs that are not used in the browser build.

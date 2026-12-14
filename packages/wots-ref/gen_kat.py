@@ -1,4 +1,4 @@
-"""Deterministic known-answer-test generator for the Sablehold WOTS+ core.
+"""Deterministic known-answer-test generator for the Sablehood WOTS+ core.
 
 Usage (from the repo root):
     python packages/wots-ref/gen_kat.py            # writes kat/wots.json, kat/proof-vectors.json, kat/digests.json
@@ -25,8 +25,8 @@ import wots_ref as w  # noqa: E402
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 
 # ------------------------------------------------------------------ Q10.2 inputs
-MASTER_PREFIX = b"sablehold kat master "   # Q10.2, including the trailing space
-DIGEST_PREFIX = b"sablehold kat digest "   # Q10.2, including the trailing space
+MASTER_PREFIX = b"sablehood kat master "   # Q10.2, including the trailing space
+DIGEST_PREFIX = b"sablehood kat digest "   # Q10.2, including the trailing space
 MASTER_INDEXES = [0, 1, 2]
 CHAIN_IDS = [4663, 46630]
 KAT_VAULT = "0x00000000000000000000000000000000000000c1"
@@ -44,7 +44,7 @@ def kat_digest(k: int) -> bytes:
 
 
 def digests_for_leaf(leaf: int) -> list[tuple[str, bytes]]:
-    # k of keccak256("sablehold kat digest " || u32(k)) is the leaf being signed (documented choice).
+    # k of keccak256("sablehood kat digest " || u32(k)) is the leaf being signed (documented choice).
     return [
         ("zero", b"\x00" * 32),
         ("ff", b"\xff" * 32),
@@ -170,8 +170,8 @@ def gen_wots(trees):
         "spec": "docs/spec/build-prompt.md Appendix Q (Q4, Q5, Q10.2)",
         "generator": "python packages/wots-ref/gen_kat.py",
         "warning": "Public seed strings. These keys guard nothing and must never hold funds.",
-        "masterFormula": "M_i = keccak256(\"sablehold kat master \" || u32(i)), i = 0..2 (trailing space in the tag)",
-        "digestFormula": "keccak digest = keccak256(\"sablehold kat digest \" || u32(k)) with k = the leaf being signed",
+        "masterFormula": "M_i = keccak256(\"sablehood kat master \" || u32(i)), i = 0..2 (trailing space in the tag)",
+        "digestFormula": "keccak digest = keccak256(\"sablehood kat digest \" || u32(k)) with k = the leaf being signed",
         "digestNames": {"zero": "0x00..00", "ff": "0xff..ff", "pattern": "0x0123456789abcdef x4", "keccak": "see digestFormula"},
         "chainIds": CHAIN_IDS,
         "vault": KAT_VAULT,
@@ -260,13 +260,13 @@ def gen_proof_vectors(trees):
 
 # ------------------------------------------------------------------ digests.json
 TAG_STRINGS = {
-    "WITHDRAW_TAG": "sablehold/v1/withdraw",
-    "ROTATE_TAG": "sablehold/v1/rotate",
-    "CANCEL_TAG": "sablehold/v1/cancel",
-    "MARGIN_WITHDRAW_TAG": "sablehold/v1/margin-withdraw",
-    "MARGIN_ROTATE_TAG": "sablehold/v1/margin-rotate",
-    "MARGIN_CANCEL_TAG": "sablehold/v1/margin-cancel",
-    "GOV_TAG": "sablehold/v1/governor",
+    "WITHDRAW_TAG": "sablehood/v1/withdraw",
+    "ROTATE_TAG": "sablehood/v1/rotate",
+    "CANCEL_TAG": "sablehood/v1/cancel",
+    "MARGIN_WITHDRAW_TAG": "sablehood/v1/margin-withdraw",
+    "MARGIN_ROTATE_TAG": "sablehood/v1/margin-rotate",
+    "MARGIN_CANCEL_TAG": "sablehood/v1/margin-cancel",
+    "GOV_TAG": "sablehood/v1/governor",
 }
 
 DIGEST_VAULT = KAT_VAULT

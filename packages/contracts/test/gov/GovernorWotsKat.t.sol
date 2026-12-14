@@ -60,7 +60,7 @@ contract GovernorWotsKatTest is Test {
         // Independent re-implementation of the spec formula (section 4.4).
         bytes32 local = keccak256(
             abi.encode(
-                keccak256("sablehold/v1/governor"), chainId, govAddr, proposalId, target, keccak256(callData), eta
+                keccak256("sablehood/v1/governor"), chainId, govAddr, proposalId, target, keccak256(callData), eta
             )
         );
         assertEq(local, digest, "spec formula != KAT");

@@ -1,6 +1,6 @@
-"""Bitcoin consensus primitives used by Sablehold's SPV bridge (reference implementation).
+"""Bitcoin consensus primitives used by Sablehood's SPV bridge (reference implementation).
 
-Written from the Sablehold build spec (section 6.2) and Bitcoin's public consensus rules
+Written from the Sablehood build spec (section 6.2) and Bitcoin's public consensus rules
 (Bitcoin Core pow.cpp / arith_uint256 semantics, BIP-141 serialization, BIP-67, BIP-173/350).
 Pure Python, standard library only. Byte-order conventions:
 

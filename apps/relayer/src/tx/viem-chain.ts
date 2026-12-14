@@ -1,7 +1,7 @@
 // viem implementation of TxChain for a local private-key account (key from env only).
 import { createWalletClient, decodeErrorResult, fallback, http, BaseError, ContractFunctionRevertedError, type Abi, type Hash, type Hex, type PublicClient } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
-import { chainFor } from "@sablehold/indexer/kit";
+import { chainFor } from "@sablehood/indexer/kit";
 import type { TxChain, TxRequest, Simulation } from "./sender";
 
 /** Human-readable revert: decoded custom error name when `errorsAbi` knows it, else the selector. */

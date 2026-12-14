@@ -1,7 +1,7 @@
 // Build an UNSIGNED payout PSBT from on-chain Pending withdrawals and the reserve UTXO list, then run the
 // same checker the signers run. No keys are involved.
 import * as btc from "@scure/btc-signer";
-import { hexToBytes } from "@sablehold/btc";
+import { hexToBytes } from "@sablehood/btc";
 import { checkPayoutPsbt, estimateVsize, MAX_PAYOUT_BATCH, type CheckOptions, type PayoutSummary } from "./check";
 import { Refusal, type PayoutPlan, type PendingFile, type ReserveUtxo } from "./types";
 

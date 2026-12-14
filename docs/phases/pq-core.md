@@ -25,7 +25,7 @@ need the signer skip themselves there (`vm.skip` in `setUp`).
 
 ```
 export PATH=/root/.foundry/bin:$PATH
-pnpm install && pnpm --filter @sablehold/wots build        # the ffi signer imports packages/wots/dist
+pnpm install && pnpm --filter @sablehood/wots build        # the ffi signer imports packages/wots/dist
 cd packages/contracts
 
 forge build --offline --ast --force                          # --ast (+ --force if out/ is cached): see "check-opcodes" below
@@ -41,7 +41,7 @@ cd ../.. && node scripts/check-opcodes.mjs && node scripts/check-repo.mjs
 
 The ffi signer command (built by `test/core/utils/PqTestBase.sol`; the working directory is `packages/contracts`):
 `node ../wots/bin/sign.mjs <master> <chainId> <contract> <epoch> <leaf> <digest>`, which returns `abi.encode(root, sig)`.
-The test masters are `keccak256("sablehold test master A|B|C")` and `keccak256("sablehold test guardian master")`.
+The test masters are `keccak256("sablehood test master A|B|C")` and `keccak256("sablehood test guardian master")`.
 They are public and guard nothing.
 
 ### Results

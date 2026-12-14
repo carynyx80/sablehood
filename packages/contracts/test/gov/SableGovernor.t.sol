@@ -75,9 +75,9 @@ contract SableGovernorTest is Test {
         assertEq(gov.guardianRoot(), ROOT);
         assertEq(gov.standardDelay(), STD);
         assertEq(gov.bridgeUnpauseDelay(), BRIDGE);
-        assertEq(gov.GOV_TAG(), keccak256("sablehold/v1/governor"));
-        assertEq(gov.GOV_ROTATE_TAG(), keccak256("sablehold/v1/governor-rotate"));
-        assertEq(gov.GOV_CANCEL_TAG(), keccak256("sablehold/v1/governor-cancel"));
+        assertEq(gov.GOV_TAG(), keccak256("sablehood/v1/governor"));
+        assertEq(gov.GOV_ROTATE_TAG(), keccak256("sablehood/v1/governor-rotate"));
+        assertEq(gov.GOV_CANCEL_TAG(), keccak256("sablehood/v1/governor-cancel"));
         assertEq(gov.allowlistLength(), 5);
         SableGovernor.AllowEntry[] memory a = gov.allowlist();
         assertEq(a[4].target, address(gov));
@@ -239,7 +239,7 @@ contract SableGovernorTest is Test {
         SableGovernor.Proposal memory p = gov.getProposal(id);
         bytes32 expect = keccak256(
             abi.encode(
-                keccak256("sablehold/v1/governor"),
+                keccak256("sablehood/v1/governor"),
                 block.chainid,
                 address(gov),
                 id,
@@ -513,7 +513,7 @@ contract SableGovernorTest is Test {
         _queue(id, 0);
         bytes32 cd = gov.govCancelDigest(id);
         assertEq(
-            cd, keccak256(abi.encode(keccak256("sablehold/v1/governor-cancel"), block.chainid, address(gov), id, ROOT))
+            cd, keccak256(abi.encode(keccak256("sablehood/v1/governor-cancel"), block.chainid, address(gov), id, ROOT))
         );
         // a queue-digest signature does not work as a cancel signature
         bytes memory wrong = _sign(gov.govDigest(id), ROOT, 1);
@@ -575,7 +575,7 @@ contract SableGovernorTest is Test {
             d,
             keccak256(
                 abi.encode(
-                    keccak256("sablehold/v1/governor-rotate"),
+                    keccak256("sablehood/v1/governor-rotate"),
                     block.chainid,
                     address(gov),
                     id,

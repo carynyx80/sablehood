@@ -13,7 +13,7 @@ invents data.
 | `apps/indexer` | Event-sourced indexer: viem `getLogs` for every deployed contract → `chain_events` → projections (Drizzle, Postgres). 64-block provisional window, reorg detection and rollback with replay of the affected keys only, idempotent handlers, `reindex`. Owns the schema and migrations (`apps/indexer/drizzle`). Exports `./schema`, `./db`, `./kit` (env, logging, health server, RPC, heartbeat) for the other services. |
 | `apps/relayer` | One hot EOA: batches Bitcoin headers into `BtcHeaderRelay`, `proveDeposit` after `minConf`, `provePayout`, `mintQueued` (one per round), and `cancelExit` relays (vault and margin). Shared `TxSender` (exported as `./tx`): simulate first, global and per-account rate limits, fee cap, minimum balance, nonce manager, same-nonce fee bumps that never exceed the cap. |
 | `apps/btc-watcher` | Two Bitcoin sources (Bitcoin Core JSON-RPC + an Esplora-compatible API). Tracks headers, payments to registered scripts (mempool → confirmations), custodian payouts and source health. Any disagreement → `btc_source_status.compare = false`, an alert on `/status`, and no proof data. Optional operator key: `registerScript` with addresses derived from `CUSTODY_XPUBS`. Exports `./sources`. |
-| `apps/reserves` | Every `RESERVES_INTERVAL_SEC` (default 600 = `risk.bridge.reservesIntervalSec`): confirmed UTXOs of all reserve scripts from both sources. If the sources agree, it stores the list and calls `attest(btcHeight, blockHash, totalSats, utxoSetRoot)`. The root is defined in `docs/reserves-root.md` and implemented once in `apps/reserves/src/root.ts` (exported as `@sablehold/reserves/root`; browser-safe). |
+| `apps/reserves` | Every `RESERVES_INTERVAL_SEC` (default 600 = `risk.bridge.reservesIntervalSec`): confirmed UTXOs of all reserve scripts from both sources. If the sources agree, it stores the list and calls `attest(btcHeight, blockHash, totalSats, utxoSetRoot)`. The root is defined in `docs/reserves-root.md` and implemented once in `apps/reserves/src/root.ts` (exported as `@sablehood/reserves/root`; browser-safe). |
 | `apps/keepers` | Order execution gated on `SableOracle.executionCheck` (Ok → execute, NotYetFresh → wait, Expired → `executeOrder` settles the cancellation), with backoff. Liquidation scanner: a `perps-math` liquidation-price band as prefilter, then simulation of `liquidate`, which is the on-chain check. Hourly `pokeFunding` per market. Market-hours/breaker transitions (`getPrice` status ≠ stored `lastStatus` → `updatePrice`). All SablePerps ABI use is confined to `src/perps-adapter.ts`. |
 | `apps/api` | Fastify + zod + `@fastify/rate-limit` + `@fastify/cors` (origin = `CORS_ORIGIN`). It serves every route of 11.4 and logs route patterns only, never URLs or addresses. |
 | `custody/` | OFFLINE CLI (never deployed, holds no keys): `fetch` (read-only RPC → `pending.json`), `build` (unsigned payout PSBT + plan), `check` (what every signer runs on the PSBT they are asked to sign). |
@@ -58,7 +58,7 @@ trip, service heartbeats, the hot-wallet balances of the signers named in the he
 health read from the contracts: `reserveHealthy`, `anyOverdue`, the overdue count (pending
 withdrawals older than `params().payoutSlaSec`), `paused` and `mintHeadroom`. Results are cached for 5 s.
 
-- **Run:** `pnpm --filter "@sablehold/api..." run --if-present build && CHAIN_ID=4663 CORS_ORIGIN=http://localhost:3000 node apps/api/dist/main.js`
+- **Run:** `pnpm --filter "@sablehood/api..." run --if-present build && CHAIN_ID=4663 CORS_ORIGIN=http://localhost:3000 node apps/api/dist/main.js`
 
 ### indexer
 
@@ -98,7 +98,7 @@ withdrawals older than `params().payoutSlaSec`), `paused` and `mintHeadroom`. Re
 ### custody (offline, not a Railway service)
 
 ```
-pnpm --filter "@sablehold/custody..." run --if-present build
+pnpm --filter "@sablehood/custody..." run --if-present build
 node custody/dist/cli.js fetch --rpc <url> --bridge <addr> --ledger <addr> --registry <addr> --from-block <n> --out pending.json
 node custody/dist/cli.js build --pending pending.json --utxos utxos.json --change <reserve script hex> --fee-rate <sat/vB> --out payout
 node custody/dist/cli.js check --pending pending.json --utxos utxos.json --psbt payout.psbt --plan payout.plan.json
@@ -119,24 +119,24 @@ reserve pays any remainder. `build` runs the same checker on its own output.
 ## Tests
 
 Prerequisite for every command below: `pnpm install` and
-`pnpm --filter @sablehold/btc --filter @sablehold/perps-math run build` (these two packages ship `dist/`).
+`pnpm --filter @sablehood/btc --filter @sablehood/perps-math run build` (these two packages ship `dist/`).
 
 | Command | Result |
 |---|---|
-| `pnpm --filter @sablehold/abi test` | 11 passed |
-| `pnpm --filter @sablehold/api test` | 19 passed (route behaviour with no deployments/no DB via `inject`, CORS, rate limit, PII-free logs, BTC scan proxy + cache, cancel forwarding, spot quoting, env; `/v1/reserves` recompute on PGlite) |
-| `pnpm --filter @sablehold/indexer test` | 11 passed (engine incl. reorg rollback on an in-memory store, Postgres store, env/log, **anvil integration**) |
-| `pnpm --filter @sablehold/relayer test` | 23 passed (rate limits, fee cap, nonce manager, bumps, header batching, cancel intake, env) |
-| `pnpm --filter @sablehold/keepers test` | 14 passed (freshness gating, backoff, liquidation prefilter + on-chain confirmation, funding cadence, market hours, adapter decoding, real TxSender path, env) |
-| `pnpm --filter @sablehold/btc-watcher test` | 18 passed |
-| `pnpm --filter @sablehold/reserves test` | 13 passed (fixed vector, independent keccak recomputation, ordering/duplicates/empty/odd, attestation planning, env) |
-| `pnpm --filter @sablehold/custody test` | 13 passed (build, 2-of-3 test signing and finalisation, every refusal above, CLI round trip) |
+| `pnpm --filter @sablehood/abi test` | 11 passed |
+| `pnpm --filter @sablehood/api test` | 19 passed (route behaviour with no deployments/no DB via `inject`, CORS, rate limit, PII-free logs, BTC scan proxy + cache, cancel forwarding, spot quoting, env; `/v1/reserves` recompute on PGlite) |
+| `pnpm --filter @sablehood/indexer test` | 11 passed (engine incl. reorg rollback on an in-memory store, Postgres store, env/log, **anvil integration**) |
+| `pnpm --filter @sablehood/relayer test` | 23 passed (rate limits, fee cap, nonce manager, bumps, header batching, cancel intake, env) |
+| `pnpm --filter @sablehood/keepers test` | 14 passed (freshness gating, backoff, liquidation prefilter + on-chain confirmation, funding cadence, market hours, adapter decoding, real TxSender path, env) |
+| `pnpm --filter @sablehood/btc-watcher test` | 18 passed |
+| `pnpm --filter @sablehood/reserves test` | 13 passed (fixed vector, independent keccak recomputation, ordering/duplicates/empty/odd, attestation planning, env) |
+| `pnpm --filter @sablehood/custody test` | 13 passed (build, 2-of-3 test signing and finalisation, every refusal above, CLI round trip) |
 | `node packages/abi/scripts/gen.mjs --check` | 35 ABIs up to date |
-| `pnpm --filter @sablehold/api --filter @sablehold/indexer --filter @sablehold/relayer --filter @sablehold/keepers --filter @sablehold/btc-watcher --filter @sablehold/reserves --filter @sablehold/custody --filter @sablehold/abi run typecheck` | clean |
+| `pnpm --filter @sablehood/api --filter @sablehood/indexer --filter @sablehood/relayer --filter @sablehood/keepers --filter @sablehood/btc-watcher --filter @sablehood/reserves --filter @sablehood/custody --filter @sablehood/abi run typecheck` | clean |
 
 Total: 122 tests.
 
-**Integration test** (`apps/indexer/test/anvil.integration.test.ts`; `pnpm --filter @sablehold/indexer test:integration`):
+**Integration test** (`apps/indexer/test/anvil.integration.test.ts`; `pnpm --filter @sablehood/indexer test:integration`):
 starts `anvil` and runs `forge script script/DeployLocalStack.s.sol --broadcast --unlocked` (no private
 keys; anvil's unlocked accounts sign). It builds `deployments` from the broadcast file (real tx hashes
 and blocks). Then it drives `requestAddress`, `registerScript`, `addReserveScript`, `submitHeaders`
@@ -157,7 +157,7 @@ It needs Foundry (`anvil`, `forge`; found via `FOUNDRY_BIN`, `~/.foundry/bin` or
 
 **Docker:** no Docker daemon was available here, so the images were not built. Each Dockerfile's
 install and build steps were run in a clean clone (`pnpm install --frozen-lockfile --prod=false
---filter "@sablehold/<app>..."` then `pnpm --filter "@sablehold/<app>..." run --if-present build`). All
+--filter "@sablehood/<app>..."` then `pnpm --filter "@sablehood/<app>..." run --if-present build`). All
 six produced `apps/<app>/dist/main.js`. Each one then booted: `/healthz` returned 200, `/status`
 reported `not-deployed`, and `indexer migrate` applied the migrations to Postgres 16.
 
@@ -222,7 +222,7 @@ These are all optional except where section 16's lists imply them:
   `./schema`), `apps/relayer` (`./tx`), `apps/btc-watcher` (`./sources`) and `apps/reserves` (`./root`)
   export modules to the other apps. These are bundled by tsup. A `packages/service-kit` would be cleaner.
 - **`pnpm-workspace.yaml`** gained `custody` so the CLI can depend on `@scure/btc-signer` and
-  `@sablehold/btc`. That file was outside this phase's allowed paths.
+  `@sablehood/btc`. That file was outside this phase's allowed paths.
 - **Spot quotes** stay `501 not-configured` until V18/V19 give a verified QuoterV2 and token list
   (`apps/api/src/config/spot.ts`). Gas is reported per route but not netted against `amountOut`.
 - **Liquidation prefilter** ignores funding and borrow (not emitted per position). The band

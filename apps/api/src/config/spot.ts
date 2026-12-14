@@ -3,7 +3,7 @@
 // and logged in docs/verification-log.md. No venue is verified from this build environment (the chain
 // was unreachable), so the table is empty and the route answers 501 not-configured.
 import type { Address } from "viem";
-import type { Sourced } from "@sablehold/config";
+import type { Sourced } from "@sablehood/config";
 
 export interface SpotVenue {
   name: string;

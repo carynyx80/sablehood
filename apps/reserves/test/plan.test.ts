@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { planAttestation } from "../src/plan";
 import { utxoSetRoot } from "../src/root";
-import { parseEnv } from "@sablehold/indexer/kit";
+import { parseEnv } from "@sablehood/indexer/kit";
 import { ReservesEnv } from "../src/env";
 
 const tip = { height: 1000, hash: "ff".repeat(32) };

@@ -2,7 +2,7 @@
 
 Implements, from the public BIPs only: BIP-32 public child derivation (CKDpub) and xpub
 serialization, Base58Check, BIP-173 bech32 / BIP-350 bech32m segwit addresses, and the
-Sablehold deposit descriptor: P2WSH sortedmulti(2, xpubA/0/i, xpubB/0/i, xpubC/0/i).
+Sablehood deposit descriptor: P2WSH sortedmulti(2, xpubA/0/i, xpubB/0/i, xpubC/0/i).
 """
 
 from __future__ import annotations

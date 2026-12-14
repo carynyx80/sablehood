@@ -1,6 +1,6 @@
 // viem public client over the configured RPCs (archive first, fallback second).
 import { createPublicClient, defineChain, fallback, http, type PublicClient, type Chain } from "viem";
-import { CHAINS } from "@sablehold/config";
+import { CHAINS } from "@sablehood/config";
 
 export function chainFor(chainId: number, rpcUrls: string[]): Chain {
   const known = CHAINS[chainId];

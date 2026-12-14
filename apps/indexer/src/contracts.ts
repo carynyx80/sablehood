@@ -1,8 +1,8 @@
 // Which contracts the indexer follows, with which ABI. Generated ABIs are preferred; the hand-written
 // pending ABIs (packages/abi/src/pending) are used only for contracts that have no artifact yet.
 import type { Abi } from "viem";
-import * as abi from "@sablehold/abi";
-import type { Deployments } from "@sablehold/abi";
+import * as abi from "@sablehood/abi";
+import type { Deployments } from "@sablehood/abi";
 import { HANDLERS } from "./projections";
 import type { IndexedContract } from "./engine";
 

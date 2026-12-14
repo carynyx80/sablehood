@@ -1,5 +1,5 @@
 {
-  "name": "sablehold",
+  "name": "sablehood",
   "private": true,
   "packageManager": "pnpm@10.0.0",
   "engines": { "node": ">=22" },

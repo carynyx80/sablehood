@@ -4,9 +4,9 @@
 //   node packages/wots/bin/sign.mjs <master 0x32B> <chainId> <vault 0x20B> <epoch> <leaf> <digest 0x32B>
 //
 // Prints 0x + abi.encode(bytes32 root, bytes sig) on stdout (no newline issues for vm.ffi:
-// a single hex line). Requires `pnpm --filter @sablehold/wots build` (imports ../dist).
+// a single hex line). Requires `pnpm --filter @sablehood/wots build` (imports ../dist).
 // Built trees (public nodes only, no secret material) are cached under
-// <os tmpdir>/sablehold-wots-cache/<keccak256(skSeed ‖ pubSeed)>.nodes and re-validated on load.
+// <os tmpdir>/sablehood-wots-cache/<keccak256(skSeed ‖ pubSeed)>.nodes and re-validated on load.
 // This tool signs without a ledger: it is for tests with public test seeds only.
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -53,7 +53,7 @@ if (epoch > 0xffffffff) fail("epoch out of u32 range");
 if (leaf > 1023) fail("leaf out of range (0..1023)");
 
 const seeds = deriveSeeds(master, chainId, vault, epoch);
-const cacheDir = join(tmpdir(), "sablehold-wots-cache");
+const cacheDir = join(tmpdir(), "sablehood-wots-cache");
 const key = toHex(H(concatBytes(toBytes(seeds.skSeed), toBytes(seeds.pubSeed)))).slice(2);
 const file = join(cacheDir, `${key}.nodes`);
 

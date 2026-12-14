@@ -1,5 +1,5 @@
 {
-  "name": "@sablehold/indexer",
+  "name": "@sablehood/indexer",
   "version": "0.1.0",
   "private": true,
   "description": "Robinhood Chain log indexer (viem) into Postgres (Drizzle). Owns the database schema and migrations.",
@@ -30,9 +30,9 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.3.0",
-    "@sablehold/abi": "workspace:*",
-    "@sablehold/btc": "workspace:*",
-    "@sablehold/config": "workspace:*",
+    "@sablehood/abi": "workspace:*",
+    "@sablehood/btc": "workspace:*",
+    "@sablehood/config": "workspace:*",
     "@types/node": "^22.10.0",
     "@types/pg": "^8.11.10",
     "drizzle-kit": "^0.31.0",

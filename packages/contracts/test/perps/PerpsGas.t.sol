@@ -72,7 +72,7 @@ contract PerpsGasTest is PerpsFixtures {
         vm.stopPrank();
 
         sats = new MockSats();
-        pool = new SablePool(IERC20(address(sats)), rc, "Sablehold LP", "sLP");
+        pool = new SablePool(IERC20(address(sats)), rc, "Sablehood LP", "sLP");
         perps = new MockPerps(ISablePool(address(pool)), IERC20(address(sats)));
         pool.setPerps(address(perps));
         sats.mint(lp, 1e12);

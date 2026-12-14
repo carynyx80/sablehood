@@ -4,7 +4,9 @@
   "private": true,
   "description": "Robinhood Chain log indexer (viem) into Postgres (Drizzle). Owns the database schema and migrations.",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "exports": {
     "./schema": "./src/schema.ts",
     "./db": "./src/db.ts",
@@ -17,7 +19,8 @@
     "reindex": "node dist/main.js reindex",
     "db:generate": "drizzle-kit generate",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:integration": "vitest run test/anvil.integration.test.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.0",
@@ -28,6 +31,7 @@
   "devDependencies": {
     "@electric-sql/pglite": "^0.3.0",
     "@sablehold/abi": "workspace:*",
+    "@sablehold/btc": "workspace:*",
     "@sablehold/config": "workspace:*",
     "@types/node": "^22.10.0",
     "@types/pg": "^8.11.10",

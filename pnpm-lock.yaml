@@ -149,6 +149,9 @@ importers:
       '@sablehold/abi':
         specifier: workspace:*
         version: link:../../packages/abi
+      '@sablehold/btc':
+        specifier: workspace:*
+        version: link:../../packages/btc
       '@sablehold/config':
         specifier: workspace:*
         version: link:../../packages/config

@@ -1,0 +1,21 @@
+{
+  "gas": {
+    "depositCollateral": 44733,
+    "executeOrder.cancel.priceOutsideAcceptable": 181520,
+    "executeOrder.close.full.profit": 323563,
+    "executeOrder.decrease.partial.profit": 331850,
+    "executeOrder.increase.inverse": 344550,
+    "executeOrder.open.inverse": 633769,
+    "executeOrder.open.linear.withMultiplier": 659729,
+    "liquidate.inverse": 264797,
+    "requestOrder.marketIncrease": 212205,
+    "withdrawCollateral.walletOnly": 20796,
+    "withdrawCollateral.wotsPlus": 138374
+  },
+  "meta": {
+    "feeds": "test-only mock aggregators (no real feed addresses)",
+    "measures": "local EVM execution gas of one external call (gasleft() delta in a forge test, vm.cool on every touched contract first, so cold like a fresh transaction); excludes 21000 intrinsic, calldata and Arbitrum L1 data gas",
+    "producedBy": "packages/contracts/test/perps/SablePerpsGas.t.sol",
+    "toolchain": "forge 1.5.1, solc 0.8.26, optimizer 10000 runs, via_ir false, evm cancun"
+  }
+}

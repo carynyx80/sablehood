@@ -3,6 +3,7 @@ export { BtcHeaderRelayAbi } from "./BtcHeaderRelay";
 export { BtcHeaderRelayMainnetAbi } from "./BtcHeaderRelayMainnet";
 export { BtcLibAbi } from "./BtcLib";
 export { DepositRegistryAbi } from "./DepositRegistry";
+export { EcdsaVerifierAbi } from "./EcdsaVerifier";
 export { FeeCollectorAbi } from "./FeeCollector";
 export { IAggregatorV3Abi } from "./IAggregatorV3";
 export { IBridgeLiabilitiesAbi } from "./IBridgeLiabilities";
@@ -21,25 +22,35 @@ export { ITwapSourceAbi } from "./ITwapSource";
 export { IUiMultiplierAbi } from "./IUiMultiplier";
 export { IWotsVerifierAbi } from "./IWotsVerifier";
 export { PerpsMathAbi } from "./PerpsMath";
+export { PqGuardAbi } from "./PqGuard";
 export { ReserveLedgerAbi } from "./ReserveLedger";
 export { SableBridgeAbi } from "./SableBridge";
 export { SableBuybackAbi } from "./SableBuyback";
 export { SableFeeRouterAbi } from "./SableFeeRouter";
 export { SableGovernorAbi } from "./SableGovernor";
+export { SableKeysAbi } from "./SableKeys";
 export { SableMultisigAbi } from "./SableMultisig";
 export { SableOracleAbi } from "./SableOracle";
+export { SablePerpsAbi } from "./SablePerps";
+export { SablePerpsCalcAbi } from "./SablePerpsCalc";
+export { SablePerpsEntryAbi } from "./SablePerpsEntry";
+export { SablePerpsViewsAbi } from "./SablePerpsViews";
 export { SablePoolAbi } from "./SablePool";
 export { SableRebatesAbi } from "./SableRebates";
 export { SableRiskConfigAbi } from "./SableRiskConfig";
 export { SableSatsAbi } from "./SableSats";
 export { SableStakingAbi } from "./SableStaking";
 export { SableTokenAbi } from "./SableToken";
+export { SableVaultAbi } from "./SableVault";
+export { SableVerifierRouterAbi } from "./SableVerifierRouter";
+export { WotsVerifierAbi } from "./WotsVerifier";
 
 export const GENERATED_CONTRACTS = [
   "BtcHeaderRelay",
   "BtcHeaderRelayMainnet",
   "BtcLib",
   "DepositRegistry",
+  "EcdsaVerifier",
   "FeeCollector",
   "IAggregatorV3",
   "IBridgeLiabilities",
@@ -58,17 +69,26 @@ export const GENERATED_CONTRACTS = [
   "IUiMultiplier",
   "IWotsVerifier",
   "PerpsMath",
+  "PqGuard",
   "ReserveLedger",
   "SableBridge",
   "SableBuyback",
   "SableFeeRouter",
   "SableGovernor",
+  "SableKeys",
   "SableMultisig",
   "SableOracle",
+  "SablePerps",
+  "SablePerpsCalc",
+  "SablePerpsEntry",
+  "SablePerpsViews",
   "SablePool",
   "SableRebates",
   "SableRiskConfig",
   "SableSats",
   "SableStaking",
   "SableToken",
+  "SableVault",
+  "SableVerifierRouter",
+  "WotsVerifier",
 ] as const;

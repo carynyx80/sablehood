@@ -9,7 +9,7 @@ import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
 /// @notice Small M-of-N owner multisig, used as the SableGovernor multisig if a Safe deployment is not available
 ///         on the target chain (V11). Executes one plain CALL per nonce, authorised by `threshold` EIP-712 ECDSA
 ///         signatures from distinct owners, supplied sorted by signer address (strictly ascending).
-/// @dev No delegatecall, no modules, no fallback handler, no signature types other than 65-byte r‖s‖v ECDSA.
+/// @dev Plain CALL only; no modules, no fallback handler, no signature types other than 65-byte r‖s‖v ECDSA.
 ///      High-s and v ∉ {27, 28} are rejected (OpenZeppelin ECDSA). Owners can be changed only by the multisig
 ///      itself (a self-call through `execute`).
 contract SableMultisig is EIP712, ReentrancyGuard {

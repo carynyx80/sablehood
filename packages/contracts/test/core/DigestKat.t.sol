@@ -65,13 +65,14 @@ contract DigestKatTest is Test {
             _deploy("SableVault.sol:SableVault", at, vm.parseJsonUint(json, _s("withdraw", i, "chainId")));
             address account = vm.parseJsonAddress(json, _s("withdraw", i, "account"));
             _setRootOf(at, account, vm.parseJsonBytes32(json, _s("withdraw", i, "root")));
-            bytes32 got = SableVault(payable(at)).withdrawDigest(
-                account,
-                vm.parseJsonAddress(json, _s("withdraw", i, "token")),
-                vm.parseJsonAddress(json, _s("withdraw", i, "to")),
-                vm.parseJsonUint(json, _s("withdraw", i, "amount")),
-                uint32(vm.parseJsonUint(json, _s("withdraw", i, "leaf")))
-            );
+            bytes32 got = SableVault(payable(at))
+                .withdrawDigest(
+                    account,
+                    vm.parseJsonAddress(json, _s("withdraw", i, "token")),
+                    vm.parseJsonAddress(json, _s("withdraw", i, "to")),
+                    vm.parseJsonUint(json, _s("withdraw", i, "amount")),
+                    uint32(vm.parseJsonUint(json, _s("withdraw", i, "leaf")))
+                );
             assertEq(got, vm.parseJsonBytes32(json, _s("withdraw", i, "digest")));
         }
     }
@@ -82,11 +83,12 @@ contract DigestKatTest is Test {
         for (uint256 i; i < n; ++i) {
             address at = vm.parseJsonAddress(json, _s("rotate", i, "vault"));
             _deploy("SableVault.sol:SableVault", at, vm.parseJsonUint(json, _s("rotate", i, "chainId")));
-            bytes32 got = SableVault(payable(at)).rotateDigest(
-                vm.parseJsonAddress(json, _s("rotate", i, "account")),
-                vm.parseJsonBytes32(json, _s("rotate", i, "oldRoot")),
-                vm.parseJsonBytes32(json, _s("rotate", i, "newRoot"))
-            );
+            bytes32 got = SableVault(payable(at))
+                .rotateDigest(
+                    vm.parseJsonAddress(json, _s("rotate", i, "account")),
+                    vm.parseJsonBytes32(json, _s("rotate", i, "oldRoot")),
+                    vm.parseJsonBytes32(json, _s("rotate", i, "newRoot"))
+                );
             assertEq(got, vm.parseJsonBytes32(json, _s("rotate", i, "digest")));
         }
     }
@@ -99,9 +101,8 @@ contract DigestKatTest is Test {
             _deploy("SableVault.sol:SableVault", at, vm.parseJsonUint(json, _s("cancel", i, "chainId")));
             address account = vm.parseJsonAddress(json, _s("cancel", i, "account"));
             _setRootOf(at, account, vm.parseJsonBytes32(json, _s("cancel", i, "root")));
-            bytes32 got = SableVault(payable(at)).cancelDigest(
-                account, uint64(vm.parseJsonUint(json, _s("cancel", i, "exitNonce")))
-            );
+            bytes32 got = SableVault(payable(at))
+                .cancelDigest(account, uint64(vm.parseJsonUint(json, _s("cancel", i, "exitNonce"))));
             assertEq(got, vm.parseJsonBytes32(json, _s("cancel", i, "digest")));
         }
     }
@@ -112,23 +113,25 @@ contract DigestKatTest is Test {
             _deployGuard(at, vm.parseJsonUint(json, _s("marginWithdraw", i, "chainId")));
             address account = vm.parseJsonAddress(json, _s("marginWithdraw", i, "account"));
             _setRootOf(at, account, vm.parseJsonBytes32(json, _s("marginWithdraw", i, "root")));
-            bytes32 got = TestMarginGuard(at).marginWithdrawDigest(
-                account,
-                vm.parseJsonAddress(json, _s("marginWithdraw", i, "token")),
-                vm.parseJsonAddress(json, _s("marginWithdraw", i, "to")),
-                vm.parseJsonUint(json, _s("marginWithdraw", i, "amount")),
-                uint32(vm.parseJsonUint(json, _s("marginWithdraw", i, "leaf")))
-            );
+            bytes32 got = TestMarginGuard(at)
+                .marginWithdrawDigest(
+                    account,
+                    vm.parseJsonAddress(json, _s("marginWithdraw", i, "token")),
+                    vm.parseJsonAddress(json, _s("marginWithdraw", i, "to")),
+                    vm.parseJsonUint(json, _s("marginWithdraw", i, "amount")),
+                    uint32(vm.parseJsonUint(json, _s("marginWithdraw", i, "leaf")))
+                );
             assertEq(got, vm.parseJsonBytes32(json, _s("marginWithdraw", i, "digest")));
         }
         for (uint256 i; i < _count("marginRotate"); ++i) {
             address at = vm.parseJsonAddress(json, _s("marginRotate", i, "perps"));
             _deployGuard(at, vm.parseJsonUint(json, _s("marginRotate", i, "chainId")));
-            bytes32 got = TestMarginGuard(at).marginRotateDigest(
-                vm.parseJsonAddress(json, _s("marginRotate", i, "account")),
-                vm.parseJsonBytes32(json, _s("marginRotate", i, "oldRoot")),
-                vm.parseJsonBytes32(json, _s("marginRotate", i, "newRoot"))
-            );
+            bytes32 got = TestMarginGuard(at)
+                .marginRotateDigest(
+                    vm.parseJsonAddress(json, _s("marginRotate", i, "account")),
+                    vm.parseJsonBytes32(json, _s("marginRotate", i, "oldRoot")),
+                    vm.parseJsonBytes32(json, _s("marginRotate", i, "newRoot"))
+                );
             assertEq(got, vm.parseJsonBytes32(json, _s("marginRotate", i, "digest")));
         }
         for (uint256 i; i < _count("marginCancel"); ++i) {
@@ -136,9 +139,8 @@ contract DigestKatTest is Test {
             _deployGuard(at, vm.parseJsonUint(json, _s("marginCancel", i, "chainId")));
             address account = vm.parseJsonAddress(json, _s("marginCancel", i, "account"));
             _setRootOf(at, account, vm.parseJsonBytes32(json, _s("marginCancel", i, "root")));
-            bytes32 got = TestMarginGuard(at).marginCancelDigest(
-                account, uint64(vm.parseJsonUint(json, _s("marginCancel", i, "exitNonce")))
-            );
+            bytes32 got = TestMarginGuard(at)
+                .marginCancelDigest(account, uint64(vm.parseJsonUint(json, _s("marginCancel", i, "exitNonce"))));
             assertEq(got, vm.parseJsonBytes32(json, _s("marginCancel", i, "digest")));
         }
     }

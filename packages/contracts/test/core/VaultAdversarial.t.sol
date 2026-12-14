@@ -308,7 +308,9 @@ contract VaultAdversarialSignedTest is VaultTestBase {
         ReentrantReceiver rcv = new ReentrantReceiver();
         _depositNative(alice, 2 ether);
         bytes memory sig = _withdrawSig(MASTER_A, 0, alice, address(0), address(rcv), 1 ether, 31);
-        rcv.configure(address(vault), abi.encodeCall(SableVault.withdraw, (address(0), address(rcv), 1 ether, 31, sig)), false);
+        rcv.configure(
+            address(vault), abi.encodeCall(SableVault.withdraw, (address(0), address(rcv), 1 ether, 31, sig)), false
+        );
         vm.prank(alice);
         vault.withdraw(address(0), address(rcv), 1 ether, 31, sig);
         assertFalse(rcv.lastOk());

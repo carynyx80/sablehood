@@ -158,9 +158,7 @@ contract SableVaultTest is VaultTestBase {
         _setRoot(alice, R1);
         tok.mint(alice, 10);
         vm.prank(alice);
-        vm.expectRevert(
-            abi.encodeWithSelector(IERC20Errors.ERC20InsufficientAllowance.selector, address(vault), 0, 10)
-        );
+        vm.expectRevert(abi.encodeWithSelector(IERC20Errors.ERC20InsufficientAllowance.selector, address(vault), 0, 10));
         vault.deposit(address(tok), 10);
     }
 

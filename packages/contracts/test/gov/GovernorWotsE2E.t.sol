@@ -128,7 +128,8 @@ contract GovernorWotsE2ETest is PqTestBase {
 
     function test_e2e_guardianRotation() public {
         bytes32 newRoot = _treeRoot(GUARDIAN_MASTER, address(gov), 1);
-        uint256 id = abi.decode(_ms(address(gov), abi.encodeCall(SableGovernor.proposeGuardianRotation, (newRoot))), (uint256));
+        uint256 id =
+            abi.decode(_ms(address(gov), abi.encodeCall(SableGovernor.proposeGuardianRotation, (newRoot))), (uint256));
         bytes32 d = gov.govRotateDigest(id);
         gov.queueGuardianRotation(id, 10, _guardianSig(0, 10, d), 0, _guardianSig(1, 0, d));
         vm.warp(gov.getProposal(id).eta);

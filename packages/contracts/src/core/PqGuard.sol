@@ -255,7 +255,13 @@ abstract contract PqGuard {
     // ------------------------------------------------------------------ hooks
 
     /// Extra precondition for executing an exit (runs after the time checks, before any state change).
-    function _beforeExitExecute(address, /* account */ Exit memory /* e */ ) internal virtual {}
+    function _beforeExitExecute(
+        address,
+        /* account */
+        Exit memory /* e */
+    )
+        internal
+        virtual {}
 
     /// Move the closed account's assets to `to`. Must not revert on a single failing asset if the exit is to
     /// stay unblockable (SableVault keeps a failing token's balance for `claimClosed`).

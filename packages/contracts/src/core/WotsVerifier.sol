@@ -15,6 +15,8 @@ import {IKeyedVerifier} from "../interfaces/IKeyedVerifier.sol";
 contract WotsVerifier is IWotsVerifier, IKeyedVerifier {
     uint256 internal constant _SIG_BYTES = 2500;
     uint256 internal constant _LEAVES = 1024;
+    /// 1 in the ADRS step field (bits 128..159).
+    uint256 internal constant STEP_ONE = 1 << 128;
 
     /// @inheritdoc IWotsVerifier
     function SIG_BYTES() external pure returns (uint256) {
@@ -96,31 +98,32 @@ contract WotsVerifier is IWotsVerifier, IKeyedVerifier {
             let scratch := mload(0x40) // [pubSeed | ADRS | x], 96 bytes
             let buf := add(scratch, 96) // [pubSeed | ADRS | e_0 .. e_66], 2,208 bytes
             // Signature byte offsets: pubSeed 4, sigma_0 36, auth_0 2180.
-            let pubSeed := calldataload(add(off, 4))
-            mstore(scratch, pubSeed)
-            mstore(buf, pubSeed)
+            {
+                let pubSeed := calldataload(add(off, 4))
+                mstore(scratch, pubSeed)
+                mstore(buf, pubSeed)
+            }
 
-            let leafBits := shl(192, leaf)
-            let sigma := add(off, 36)
-            let ends := add(buf, 64)
+            // Chains: e_c = chain(sigma_c, leaf, c, d[c], 15 - d[c]) written to buf[64 + 32c].
+            // ADRS(type 0 CHAIN, leaf, chain c, step s) lives in one word; the step is bumped by adding 1 << 128.
             for { let c := 0 } lt(c, 67) { c := add(c, 1) } {
-                let d
+                let adrs := or(shl(192, leaf), shl(160, c))
+                let end := or(adrs, shl(128, 15))
                 switch lt(c, 64)
-                case 1 { d := and(shr(shl(2, iszero(and(c, 1))), byte(shr(1, c), m)), 0x0f) }
-                default { d := and(shr(shl(2, sub(66, c)), csum), 0x0f) }
+                case 1 { adrs := or(adrs, shl(128, and(shr(shl(2, iszero(and(c, 1))), byte(shr(1, c), m)), 0x0f))) }
+                default { adrs := or(adrs, shl(128, and(shr(shl(2, sub(66, c)), csum), 0x0f))) }
 
-                let x := calldataload(add(sigma, shl(5, c)))
-                let base := or(leafBits, shl(160, c)) // type 0 (CHAIN), leaf, chain
-                for { let s := d } lt(s, 15) { s := add(s, 1) } {
-                    mstore(add(scratch, 32), or(base, shl(128, s)))
+                let x := calldataload(add(add(off, 36), shl(5, c)))
+                for {} lt(adrs, end) { adrs := add(adrs, STEP_ONE) } {
+                    mstore(add(scratch, 32), adrs)
                     mstore(add(scratch, 64), x)
                     x := keccak256(scratch, 96)
                 }
-                mstore(add(ends, shl(5, c)), x)
+                mstore(add(add(buf, 64), shl(5, c)), x)
             }
 
             // Leaf public key: H(pubSeed | ADRS(type=1, leaf) | e_0 .. e_66), 2,208-byte input.
-            mstore(add(buf, 32), or(shl(224, 1), leafBits))
+            mstore(add(buf, 32), or(shl(224, 1), shl(192, leaf)))
             pk := keccak256(buf, 2208)
 
             // Merkle climb over the 128-byte prefix of buf: [pubSeed | ADRS(2, h+1, idx>>1) | left | right].

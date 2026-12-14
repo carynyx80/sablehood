@@ -309,7 +309,8 @@ contract VaultInvariantTest is StdInvariant, Test {
         string[] memory c = new string[](2);
         c[0] = "node";
         c[1] = "--version";
-        try vm.ffi(c) {} catch {
+        try vm.ffi(c) {}
+        catch {
             vm.skip(true);
         }
         vm.warp(1_750_000_000);

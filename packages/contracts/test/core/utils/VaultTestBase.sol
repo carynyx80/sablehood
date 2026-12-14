@@ -101,7 +101,10 @@ abstract contract VaultTestBase is PqTestBase {
         vault.depositNative{value: amount}();
     }
 
-    function _requestExit(address account, address to) internal returns (uint64 nonce, uint64 unlockAt, uint64 expiresAt) {
+    function _requestExit(address account, address to)
+        internal
+        returns (uint64 nonce, uint64 unlockAt, uint64 expiresAt)
+    {
         vm.prank(account);
         vault.requestExit(to);
         PqGuard.Exit memory e;

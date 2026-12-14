@@ -69,7 +69,8 @@ contract PerpsMathKatTest is Test {
         if (f == keccak256("fundingIndexDelta")) return one(is_(h.fundingIndexDelta(b(0), s(1), u(2), u(3))));
         if (f == keccak256("fundingOwed")) return one(is_(h.fundingOwed(b(0), u(1), s(2))));
         if (f == keccak256("fundingAccrual")) {
-            (int256 rate, int256 d, int256 owed) = h.fundingAccrual(b(0), u(1), u(2), s(3), u(4), u(5), u(6), b(7), u(8));
+            (int256 rate, int256 d, int256 owed) =
+                h.fundingAccrual(b(0), u(1), u(2), s(3), u(4), u(5), u(6), b(7), u(8));
             r = new string[](3);
             (r[0], r[1], r[2]) = (is_(rate), is_(d), is_(owed));
             return r;
@@ -84,16 +85,15 @@ contract PerpsMathKatTest is Test {
             PerpsMath.LiquidationSplit memory x = h.liquidationSplit(u(0), s(1), s(2), u(3), u(4), u(5), u(6));
             r = new string[](5);
             (r[0], r[1], r[2], r[3], r[4]) =
-                (is_(x.available), us(x.feePaid), us(x.liquidatorReward), us(x.toPool), us(x.badDebt));
+            (is_(x.available), us(x.feePaid), us(x.liquidatorReward), us(x.toPool), us(x.badDebt));
             return r;
         }
         if (f == keccak256("positionHealth")) {
             PerpsMath.PositionHealth memory x =
                 h.positionHealth(b(0), b(1), u(2), u(3), u(4), u(5), s(6), u(7), u(8), u(9));
             r = new string[](6);
-            (r[0], r[1], r[2], r[3], r[4], r[5]) = (
-                is_(x.pnl), us(x.notional), us(x.closeFee), is_(x.equity), us(x.maintenance), bs(x.liquidatable)
-            );
+            (r[0], r[1], r[2], r[3], r[4], r[5]) =
+            (is_(x.pnl), us(x.notional), us(x.closeFee), is_(x.equity), us(x.maintenance), bs(x.liquidatable));
             return r;
         }
         if (f == keccak256("liquidationPrice")) {
@@ -123,7 +123,9 @@ contract PerpsMathKatTest is Test {
             string[] memory got = run(fn);
             assertEq(got.length, want.length, string.concat("arity #", vm.toString(i), " ", fn));
             for (uint256 k = 0; k < want.length; k++) {
-                assertEq(got[k], want[k], string.concat("case #", vm.toString(i), " ", fn, " out[", vm.toString(k), "]"));
+                assertEq(
+                    got[k], want[k], string.concat("case #", vm.toString(i), " ", fn, " out[", vm.toString(k), "]")
+                );
             }
         }
     }
@@ -164,7 +166,10 @@ contract PerpsMathKatTest is Test {
     }
 
     /// Fuzz: skew fee never negative and liquidation split conserves value.
-    function testFuzz_skewFeeAndSplit(uint64 n, uint8 fb, uint8 cap, int96 s0, int96 s1, uint96 sc, int64 p) public view {
+    function testFuzz_skewFeeAndSplit(uint64 n, uint8 fb, uint8 cap, int96 s0, int96 s1, uint96 sc, int64 p)
+        public
+        view
+    {
         sc = uint96(bound(sc, 1, type(uint96).max));
         PerpsMath.SkewFee memory x = h.skewFee(n, fb % 101, cap % 101, s0, s1, sc);
         assertEq(x.fee + x.skewDiscount >= x.baseFee + x.skewCharge ? true : x.fee == 0, true);

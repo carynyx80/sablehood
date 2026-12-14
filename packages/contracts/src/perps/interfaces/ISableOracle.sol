@@ -32,7 +32,9 @@ interface ISableOracle {
     }
 
     event PriceAccepted(uint256 indexed marketId, uint80 roundId, uint256 price, uint256 updatedAt);
-    event OracleDivergence(uint256 indexed marketId, uint256 primaryPrice, uint256 secondaryPrice, uint256 deviationBps);
+    event OracleDivergence(
+        uint256 indexed marketId, uint256 primaryPrice, uint256 secondaryPrice, uint256 deviationBps
+    );
     event OracleDivergenceCleared(uint256 indexed marketId);
     event CircuitBreakerTripped(uint256 indexed marketId, uint256 fromPrice, uint256 toPrice, uint256 moveBps);
     event CircuitBreakerCleared(uint256 indexed marketId, bool byGovernor);
@@ -40,7 +42,9 @@ interface ISableOracle {
     event GapCleared(uint256 indexed marketId);
     event CorporateActionDetected(uint256 indexed marketId, uint256 oldMultiplier, uint256 newMultiplier);
     event CorporateActionConfirmed(uint256 indexed marketId, uint256 multiplier);
-    event MarketStatusChanged(uint256 indexed marketId, MarketStatus oldStatus, MarketStatus newStatus, uint256 reasons);
+    event MarketStatusChanged(
+        uint256 indexed marketId, MarketStatus oldStatus, MarketStatus newStatus, uint256 reasons
+    );
     event CalendarSet(uint256 indexed calendarId, Session[] sessions);
     event HolidaySet(uint256 indexed calendarId, uint256 indexed day, bool closed);
 

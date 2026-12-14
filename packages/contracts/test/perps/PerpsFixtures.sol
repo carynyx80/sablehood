@@ -57,9 +57,8 @@ abstract contract PerpsFixtures is Test {
         c.btcFeed = btc;
         c.btcSecondaryFeed = btc2;
         c.stockToken = token;
-        c.multiplierMode = token == address(0)
-            ? ISableRiskConfig.MultiplierMode.None
-            : ISableRiskConfig.MultiplierMode.Multiply;
+        c.multiplierMode =
+            token == address(0) ? ISableRiskConfig.MultiplierMode.None : ISableRiskConfig.MultiplierMode.Multiply;
         c.calendarId = cal;
     }
 }

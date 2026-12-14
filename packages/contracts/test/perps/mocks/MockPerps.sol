@@ -41,7 +41,7 @@ contract MockPerps is IPerpsAggregates {
 
     /// @notice Transfers `toLp + toIns` sats it holds to the pool and books them.
     function sendInflow(ISablePool.InflowKind kind, uint256 toLp, uint256 toIns) external {
-        sats.transfer(address(pool), toLp + toIns);
+        require(sats.transfer(address(pool), toLp + toIns), "transfer");
         pool.recordInflow(kind, toLp, toIns);
     }
 

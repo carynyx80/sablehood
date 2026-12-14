@@ -90,7 +90,8 @@ library PerpsMath {
     }
 
     function _abs(int256 x) private pure returns (uint256) {
-        return x >= 0 ? uint256(x) : uint256(-x);
+        // forge-lint: disable-next-line(unsafe-typecast)
+        return x >= 0 ? uint256(x) : uint256(-x); // sign checked; -type(int256).min reverts (checked math)
     }
 
     function _min(uint256 a, uint256 b) private pure returns (uint256) {
@@ -118,11 +119,7 @@ library PerpsMath {
         return _mulDivS(size, SATS_PER_BTC * diff, entry * exit, negative, Dir.Floor);
     }
 
-    function pnl(bool inverse, bool isLong, uint256 size, uint256 entry, uint256 exit)
-        internal
-        pure
-        returns (int256)
-    {
+    function pnl(bool inverse, bool isLong, uint256 size, uint256 entry, uint256 exit) internal pure returns (int256) {
         return inverse ? inversePnl(isLong, size, entry, exit) : linearPnl(isLong, size, entry, exit);
     }
 
@@ -350,21 +347,25 @@ library PerpsMath {
             if (isLong) {
                 int256 num = base - coll;
                 if (num <= 0) return 0;
-                return Math.ceilDiv(uint256(num), size * (BPS - m)); // Ceil
+                // forge-lint: disable-next-line(unsafe-typecast)
+                return Math.ceilDiv(uint256(num), size * (BPS - m)); // Ceil; num > 0 checked above
             }
             int256 numS = base + coll;
             if (numS <= 0) return 0;
-            return uint256(numS) / (size * (BPS + m)); // Floor
+            // forge-lint: disable-next-line(unsafe-typecast)
+            return uint256(numS) / (size * (BPS + m)); // Floor; numS > 0 checked above
         }
         uint256 s = size * SATS_PER_BTC;
         int256 ce = netCollateral * entry.toInt256();
         if (isLong) {
             int256 x = ce + s.toInt256();
             if (x <= 0) return type(uint256).max;
+            // forge-lint: disable-next-line(unsafe-typecast)
             return Math.mulDiv(s * (BPS + m), entry, BPS * uint256(x), Math.Rounding.Ceil);
         }
         int256 y = s.toInt256() - ce;
         if (y <= 0) return type(uint256).max;
+        // forge-lint: disable-next-line(unsafe-typecast)
         return Math.mulDiv(s * (BPS - m), entry, BPS * uint256(y), Math.Rounding.Floor);
     }
 
@@ -390,11 +391,7 @@ library PerpsMath {
         return notionalSats <= collateral * maxLeverageX;
     }
 
-    function withinUtilisation(uint256 reservedAfter, uint256 assets, uint256 maxUtilBps)
-        internal
-        pure
-        returns (bool)
-    {
+    function withinUtilisation(uint256 reservedAfter, uint256 assets, uint256 maxUtilBps) internal pure returns (bool) {
         return reservedAfter * BPS <= assets * maxUtilBps;
     }
 

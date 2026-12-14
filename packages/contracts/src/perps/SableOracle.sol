@@ -13,7 +13,7 @@ import {IAggregatorV3, IUiMultiplier} from "./interfaces/IAggregatorV3.sol";
 ///
 /// Price normalisation (all divisions round down; the result must be in [1, 2^96)):
 ///   Inverse (BTC-USD):  price = a_btc * 1e18 / 10^d_btc                         (USD * 1e18 per BTC)
-///   Linear ({T}-BTC):   price = a_stk * 10^d_btc * 1e8 * mNum / (a_btc * 10^d_stk * mDen)
+///   Linear ({T}-BTC):   price = a_stk * 10^d_btc * 1e8 * 1e18 * mNum / (a_btc * 10^d_stk * mDen)
 ///                       (sats * 1e18 per 1e18 raw token units)
 ///   where a_* are feed answers, d_* feed decimals, and (mNum, mDen) depend on OracleConfig.multiplierMode with
 ///   m = stockToken.uiMultiplier() (1e18 = 1.0): None -> (1, 1); Multiply -> (m, 1e18); Divide -> (1e18, m).
@@ -346,10 +346,7 @@ contract SableOracle is ISableOracle {
         if (!ok) overdue = 0;
     }
 
-    function _accept(Ctx memory c, State memory ns, Events memory ev, uint256 price, Round memory asset)
-        internal
-        view
-    {
+    function _accept(Ctx memory c, State memory ns, Events memory ev, uint256 price, Round memory asset) internal view {
         if (asset.roundId == ns.lastRoundId && asset.updatedAt == ns.lastUpdatedAt) return;
         uint256 gapThreshold = c.mp.gapBandBps;
         if (ns.lastPrice != 0) {
@@ -444,10 +441,12 @@ contract SableOracle is ISableOracle {
         try IAggregatorV3(feed).latestRoundData() returns (
             uint80 roundId, int256 answer, uint256, uint256 updatedAt, uint80 answeredInRound
         ) {
-            if (answer <= 0 || uint256(answer) > MAX_RAW_ANSWER) return r;
+            // forge-lint: disable-next-line(unsafe-typecast)
+            if (answer <= 0 || uint256(answer) > MAX_RAW_ANSWER) return r; // answer > 0 checked first
             if (answeredInRound < roundId || updatedAt == 0 || updatedAt > block.timestamp) return r;
             r.ok = true;
-            r.answer = uint256(answer);
+            // forge-lint: disable-next-line(unsafe-typecast)
+            r.answer = uint256(answer); // 0 < answer <= 2^96 checked above
             r.updatedAt = updatedAt;
             r.roundId = roundId;
         } catch {
@@ -470,7 +469,7 @@ contract SableOracle is ISableOracle {
         return btc.answer * 1e18 / (10 ** btc.decimals);
     }
 
-    /// @dev sats * 1e18 per token, Floor. Operand bounds: x = a_stk*10^d_btc < 2^157, y = 1e8*mNum < 2^123,
+    /// @dev sats * 1e18 per token, Floor. Operand bounds: x = a_stk*10^d_btc < 2^157, y = 1e26*mNum < 2^183,
     ///      d = a_btc*10^d_stk*mDen < 2^253. If x*y overflows 256 bits and d < 2^160 the quotient is far above
     ///      the 2^96 price domain, so 0 (= invalid) is returned instead of letting mulDiv revert.
     function _linearPrice(Round memory stk, Round memory btc, uint256 mNum, uint256 mDen)
@@ -479,7 +478,7 @@ contract SableOracle is ISableOracle {
         returns (uint256)
     {
         uint256 x = stk.answer * (10 ** btc.decimals);
-        uint256 y = 1e8 * mNum;
+        uint256 y = 1e26 * mNum; // 1e8 sats per BTC * 1e18 fixed-point scale
         uint256 d = btc.answer * (10 ** stk.decimals) * mDen;
         (bool fits,) = Math.tryMul(x, y);
         if (!fits && d < (1 << 160)) return 0;

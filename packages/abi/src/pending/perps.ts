@@ -9,7 +9,7 @@
 // types of every function, are PROVISIONAL choices made here so the keepers and the indexer can be written;
 // they must be replaced by the generated `SablePerpsAbi` when the contract exists. The keepers use this ABI
 // only through apps/keepers/src/perps-adapter.ts, and the indexer only through its perps projection, so the
-// swap touches two files. `test/pending.test.ts` flags any mismatch once the artifact appears.
+// swap touches two files. `test/abi.test.ts` ("agree with generated artifacts") flags any mismatch once the artifact appears.
 
 export const PendingSablePerpsAbi = [
   { type: "function", name: "executeOrder", stateMutability: "nonpayable",

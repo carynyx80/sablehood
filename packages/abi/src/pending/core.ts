@@ -10,7 +10,7 @@
 //
 // When the contracts land: run `node packages/abi/scripts/gen.mjs`, switch imports to
 // `SableVaultAbi` / `SableVerifierRouterAbi` / `SableKeysAbi` from "../generated", and delete this file.
-// `test/pending.test.ts` compares these against generated ABIs automatically once they exist.
+// `test/abi.test.ts` ("agree with generated artifacts") compares these against generated ABIs automatically once they exist.
 
 export const PendingSableVaultAbi = [
   { type: "event", name: "RootSet", anonymous: false, inputs: [

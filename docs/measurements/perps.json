@@ -1,0 +1,30 @@
+{
+  "gas": {
+    "feeCollector.release": 38482,
+    "math.fundingAccrual.linear.viaHarness": 4464,
+    "math.liquidationPrice.inverse.viaHarness": 2866,
+    "math.positionHealth.inverse.viaHarness": 11063,
+    "math.skewFee.viaHarness": 3549,
+    "oracle.executionCheck.inverse": 30332,
+    "oracle.getPrice.inverse.warm": 26997,
+    "oracle.updatePrice.inverse.firstRound.cold": 171662,
+    "oracle.updatePrice.inverse.newRound.withSecondaryAndSequencer": 32936,
+    "oracle.updatePrice.linear.firstRound.withCalendarAndMultiplier": 191736,
+    "oracle.updatePrice.linear.newRound": 46158,
+    "pool.claimWithdrawal.2markets": 32329,
+    "pool.coverBadDebt.viaPerps": 12083,
+    "pool.deposit.2markets": 29117,
+    "pool.deposit.first.noMarkets": 128643,
+    "pool.nav.2markets": 15147,
+    "pool.payProfit.viaPerps": 15815,
+    "pool.recordInflow.viaPerps.incTransfer": 33754,
+    "pool.requestWithdrawal": 122971,
+    "pool.reserve.viaPerps": 28517
+  },
+  "meta": {
+    "feeds": "test-only mock aggregators (no real feed addresses)",
+    "measures": "local EVM execution gas of one external call, gasleft() delta inside one forge test transaction (storage warm unless labelled cold); excludes 21000 intrinsic, calldata and Arbitrum L1 data gas",
+    "producedBy": "packages/contracts/test/perps/PerpsGas.t.sol",
+    "toolchain": "forge 1.5.1, solc 0.8.26, optimizer 10000 runs, via_ir false, evm cancun"
+  }
+}

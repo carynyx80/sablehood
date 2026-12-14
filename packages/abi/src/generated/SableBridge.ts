@@ -137,6 +137,19 @@ export const SableBridgeAbi = [
   },
   {
     "inputs": [],
+    "name": "MAX_PREV_TXS",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
     "name": "MAX_PROOF_DEPTH",
     "outputs": [
       {
@@ -929,6 +942,11 @@ export const SableBridgeAbi = [
         "internalType": "uint32[]",
         "name": "vouts",
         "type": "uint32[]"
+      },
+      {
+        "internalType": "bytes[]",
+        "name": "prevTxs",
+        "type": "bytes[]"
       }
     ],
     "name": "provePayout",
@@ -967,6 +985,11 @@ export const SableBridgeAbi = [
         "internalType": "uint32",
         "name": "vout",
         "type": "uint32"
+      },
+      {
+        "internalType": "bytes[]",
+        "name": "prevTxs",
+        "type": "bytes[]"
       }
     ],
     "name": "proveRefund",
@@ -1672,6 +1695,11 @@ export const SableBridgeAbi = [
   },
   {
     "inputs": [],
+    "name": "BadPrevTxCount",
+    "type": "error"
+  },
+  {
+    "inputs": [],
     "name": "BadWithdrawalScript",
     "type": "error"
   },
@@ -1704,6 +1732,17 @@ export const SableBridgeAbi = [
   {
     "inputs": [],
     "name": "FeeTooHigh",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "input",
+        "type": "uint256"
+      }
+    ],
+    "name": "InputNotReserve",
     "type": "error"
   },
   {
@@ -1803,6 +1842,17 @@ export const SableBridgeAbi = [
       }
     ],
     "name": "ParamOutOfBounds",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "input",
+        "type": "uint256"
+      }
+    ],
+    "name": "PrevTxMissing",
     "type": "error"
   },
   {

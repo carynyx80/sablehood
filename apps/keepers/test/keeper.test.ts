@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { encodeEventTopics, encodeAbiParameters, type Address, type Hex } from "viem";
-import { PendingSablePerpsAbi } from "@sablehood/abi";
+import { encodeAbiParameters, encodeEventTopics, getAbiItem, getAddress, toFunctionSelector, type AbiEvent, type Address, type Hex } from "viem";
+import { SablePerpsAbi } from "@sablehood/abi";
 import { TxSender, type Simulation, type SubmitResult, type TxRequest } from "@sablehood/relayer/tx";
 import { createLogger } from "@sablehood/indexer/kit";
-import { decideOrder, ExecutionCheck, fundingDue, Keeper, nearLiquidation, type KeeperReads, type MarketInfo } from "../src/keeper";
-import { decodePerpsLogs, encodeExecuteOrder, encodeLiquidate, encodePokeFunding } from "../src/perps-adapter";
+import { decideOrder, ExecutionCheck, fundingDue, Keeper, MarketStatus, nearLiquidation, type KeeperReads, type MarketInfo } from "../src/keeper";
+import { decodePerpsLogs, encodeExecuteOrder, encodeLiquidate, encodePokeFunding, ORDER_REQUESTED_TOPIC, type PerpsEvent } from "../src/perps-adapter";
 import { encodeUpdatePrice } from "../src/chain";
 
 const PERPS = "0x00000000000000000000000000000000000000a1" as Address;
@@ -17,12 +17,16 @@ class FakeReads implements KeeperReads {
   prices = new Map<bigint, { price: bigint; status: number; liquidationsAllowed: boolean }>();
   stored = new Map<bigint, number>();
   liquidatable = new Set<string>();
+  onchain = new Map<string, { isLong: boolean; size: bigint; entryPrice: bigint; collateral: bigint }>();
+  accrued = new Map<bigint, number>();
   calls: string[] = [];
   constructor(public mkts: MarketInfo[]) {}
   async markets() { return this.mkts; }
   async executionCheck(m: bigint, t: bigint) { this.calls.push(`check:${m}:${t}`); return this.checks.get(m) ?? ExecutionCheck.NotYetFresh; }
   async price(m: bigint) { return this.prices.get(m) ?? { price: 0n, status: 0, liquidationsAllowed: true }; }
   async storedStatus(m: bigint) { return this.stored.get(m) ?? 0; }
+  async position(a: Address, m: bigint) { this.calls.push(`position:${a}:${m}`); return this.onchain.get(`${a}:${m}`) ?? { isLong: false, size: 0n, entryPrice: 0n, collateral: 0n }; }
+  async lastAccrual(m: bigint) { return this.accrued.get(m) ?? 0; }
   async simulate(req: TxRequest): Promise<Simulation> { return this.liquidatable.has(req.data) ? { ok: true, gas: 1n } : { ok: false, reason: "NotLiquidatable" }; }
 }
 class FakeSender {
@@ -121,8 +125,8 @@ describe("liquidation scanner", () => {
     const { reads, sender, keeper } = setup();
     const BOB = "0x00000000000000000000000000000000000000b2" as Address;
     keeper.ingest([
-      { kind: "PositionUpdated", account: ALICE, marketId: 1n, ...pos },
-      { kind: "PositionUpdated", account: BOB, marketId: 1n, ...pos, collateral: 9000n },
+      { kind: "PositionSet", account: ALICE, marketId: 1n, ...pos },
+      { kind: "PositionSet", account: BOB, marketId: 1n, ...pos, collateral: 9000n },
     ]);
     reads.prices.set(1n, { price: 600n * E18, status: 0, liquidationsAllowed: true });
     expect(await keeper.scanLiquidations()).toEqual({ candidates: 1, sent: 0 }); // simulation says no
@@ -130,13 +134,43 @@ describe("liquidation scanner", () => {
     expect(await keeper.scanLiquidations()).toEqual({ candidates: 1, sent: 1 });
     expect(sender.sent[0]).toMatchObject({ to: PERPS, data: encodeLiquidate(ALICE, 1n) });
     expect(await keeper.scanLiquidations()).toEqual({ candidates: 0, sent: 0 }); // in flight
-    keeper.ingest([{ kind: "Liquidated", account: ALICE, marketId: 1n }]);
+    keeper.ingest([{ kind: "PositionGone", account: ALICE, marketId: 1n, liquidated: true }]);
     expect(keeper.positions.size).toBe(1);
+  });
+
+  it("tracks increases (keeping the side), partial closes and closes", () => {
+    const { keeper } = setup();
+    keeper.ingest([
+      { kind: "PositionSet", account: ALICE, marketId: 1n, ...pos, isLong: false },
+      { kind: "PositionSet", account: ALICE, marketId: 1n, isLong: null, size: 15n * E18, entryPrice: 1100n * E18, collateral: 3000n },
+    ]);
+    expect([...keeper.positions.values()]).toMatchObject([{ isLong: false, size: 15n * E18, entryPrice: 1100n * E18, collateral: 3000n, stale: false }]);
+    keeper.ingest([{ kind: "PositionReduced", account: ALICE, marketId: 1n, size: 5n * E18, collateral: 900n }]);
+    expect([...keeper.positions.values()]).toMatchObject([{ isLong: false, size: 5n * E18, entryPrice: 1100n * E18, collateral: 900n }]);
+    keeper.ingest([{ kind: "PositionGone", account: ALICE, marketId: 1n, liquidated: false }]);
+    expect(keeper.positions.size).toBe(0);
+  });
+
+  it("re-reads positions first seen through an increase or decrease (keeper started after the open)", async () => {
+    const { reads, sender, keeper } = setup();
+    const BOB = "0x00000000000000000000000000000000000000b2" as Address;
+    keeper.ingest([
+      { kind: "PositionSet", account: ALICE, marketId: 1n, isLong: null, ...{ size: pos.size, entryPrice: pos.entryPrice, collateral: pos.collateral } },
+      { kind: "PositionReduced", account: BOB, marketId: 1n, size: 1n, collateral: 1n },
+    ]);
+    expect([...keeper.positions.values()].every((p) => p.stale)).toBe(true);
+    reads.onchain.set(`${ALICE}:1`, { ...pos, isLong: false }); // a short: far from liquidation when the price falls
+    reads.prices.set(1n, { price: 600n * E18, status: 0, liquidationsAllowed: true });
+    reads.liquidatable.add(encodeLiquidate(ALICE, 1n));
+    expect(await keeper.scanLiquidations()).toEqual({ candidates: 0, sent: 0 });
+    expect(reads.calls).toEqual([`position:${ALICE}:1`, `position:${BOB}:1`]);
+    expect([...keeper.positions.values()]).toMatchObject([{ account: ALICE, isLong: false, stale: false }]); // BOB had none on-chain
+    expect(sender.sent).toHaveLength(0);
   });
 
   it("does nothing while liquidations are not allowed", async () => {
     const { reads, sender, keeper } = setup();
-    keeper.ingest([{ kind: "PositionUpdated", account: ALICE, marketId: 1n, ...pos }]);
+    keeper.ingest([{ kind: "PositionSet", account: ALICE, marketId: 1n, ...pos }]);
     reads.prices.set(1n, { price: 1n * E18, status: 2, liquidationsAllowed: false });
     reads.liquidatable.add(encodeLiquidate(ALICE, 1n));
     expect(await keeper.scanLiquidations()).toEqual({ candidates: 0, sent: 0 });
@@ -145,17 +179,26 @@ describe("liquidation scanner", () => {
 });
 
 describe("funding pokes and market hours", () => {
-  it("pokes each market once per interval", async () => {
-    const { sender, keeper, now } = setup();
+  it("pokes a market once it has not accrued for an interval", async () => {
+    const { reads, sender, keeper, now } = setup();
     expect(fundingDue(undefined, 10, 3600)).toBe(true);
     expect(fundingDue(10, 3609, 3600)).toBe(false);
-    keeper.ingest([{ kind: "FundingUpdated", marketId: 1n, timestamp: BigInt(now.t / 1000 - 3000) }]);
+    reads.accrued.set(1n, now.t / 1000 - 3000); // markets(1).lastAccrual: a trade 50 minutes ago
     expect(await keeper.pokeFunding()).toEqual([]);
     now.t += 600_000;
     expect(await keeper.pokeFunding()).toEqual([1n]);
     expect(sender.sent[0]).toMatchObject({ data: encodePokeFunding(1n), label: "pokeFunding" });
     now.t += 61_000;
     expect(await keeper.pokeFunding()).toEqual([]);
+  });
+
+  it("skips markets the oracle would report Frozen (pokeFunding reverts MarketFrozen)", async () => {
+    const { reads, sender, keeper } = setup();
+    reads.prices.set(1n, { price: 1n, status: MarketStatus.Frozen, liquidationsAllowed: false });
+    expect(await keeper.pokeFunding()).toEqual([]);
+    reads.prices.set(1n, { price: 1n, status: MarketStatus.CloseOnly, liquidationsAllowed: true });
+    expect(await keeper.pokeFunding()).toEqual([1n]);
+    expect(sender.sent).toHaveLength(1);
   });
 
   it("writes the oracle status when the view differs from storage", async () => {
@@ -181,13 +224,48 @@ describe("funding pokes and market hours", () => {
 });
 
 describe("perps adapter", () => {
-  it("decodes OrderRequested and skips unknown logs", () => {
-    const topics = encodeEventTopics({ abi: PendingSablePerpsAbi, eventName: "OrderRequested", args: { id: 9n, account: ALICE, marketId: 1n } }) as [Hex, ...Hex[]];
-    const data = encodeAbiParameters(
-      [{ type: "bool" }, { type: "uint256" }, { type: "uint256" }, { type: "uint256" }, { type: "uint256" }, { type: "uint8" }, { type: "uint256" }],
-      [true, 1n, 2n, 3n, 4n, 0, 1234n],
-    );
-    expect(decodePerpsLogs([{ topics, data }, { topics: [`0x${"00".repeat(32)}`], data: "0x" }])).toEqual([{ kind: "OrderRequested", id: 9n, marketId: 1n, requestTime: 1234n }]);
+  const log = (eventName: string, args: Record<string, unknown>, blockNumber = 10n) => {
+    const item = getAbiItem({ abi: SablePerpsAbi, name: eventName as never }) as AbiEvent;
+    const topics = encodeEventTopics({ abi: [item], eventName: item.name, args: args as never }) as [Hex, ...Hex[]];
+    const data = encodeAbiParameters(item.inputs.filter((i) => !i.indexed), item.inputs.filter((i) => !i.indexed).map((i) => args[i.name!]) as never);
+    return { topics, data, blockNumber };
+  };
+
+  it("decodes the final SablePerps events; requestTime is the request block's timestamp", () => {
+    const BOB = "0x00000000000000000000000000000000000000b2" as Address;
+    const req = log("OrderRequested", { id: 9n, account: ALICE, market: 1n, kind: 0, isLong: true, sizeDelta: 1n, collateralDelta: 2n, acceptablePrice: 3n, executionFee: 4n }, 77n);
+    expect(req.topics[0]).toBe(ORDER_REQUESTED_TOPIC);
+    const logs = [
+      req,
+      log("OrderExecuted", { id: 9n, keeper: BOB, price: 5n }),
+      log("OrderCancelled", { id: 8n, by: BOB, reason: 2 }),
+      log("PositionOpened", { account: ALICE, market: 1n, isLong: true, size: 10n, entry: 20n, collateral: 30n, reserve: 40n, fee: 1n }),
+      log("PositionIncreased", { account: ALICE, market: 1n, sizeDelta: 5n, price: 21n, size: 15n, entry: 22n, collateral: 35n, reserve: 50n, fee: 1n }),
+      log("PositionDecreased", { account: ALICE, market: 1n, sizeDelta: 5n, price: 21n, pnl: -3n, fee: 1n, payout: 2n, size: 10n, collateral: 25n, reserve: 30n }),
+      log("PositionClosed", { account: ALICE, market: 1n, price: 21n, pnl: 4n, fee: 1n, payout: 20n }),
+      log("Liquidated", { account: BOB, market: 2n, liquidator: ALICE, price: 1n, size: 1n, pnl: -1n, liquidatorReward: 1n, toPool: 1n, badDebt: 0n }),
+      log("FundingUpdated", { market: 1n, rate: 1n, fundingIndex: 2n, borrowIndex: 3n }),
+      { topics: [`0x${"00".repeat(32)}`] as [Hex], data: "0x" as Hex, blockNumber: 1n },
+    ];
+    const seen: bigint[] = [];
+    const out = decodePerpsLogs(logs, (b) => (seen.push(b), 1_700_000_123n));
+    expect(seen).toEqual([77n]);
+    expect(out).toEqual<PerpsEvent[]>([
+      { kind: "OrderRequested", id: 9n, marketId: 1n, requestTime: 1_700_000_123n },
+      { kind: "OrderExecuted", id: 9n },
+      { kind: "OrderCancelled", id: 8n },
+      { kind: "PositionSet", account: getAddress(ALICE), marketId: 1n, isLong: true, size: 10n, entryPrice: 20n, collateral: 30n },
+      { kind: "PositionSet", account: getAddress(ALICE), marketId: 1n, isLong: null, size: 15n, entryPrice: 22n, collateral: 35n },
+      { kind: "PositionReduced", account: getAddress(ALICE), marketId: 1n, size: 10n, collateral: 25n },
+      { kind: "PositionGone", account: getAddress(ALICE), marketId: 1n, liquidated: false },
+      { kind: "PositionGone", account: getAddress(BOB), marketId: 2n, liquidated: true },
+    ]);
+  });
+
+  it("encodes the three keeper calls against the generated ABI", () => {
+    expect(encodeExecuteOrder(1n).slice(0, 10)).toBe(toFunctionSelector("executeOrder(uint256)"));
+    expect(encodeLiquidate(ALICE, 1n).slice(0, 10)).toBe(toFunctionSelector("liquidate(address,uint256)"));
+    expect(encodePokeFunding(1n).slice(0, 10)).toBe(toFunctionSelector("pokeFunding(uint256)"));
   });
 
   it("works through the real TxSender (simulate -> send) path", async () => {

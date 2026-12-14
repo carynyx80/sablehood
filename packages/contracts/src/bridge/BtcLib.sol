@@ -30,6 +30,12 @@ library BtcLib {
     error TxTrailingBytes();
     error Tx64Bytes();
 
+    struct TxInput {
+        /// @dev txid of the spent output's transaction (internal byte order, as serialized in the outpoint)
+        bytes32 prevTxid;
+        uint32 prevVout;
+    }
+
     struct TxOutput {
         uint64 value;
         /// @dev offset of the scriptPubKey inside the raw transaction (memory-relative to data start)
@@ -287,6 +293,29 @@ library BtcLib {
         }
         if (off + 4 > len) revert TxTruncated();
         if (off + 4 != len) revert TxTrailingBytes();
+    }
+
+    /// @notice Outpoints spent by a stripped transaction, in input order.
+    /// @dev Same input walk and bounds as `parseTx` (zero inputs, truncation, non-canonical varints revert);
+    ///      call it on a transaction `parseTx` accepted to also have the outputs and trailer checked.
+    function parseInputs(bytes memory raw) internal pure returns (TxInput[] memory ins) {
+        uint256 len = raw.length;
+        if (len < 4) revert TxTruncated();
+        uint256 off = 4;
+        uint256 nIn;
+        (nIn, off) = readVarint(raw, off);
+        if (nIn == 0) revert TxSegwitMarker();
+        if (nIn * 41 > len - off) revert TxTruncated();
+        ins = new TxInput[](nIn);
+        for (uint256 i = 0; i < nIn; ++i) {
+            if (off + 36 > len) revert TxTruncated();
+            ins[i] = TxInput({prevTxid: readBytes32(raw, off), prevVout: readLE32(raw, off + 32)});
+            off += 36;
+            uint256 sl;
+            (sl, off) = readVarint(raw, off);
+            off += sl + 4; // scriptSig + sequence
+            if (off > len) revert TxTruncated();
+        }
     }
 
     /// @notice If output `o` of `raw` is P2WSH (0x0020 || 32 bytes), return (true, witnessScriptHash).

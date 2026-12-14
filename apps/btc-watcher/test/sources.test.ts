@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { hexToBytes, merkleVerify } from "@sablehood/btc";
-import { agreedBlockAt, agreedInclusion, compareUtxos, confirmed, twoSourceUtxos } from "../src/sources/compare";
+import { agreedBlockAt, agreedInclusion, agreedRawTx, compareUtxos, confirmed, twoSourceUtxos } from "../src/sources/compare";
 import { BitcoinCoreSource } from "../src/sources/core";
 import { electrumScriptHash } from "../src/sources/esplora";
 import { btcToSats, toInternal } from "../src/sources/types";
 import { FakeSource, buildBlock, buildTx, rev } from "./fake-source";
+import { agreedPrevTxs } from "../src/jobs";
+import type { EsploraSource, EsploraTx } from "../src/sources/esplora";
 
 const SCRIPT = "0020" + "ab".repeat(32);
 const u = (txid: string, vout: number, value: bigint, height: number) => ({ txid, vout, valueSats: value, script: SCRIPT, height });
@@ -63,6 +65,26 @@ describe("two-source comparison", () => {
     const { a, b, tx1, blk } = twoChains();
     b.rawOverride.set(tx1.txid, buildTx(1, [{ script: SCRIPT, value: 50_001n }]).stripped);
     expect(await agreedInclusion(a, b, tx1.txid, blk.hash)).toEqual({ ok: false, reason: "transaction bytes differ between sources" });
+  });
+
+  it("agreedRawTx returns the stripped bytes both sources agree on, hashing to the txid", async () => {
+    const { a, b, tx1, blk } = twoChains();
+    expect(await agreedRawTx(a, b, tx1.txid, blk.hash)).toEqual({ ok: true, value: `0x${tx1.stripped}` });
+    const other = buildTx(9, [{ script: SCRIPT, value: 1n }]).stripped;
+    a.rawOverride.set(tx1.txid, other);
+    b.rawOverride.set(tx1.txid, other);
+    expect(await agreedRawTx(a, b, tx1.txid, blk.hash)).toEqual({ ok: false, reason: "transaction does not hash to its txid" });
+  });
+
+  it("agreedPrevTxs (provePayout prevTxs) needs each previous tx confirmed and agreed", async () => {
+    const { a, b, tx1, blk } = twoChains();
+    const status = new Map<string, EsploraTx["status"]>([[tx1.txid, { confirmed: true, block_height: 101, block_hash: blk.hash }]]);
+    const second = Object.assign(b, { tx: async (t: string) => ({ txid: t, vin: [], vout: [], status: status.get(t) ?? { confirmed: false } }) }) as unknown as EsploraSource;
+    const c = { core: a as unknown as BitcoinCoreSource, second };
+    expect(await agreedPrevTxs(c, [tx1.txid])).toEqual({ ok: true, value: [`0x${tx1.stripped}`] });
+    expect(await agreedPrevTxs(c, [tx1.txid, "cd".repeat(32)])).toEqual({ ok: false, reason: `previous tx ${"cd".repeat(32)} is not confirmed` });
+    a.rawOverride.set(tx1.txid, buildTx(1, [{ script: SCRIPT, value: 50_001n }]).stripped);
+    expect(await agreedPrevTxs(c, [tx1.txid])).toEqual({ ok: false, reason: `previous tx ${tx1.txid}: transaction bytes differ between sources` });
   });
 
   it("refuses when the txid lists differ", async () => {

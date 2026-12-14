@@ -25,7 +25,7 @@ async function main() {
   }
 
   const deployments = loadDeployments(env.CHAIN_ID, { json: env.DEPLOYMENTS_JSON });
-  const { contracts, pending } = indexedContracts(deployments);
+  const contracts = indexedContracts(deployments);
   const startBlock = env.START_BLOCK ?? firstDeployBlock(deployments) ?? 0;
   const client = createRpcClient(env.CHAIN_ID, [env.RPC_ARCHIVE_URL, env.RPC_FALLBACK_URL])!;
   const engine = new IndexerEngine({
@@ -54,14 +54,13 @@ async function main() {
     chainId: env.CHAIN_ID,
     contracts: deployments ? "deployed" : "not-deployed",
     indexed: contracts.map((c) => c.name),
-    pendingAbis: pending,
     startBlock,
     provisionalWindow: engine.window,
     db: await pingDb(handle.db),
     ...engine.stats,
   });
   await startHealthServer({ service: SERVICE, port: env.PORT, log, status });
-  log.info("started", { contracts: contracts.length, pendingAbis: pending, startBlock, deployed: !!deployments });
+  log.info("started", { contracts: contracts.length, startBlock, deployed: !!deployments });
 
   const ac = new AbortController();
   for (const sig of ["SIGINT", "SIGTERM"] as const) process.on(sig, () => ac.abort());

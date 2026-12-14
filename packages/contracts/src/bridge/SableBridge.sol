@@ -11,6 +11,9 @@ import {IBridgeLiabilities, IBtcHeaderRelay, IDepositRegistry, IReserveLedger, I
 ///         deposit script, each (txid, vout) once, within caps, a rolling rate limit and a healthy
 ///         reserve. Withdrawals burn sats on request and are proven paid on Bitcoin afterwards.
 /// @dev No function can mint except `proveDeposit` / `mintQueued` against a proven deposit (B1).
+///      Payout and refund proofs count only for transactions whose every input spends a reserve output
+///      (a registered deposit script or a declared reserve script), so `Paid` / `Refunded` always means
+///      the sats left the reserve the ledger attests to.
 ///      The pause guardians can only stop minting and new withdrawal requests, temporarily.
 ///      Unpausing and every parameter change are governor-only and bounded.
 contract SableBridge is ReentrancyGuard, IBridgeLiabilities {
@@ -100,6 +103,8 @@ contract SableBridge is ReentrancyGuard, IBridgeLiabilities {
     uint256 public constant MAX_PROOF_DEPTH = 24;
     uint256 public constant MAX_PAYOUT_BATCH = 64;
     uint256 public constant MAX_CURSOR_STEPS = 256;
+    /// @dev distinct previous transactions a payout or refund proof may carry (one per funding tx spent)
+    uint256 public constant MAX_PREV_TXS = 64;
 
     // ------------------------------------------------------------------ immutables
 
@@ -194,6 +199,9 @@ contract SableBridge is ReentrancyGuard, IBridgeLiabilities {
     error NotOverCap();
     error RefundAlreadySet();
     error RefundNotSet();
+    error BadPrevTxCount();
+    error PrevTxMissing(uint256 input);
+    error InputNotReserve(uint256 input);
 
     // ------------------------------------------------------------------ construction
 
@@ -379,20 +387,29 @@ contract SableBridge is ReentrancyGuard, IBridgeLiabilities {
     }
 
     /// @notice Prove the custodians refunded an over-cap deposit on Bitcoin. Anyone may call.
+    /// @param prevTxs stripped serializations of the transactions whose outputs the refund tx spends
+    ///        (each distinct one once, any order); every input must spend a reserve output
     function proveRefund(
         uint256 depositId,
         bytes32 blockHash,
         bytes calldata rawTx,
         bytes32[] calldata merkleProof,
         uint256 txIndex,
-        uint32 vout
+        uint32 vout,
+        bytes[] calldata prevTxs
     ) external nonReentrant {
-        Deposit storage d = _deposits[depositId];
-        if (d.state != DepositState.OverCap) revert NotOverCap();
-        Refund storage r = _refunds[depositId];
-        if (r.scriptKeccak == bytes32(0)) revert RefundNotSet();
+        if (_deposits[depositId].state != DepositState.OverCap) revert NotOverCap();
+        if (_refunds[depositId].scriptKeccak == bytes32(0)) revert RefundNotSet();
         (bytes memory raw, bytes32 txid, BtcLib.TxOutput[] memory outs) =
-            _provenTx(blockHash, rawTx, merkleProof, txIndex);
+            _provenReserveTx(blockHash, rawTx, merkleProof, txIndex, prevTxs);
+        _refundOne(depositId, raw, txid, vout, outs);
+    }
+
+    function _refundOne(uint256 depositId, bytes memory raw, bytes32 txid, uint32 vout, BtcLib.TxOutput[] memory outs)
+        internal
+    {
+        Deposit storage d = _deposits[depositId];
+        Refund storage r = _refunds[depositId];
         if (vout >= outs.length) revert VoutOutOfRange();
         _useOutput(txid, vout);
         if (BtcLib.scriptKeccak(raw, outs[vout]) != r.scriptKeccak) revert ScriptMismatch(depositId);
@@ -434,20 +451,23 @@ contract SableBridge is ReentrancyGuard, IBridgeLiabilities {
 
     /// @notice Prove one Bitcoin transaction pays the given withdrawals: output `vouts[i]` pays exactly
     ///         the script of `ids[i]` at least `sats - maxFeeSats`. `vouts` must be strictly increasing.
-    ///         Works while paused. Anyone may call.
+    ///         Every input of the transaction must spend a reserve output (registered deposit script or
+    ///         declared reserve script), shown by `prevTxs`. Works while paused. Anyone may call.
+    /// @param prevTxs stripped serializations of the transactions whose outputs the payout tx spends
+    ///        (each distinct one once, any order, at most MAX_PREV_TXS)
     function provePayout(
         uint256[] calldata ids,
         bytes32 blockHash,
         bytes calldata rawTx,
         bytes32[] calldata merkleProof,
         uint256 txIndex,
-        uint32[] calldata vouts
+        uint32[] calldata vouts,
+        bytes[] calldata prevTxs
     ) external nonReentrant {
-        uint256 n = ids.length;
-        if (n != vouts.length) revert LengthMismatch();
-        if (n == 0 || n > MAX_PAYOUT_BATCH) revert BadBatchSize();
+        if (ids.length != vouts.length) revert LengthMismatch();
+        if (ids.length == 0 || ids.length > MAX_PAYOUT_BATCH) revert BadBatchSize();
         (bytes memory raw, bytes32 txid, BtcLib.TxOutput[] memory outs) =
-            _provenTx(blockHash, rawTx, merkleProof, txIndex);
+            _provenReserveTx(blockHash, rawTx, merkleProof, txIndex, prevTxs);
         _payAll(ids, vouts, raw, txid, outs);
         _advanceCursor(MAX_CURSOR_STEPS);
     }
@@ -533,6 +553,50 @@ contract SableBridge is ReentrancyGuard, IBridgeLiabilities {
             revert InvalidMerkleProof();
         }
         outs = BtcLib.parseTx(raw);
+    }
+
+    /// @dev `_provenTx` plus `_requireReserveFunded`: a confirmed transaction that spends only reserve outputs.
+    function _provenReserveTx(
+        bytes32 blockHash,
+        bytes calldata rawTx,
+        bytes32[] calldata merkleProof,
+        uint256 txIndex,
+        bytes[] calldata prevTxs
+    ) internal view returns (bytes memory raw, bytes32 txid, BtcLib.TxOutput[] memory outs) {
+        (raw, txid, outs) = _provenTx(blockHash, rawTx, merkleProof, txIndex);
+        _requireReserveFunded(raw, prevTxs);
+    }
+
+    /// @dev Every input of `raw` must spend an output of one of `prevTxs` (matched by txid = sha256d of the
+    ///      stripped bytes, so the bytes are exactly the spent transaction) whose script is a reserve script:
+    ///      P2WSH to a DepositRegistry script, or a script declared in ReserveLedger. The proven tx is
+    ///      confirmed, so its inputs existed on Bitcoin; the previous transactions need no inclusion proof.
+    function _requireReserveFunded(bytes memory raw, bytes[] calldata prevTxs) internal view {
+        uint256 m = prevTxs.length;
+        if (m == 0 || m > MAX_PREV_TXS) revert BadPrevTxCount();
+        bytes[] memory prev = new bytes[](m);
+        bytes32[] memory prevIds = new bytes32[](m);
+        BtcLib.TxOutput[][] memory parsed = new BtcLib.TxOutput[][](m);
+        for (uint256 j = 0; j < m; ++j) {
+            prev[j] = prevTxs[j];
+            prevIds[j] = BtcLib.hash256(prev[j]);
+        }
+        BtcLib.TxInput[] memory ins = BtcLib.parseInputs(raw);
+        for (uint256 i = 0; i < ins.length; ++i) {
+            uint256 j = 0;
+            while (j < m && prevIds[j] != ins[i].prevTxid) ++j;
+            if (j == m) revert PrevTxMissing(i);
+            // parseTx never returns an empty list (zero outputs revert), so length 0 means "not parsed yet"
+            if (parsed[j].length == 0) parsed[j] = BtcLib.parseTx(prev[j]);
+            uint32 pv = ins[i].prevVout;
+            if (pv >= parsed[j].length || !_isReserveOutput(prev[j], parsed[j][pv])) revert InputNotReserve(i);
+        }
+    }
+
+    function _isReserveOutput(bytes memory raw, BtcLib.TxOutput memory o) internal view returns (bool) {
+        (bool isWsh, bytes32 scriptHash) = BtcLib.p2wshHash(raw, o);
+        if (isWsh && REGISTRY.accountOf(scriptHash) != address(0)) return true;
+        return LEDGER.isReserveScript(BtcLib.scriptKeccak(raw, o));
     }
 
     function _useOutput(bytes32 txid, uint32 vout) internal {

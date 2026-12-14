@@ -7,6 +7,7 @@ import {IBtcHeaderRelay, IDepositRegistry, IReserveLedger, ISableSats} from "../
 import {ReserveLedger} from "../../src/bridge/ReserveLedger.sol";
 import {SableBridge} from "../../src/bridge/SableBridge.sol";
 import {SableSats} from "../../src/bridge/SableSats.sol";
+import {BtcLib} from "../../src/bridge/BtcLib.sol";
 import {BtcTestBase} from "./BtcTestBase.sol";
 
 /// @dev Full stage-2 deployment on a SIGNET_MODE relay fed with synthetic regtest-difficulty blocks.
@@ -127,9 +128,58 @@ abstract contract BridgeFixture is BtcTestBase {
         id = prove(inc, 0);
     }
 
-    /// @dev A custodian payout tx paying `scripts[i]` `values[i]`.
+    /// @dev Declared custodian reserve script (change / consolidation), P2WSH.
+    function reserveScript() internal pure returns (bytes memory) {
+        return p2wsh(sha256("test custodian reserve witness script"));
+    }
+
+    bytes internal reserveFunding;
+
+    /// @dev A transaction funding the reserve: output 0 to the declared reserve script (declared on first
+    ///      use), output 1 to alice's registered deposit script. Payout txs spend both outputs. Built once
+    ///      and cached, so `reservePrev()` makes no external calls (safe right after vm.expectRevert).
+    function reserveFundingTx() internal returns (bytes memory) {
+        if (reserveFunding.length != 0) return reserveFunding;
+        bytes memory rs = reserveScript();
+        if (!ledger.isReserveScript(keccak256(rs))) {
+            vm.prank(governor);
+            ledger.addReserveScript(rs, "wsh(test custodian reserve)");
+        }
+        bytes[] memory s = new bytes[](2);
+        uint64[] memory v = new uint64[](2);
+        s[0] = rs;
+        v[0] = 1_000_000_000;
+        s[1] = p2wsh(register(alice));
+        v[1] = 1_000_000_000;
+        reserveFunding = buildTx(0xF00D, 1, s, v);
+        return reserveFunding;
+    }
+
+    /// @dev `prevTxs` argument for payouts built by `payoutTx` (call after building one).
+    function reservePrev() internal view returns (bytes[] memory p) {
+        p = new bytes[](1);
+        p[0] = reserveFunding;
+    }
+
+    /// @dev A custodian payout tx paying `scripts[i]` `values[i]`, spending both reserve funding outputs.
     function payoutTx(bytes[] memory scripts, uint64[] memory values) internal returns (bytes memory) {
-        return buildTx(++saltCounter + 1_000_000, 2, scripts, values);
+        return payoutTxFrom(reserveFundingTx(), 2, scripts, values);
+    }
+
+    /// @dev A payout-shaped tx spending outputs 0..nIn-1 of `fund`.
+    function payoutTxFrom(bytes memory fund, uint256 nIn, bytes[] memory scripts, uint64[] memory values)
+        internal
+        returns (bytes memory)
+    {
+        uint32[] memory vs = new uint32[](nIn);
+        for (uint256 i = 0; i < nIn; ++i) {
+            // casting to uint32 is safe: test transactions have a handful of inputs
+            // forge-lint: disable-next-line(unsafe-typecast)
+            vs[i] = uint32(i);
+        }
+        // casting to uint32 is safe: the salt counter stays far below 2^32 in tests
+        // forge-lint: disable-next-line(unsafe-typecast)
+        return spendTx(uint32(++saltCounter + 1_000_000), BtcLib.hash256(fund), vs, scripts, values);
     }
 
     function one(uint256 x) internal pure returns (uint256[] memory a) {

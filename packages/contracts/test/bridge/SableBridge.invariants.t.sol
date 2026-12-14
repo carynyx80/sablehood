@@ -25,6 +25,7 @@ contract BridgeHandler is BridgeFixture {
     bool public reproveSucceeded;
     bool public rogueMintSucceeded;
     bool public paidPayoutAccepted;
+    bool public nonReservePayoutAccepted;
     uint256 public calls;
 
     constructor() {
@@ -139,18 +140,39 @@ contract BridgeHandler is BridgeFixture {
                 }
             }
         }
+        _tryPayout(id, mode, seed);
+    }
+
+    function _tryPayout(uint256 id, uint8 mode, uint256 seed) internal {
         bool underpay = mode % 7 == 0;
+        // mode % 7 == 3: the payout is funded (at least input 0) from outside the reserve
+        bool outsider = mode % 7 == 3;
         SableBridge.Withdrawal memory w = bridge.getWithdrawal(id);
         bytes[] memory s = new bytes[](1);
         uint64[] memory v = new uint64[](1);
         s[0] = w.script;
         v[0] = w.sats - w.maxFeeSats - (underpay ? 1 : 0);
-        Inclusion memory inc = include(payoutTx(s, v), 3);
+        bytes[] memory prev = new bytes[](1);
+        prev[0] = outsider ? _outsiderFunding(seed) : reserveFundingTx();
+        Inclusion memory inc = include(payoutTxFrom(prev[0], outsider ? 1 + (mode % 2) : 2, s, v), 3);
         bool wasPaid = w.state == SableBridge.WithdrawalState.Paid;
-        try bridge.provePayout(one(id), inc.blockHash, inc.raw, inc.proof, inc.txIndex, one32(0)) {
+        try bridge.provePayout(one(id), inc.blockHash, inc.raw, inc.proof, inc.txIndex, one32(0), prev) {
             if (wasPaid || underpay) paidPayoutAccepted = true;
+            if (outsider) nonReservePayoutAccepted = true;
             paidIds.push(id);
         } catch {}
+    }
+
+    /// @dev Output 0 pays a wallet outside the reserve, output 1 the declared reserve script.
+    function _outsiderFunding(uint256 seed) internal returns (bytes memory) {
+        reserveFundingTx(); // declares the reserve script
+        bytes[] memory s = new bytes[](2);
+        uint64[] memory v = new uint64[](2);
+        s[0] = p2wpkh(bytes20(keccak256(abi.encode("outsider", seed))));
+        v[0] = 10_000_000;
+        s[1] = reserveScript();
+        v[1] = 10_000_000;
+        return buildTx(uint256(keccak256(abi.encode("outsider funding", seed))), 1, s, v);
     }
 
     function pause() external tracked {
@@ -276,6 +298,11 @@ contract SableBridgeInvariantTest is StdInvariant, Test {
             if (x.state == SableBridge.WithdrawalState.Pending) unpaid += x.sats;
         }
         assertEq(unpaid, bridge.unpaidWithdrawalSats(), "unpaid sum");
+    }
+
+    /// B7: a withdrawal is marked Paid only by a transaction whose every input spends a reserve output.
+    function invariant_B7_payouts_spend_reserve() public view {
+        assertFalse(h.nonReservePayoutAccepted(), "B7 non-reserve-funded payout accepted");
     }
 
     function afterInvariant() external view {

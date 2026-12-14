@@ -103,7 +103,7 @@ describe.skipIf(!hasFoundry)("indexer against anvil + DeployLocalStack", () => {
       const tables = Object.values(t).filter((x) => typeof x === "object" && x && Symbol.for("drizzle:Name") in x).map((x) => (x as Record<symbol, string>)[Symbol.for("drizzle:Name")]);
       await h.db.execute(sql.raw(`truncate ${tables.map((n) => `"${n}"`).join(", ")}`));
     }
-    const { contracts: indexed } = indexedContracts(deployments);
+    const indexed = indexedContracts(deployments);
     engine = new IndexerEngine({ chainId: 31337, store: new PgStore(h.db), chain: viemChainSource(client), contracts: indexed, startBlock: 0, batchSize: 50, log });
   }, 180_000);
 

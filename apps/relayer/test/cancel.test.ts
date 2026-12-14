@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { decodeFunctionData } from "viem";
+import { decodeFunctionData, encodeFunctionData, getAddress } from "viem";
+import { SablePerpsAbi } from "@sablehood/abi";
 import { CANCEL_EXIT_ABI, relayCancel } from "../src/cancel";
 import { TxSender } from "../src/tx/sender";
 import { createLogger } from "@sablehood/indexer/kit";
@@ -38,6 +39,11 @@ describe("cancelExit intake", () => {
     const call = decodeFunctionData({ abi: CANCEL_EXIT_ABI, data: chain.sent[0]!.data });
     expect(call.args.map((x) => (typeof x === "string" ? x.toLowerCase() : x))).toEqual([good.account, 3n, 7, good.sig]);
     expect(chain.sent[0]!.to).toBe(VAULT);
+  });
+
+  it("encodes the same PqGuard cancelExit call for the vault and the perps margin account", () => {
+    const args = [getAddress(good.account), 3n, 7, good.sig as `0x${string}`] as const;
+    expect(encodeFunctionData({ abi: CANCEL_EXIT_ABI, functionName: "cancelExit", args })).toBe(encodeFunctionData({ abi: SablePerpsAbi, functionName: "cancelExit", args }));
   });
 
   it("rate-limits per account", async () => {

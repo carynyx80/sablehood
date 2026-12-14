@@ -9,12 +9,12 @@ invents data.
 
 | Path | What it does |
 |---|---|
-| `packages/abi` | `scripts/gen.mjs` turns `packages/contracts/out/**` (contracts under `src/`) into `as const` ABIs in `src/generated/` (committed; `--check` mode for CI). `src/pending/` holds hand-written ABIs for contracts that have no artifact yet: the core vault/router/keys (Q7.2) and `SablePerps` (7.4/7.5). They are marked PROVISIONAL, and `test/abi.test.ts` compares them with the generated ABIs once those exist. `deployments.ts` / `node.ts` load `deployments/<chainId>.json` (Q7.6 shape) or `DEPLOYMENTS_JSON` (inline JSON or a path). The loader returns `null` when the file is absent. |
+| `packages/abi` | `scripts/gen.mjs` turns `packages/contracts/out/**` (contracts under `src/`) into `as const` ABIs in `src/generated/` (committed; `--check` mode for CI). Every service uses these generated ABIs only (the provisional `src/pending/` ABIs were removed in wave 3); `test/abi.test.ts` pins the SablePerps section 9 selectors, the PqGuard events shared by SableVault and SablePerps, and the `provePayout`/`proveRefund` signatures. `deployments.ts` / `node.ts` load `deployments/<chainId>.json` (Q7.6 shape) or `DEPLOYMENTS_JSON` (inline JSON or a path). The loader returns `null` when the file is absent. |
 | `apps/indexer` | Event-sourced indexer: viem `getLogs` for every deployed contract → `chain_events` → projections (Drizzle, Postgres). 64-block provisional window, reorg detection and rollback with replay of the affected keys only, idempotent handlers, `reindex`. Owns the schema and migrations (`apps/indexer/drizzle`). Exports `./schema`, `./db`, `./kit` (env, logging, health server, RPC, heartbeat) for the other services. |
 | `apps/relayer` | One hot EOA: batches Bitcoin headers into `BtcHeaderRelay`, `proveDeposit` after `minConf`, `provePayout`, `mintQueued` (one per round), and `cancelExit` relays (vault and margin). Shared `TxSender` (exported as `./tx`): simulate first, global and per-account rate limits, fee cap, minimum balance, nonce manager, same-nonce fee bumps that never exceed the cap. |
 | `apps/btc-watcher` | Two Bitcoin sources (Bitcoin Core JSON-RPC + an Esplora-compatible API). Tracks headers, payments to registered scripts (mempool → confirmations), custodian payouts and source health. Any disagreement → `btc_source_status.compare = false`, an alert on `/status`, and no proof data. Optional operator key: `registerScript` with addresses derived from `CUSTODY_XPUBS`. Exports `./sources`. |
 | `apps/reserves` | Every `RESERVES_INTERVAL_SEC` (default 600 = `risk.bridge.reservesIntervalSec`): confirmed UTXOs of all reserve scripts from both sources. If the sources agree, it stores the list and calls `attest(btcHeight, blockHash, totalSats, utxoSetRoot)`. The root is defined in `docs/reserves-root.md` and implemented once in `apps/reserves/src/root.ts` (exported as `@sablehood/reserves/root`; browser-safe). |
-| `apps/keepers` | Order execution gated on `SableOracle.executionCheck` (Ok → execute, NotYetFresh → wait, Expired → `executeOrder` settles the cancellation), with backoff. Liquidation scanner: a `perps-math` liquidation-price band as prefilter, then simulation of `liquidate`, which is the on-chain check. Hourly `pokeFunding` per market. Market-hours/breaker transitions (`getPrice` status ≠ stored `lastStatus` → `updatePrice`). All SablePerps ABI use is confined to `src/perps-adapter.ts`. |
+| `apps/keepers` | Order execution gated on `SableOracle.executionCheck` (Ok → execute, NotYetFresh → wait, Expired → `executeOrder` settles the cancellation), with backoff. Liquidation scanner: a `perps-math` liquidation-price band as prefilter, then simulation of `liquidate`, which is the on-chain check. `pokeFunding` per market once `markets(m).lastAccrual` is older than `KEEPER_FUNDING_INTERVAL_SEC` (trades accrue too), skipped while the oracle reports Frozen (the call reverts `MarketFrozen`). An order's `requestTime` is the timestamp of its `OrderRequested` block (`requestOrder` stores `block.timestamp`; the event does not carry it). Positions are tracked from `PositionOpened/Increased/Decreased/Closed` and `Liquidated`; one first seen through Increased/Decreased is re-read with `positions(account, market)`. Market-hours/breaker transitions (`getPrice` status ≠ stored `lastStatus` → `updatePrice`). All SablePerps ABI use is confined to `src/perps-adapter.ts`. |
 | `apps/api` | Fastify + zod + `@fastify/rate-limit` + `@fastify/cors` (origin = `CORS_ORIGIN`). It serves every route of 11.4 and logs route patterns only, never URLs or addresses. |
 | `custody/` | OFFLINE CLI (never deployed, holds no keys): `fetch` (read-only RPC → `pending.json`), `build` (unsigned payout PSBT + plan), `check` (what every signer runs on the PSBT they are asked to sign). |
 | `packages/contracts/script/DeployLocalStack.s.sol` | Local only (`block.chainid == 31337`). Deploys relay (signet mode, synthetic regtest-difficulty headers mined in the script), registry, ledger, sats and bridge with the fixture wiring, then extends the relay by `LOCAL_BTC_BLOCKS` (default 12). |
@@ -212,12 +212,13 @@ These are all optional except where section 16's lists imply them:
 
 ## Known limits
 
-- **Pending ABIs.** `SablePerps` and the core vault, router and keys had no compiled artifacts. The
-  keepers, the indexer's perps/vault projections and the relayer's `cancelExit` use the provisional
-  ABIs in `packages/abi/src/pending/`. Their event field layouts are guesses from the spec. When the
-  contracts land: regenerate, swap `apps/keepers/src/perps-adapter.ts` and the indexer projection, and
-  `test/abi.test.ts` flags any event that differs. An expired order is settled by calling `executeOrder`
-  on the assumption that the contract cancels it; check this against the real SablePerps.
+- **Final ABIs (wave 3).** The keepers, the indexer and the relayer use the generated SablePerps,
+  SableVault and PqGuard ABIs. Verified against `SablePerps.executeOrder`: on `ExecutionCheck.Expired`
+  it cancels the order (reason Expired, execution fee to the keeper) rather than reverting, so the keeper
+  settles expired orders with the same call. Indexer migration `0001_final_contracts` deletes rows of the
+  provisional `positions` projection (rebuilt from the final events on re-index); `SablePerps.FundingToPool`
+  is not projected separately (the same sats are `SablePool.Inflow(Funding)` in `pool_flows`).
+  `SablePerpsViews` has no events and is not indexed.
 - **Shared code across apps.** No new package was allowed, so `apps/indexer` (`./kit`, `./db`,
   `./schema`), `apps/relayer` (`./tx`), `apps/btc-watcher` (`./sources`) and `apps/reserves` (`./root`)
   export modules to the other apps. These are bundled by tsup. A `packages/service-kit` would be cleaner.
@@ -227,11 +228,12 @@ These are all optional except where section 16's lists imply them:
   (`apps/api/src/config/spot.ts`). Gas is reported per route but not netted against `amountOut`.
 - **Liquidation prefilter** ignores funding and borrow (not emitted per position). The band
   (`KEEPER_LIQ_BAND_BPS`) absorbs the difference, and simulation of `liquidate` decides.
-- **Bridge observation (for the contract owners).** `provePayout` is permissionless and checks only
-  that an output pays the requested script with at least `sats − maxFeeSats`. A transaction that pays
-  a withdrawal script from non-reserve funds, for example a user paying their own request, can mark
-  that withdrawal Paid without spending reserves. btc-watcher only proposes payouts that spend a
-  reserve output, but the contract does not require it.
+- **Bridge payouts spend reserves only (wave 3).** `provePayout` and `proveRefund` now take
+  `prevTxs` and require every input of the proven tx to spend a registered deposit P2WSH or a declared
+  reserve script (`docs/bridge-design-notes.md`). btc-watcher plans only txs whose inputs are ALL reserve
+  outputs, stores the agreed previous txs in `btc_payouts.prev_txs`, and the relayer re-checks the rule
+  against the indexer tables before submitting. Proven txs may draw on at most 64 distinct previous txs
+  (`MAX_PREV_TXS`; the custody `check` command flags more).
 - **Not exercised here:** Robinhood Chain RPCs and public Bitcoin APIs were unreachable from this
   build environment, so nothing ran against a live network. Docker images were not built (no daemon);
   their steps were run as described above.

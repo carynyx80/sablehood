@@ -10,7 +10,7 @@ import { TxSender, viemTxChain } from "@sablehood/relayer/tx";
 import { KeepersEnv } from "./env";
 import { Keeper } from "./keeper";
 import { encodeUpdatePrice, viemKeeperReads } from "./chain";
-import { decodePerpsLogs, encodeExecuteOrder, encodeLiquidate, encodePokeFunding, PERPS_ABI_SOURCE, perpsErrorsAbi } from "./perps-adapter";
+import { decodePerpsLogs, ORDER_REQUESTED_TOPIC, encodeExecuteOrder, encodeLiquidate, encodePokeFunding, PERPS_ABI_SOURCE, perpsErrorsAbi } from "./perps-adapter";
 
 const SERVICE = "keepers";
 const sleep = (ms: number, s: AbortSignal) => new Promise<void>((r) => { const t = setTimeout(r, ms); s.addEventListener("abort", () => (clearTimeout(t), r()), { once: true }); });
@@ -34,7 +34,7 @@ async function main() {
   });
   const sender = new TxSender({ chain: txChain, maxFeeGwei: env.KEEPER_MAX_FEE_GWEI, minBalanceWei: env.KEEPER_MIN_BALANCE_WEI, ratePerMinute: env.KEEPER_RATE_PER_MIN, log });
   const keeper = new Keeper({
-    reads: viemKeeperReads({ client, oracle, riskConfig, txChain }),
+    reads: viemKeeperReads({ client, perps, oracle, riskConfig, txChain }),
     sender,
     targets: { perps, oracle: oracle && riskConfig ? oracle : null, encodeExecuteOrder, encodeLiquidate, encodePokeFunding, encodeUpdatePrice },
     fundingIntervalSec: env.KEEPER_FUNDING_INTERVAL_SEC,
@@ -71,7 +71,13 @@ async function main() {
       const end: bigint = from + BigInt(env.KEEPER_LOG_RANGE) - 1n;
       const to: bigint = end < head ? end : head;
       const logs = await client.getLogs({ address: perps as Address, fromBlock: from, toBlock: to });
-      keeper.ingest(decodePerpsLogs(logs));
+      // requestTime of an order = timestamp of the block that holds its OrderRequested log
+      const times = new Map<bigint, bigint>();
+      for (const l of logs) {
+        if (l.topics[0] !== ORDER_REQUESTED_TOPIC || times.has(l.blockNumber)) continue;
+        times.set(l.blockNumber, (await client.getBlock({ blockNumber: l.blockNumber })).timestamp);
+      }
+      keeper.ingest(decodePerpsLogs(logs, (b) => times.get(b)!));
       from = to + 1n;
       cursor = from;
     }

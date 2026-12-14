@@ -69,12 +69,13 @@ const upd = (table: ProjectionTable, key: string, patch: Record<string, unknown>
 
 type Handler = (ev: DecodedEvent, a: Record<string, unknown>, ctx: ProjectionCtx) => Promise<Op[]> | Op[];
 
-// ------------------------------------------------------------------ PQ core (vault + margin share event names)
+// ------------------------------------------------------------------ PQ core (PqGuard: SableVault and SablePerps margin)
 
-const vaultHandlers: Record<string, Handler> = {
+/** PqGuard events, emitted identically by SableVault and SablePerps (margin accounts); rows keyed by contract. */
+const pqGuardHandlers: Record<string, Handler> = {
   RootSet: (ev, a) => [
     up("vault_accounts", k(ev, ev.contract, lo(a.account)), {
-      chainId: ev.chainId, account: lo(a.account), root: lo(a.root), blockNumber: ev.blockNumber,
+      chainId: ev.chainId, contract: ev.contract, account: lo(a.account), root: lo(a.root), blockNumber: ev.blockNumber,
     }),
   ],
   RootRotated: (ev, a) => [
@@ -83,15 +84,18 @@ const vaultHandlers: Record<string, Handler> = {
       blockNumber: ev.blockNumber,
     }),
   ],
+  // Emitted after RootRotated (old root) and before ExitExecuted (closing root): the current root column is
+  // maintained by those two events; this records that the root can never be used again.
+  RootRetired: (ev, a) => [
+    up("retired_roots", k(ev, ev.contract, lo(a.root)), {
+      chainId: ev.chainId, contract: ev.contract, account: lo(a.account), root: lo(a.root), blockNumber: ev.blockNumber,
+    }),
+  ],
   KeyUsed: (ev, a) => [
     up("vault_keys_used", k(ev, ev.contract, lo(a.root), n(a.leaf)), {
       chainId: ev.chainId, contract: ev.contract, root: lo(a.root), leaf: n(a.leaf), action: n(a.action), blockNumber: ev.blockNumber,
     }),
   ],
-  Deposited: (ev, a) => [movement(ev, a, "deposit")],
-  Withdrawn: (ev, a) => [movement(ev, a, "withdraw")],
-  ExitTransfer: (ev, a) => [movement(ev, a, "exit-transfer")],
-  ClosedClaim: (ev, a) => [movement(ev, a, "closed-claim")],
   ExitRequested: (ev, a) => [
     upd("vault_accounts", k(ev, ev.contract, lo(a.account)), {
       exitState: "pending", exitNonce: n(a.nonce), exitTo: lo(a.to), exitUnlockAt: n(a.unlockAt), exitExpiresAt: n(a.expiresAt),
@@ -105,6 +109,18 @@ const vaultHandlers: Record<string, Handler> = {
   ExitExecuted: (ev, a) => [
     upd("vault_accounts", k(ev, ev.contract, lo(a.account)), { exitState: "executed", closed: true, root: null, blockNumber: ev.blockNumber }),
   ],
+};
+
+const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";
+
+const vaultHandlers: Record<string, Handler> = {
+  ...pqGuardHandlers,
+  Deposited: (ev, a) => [movement(ev, a, "deposit")],
+  Withdrawn: (ev, a) => [movement(ev, a, "withdraw")],
+  ExitTransfer: (ev, a) => [movement(ev, a, "exit-transfer")],
+  ClosedClaim: (ev, a) => [movement(ev, a, "closed-claim")],
+  // owner sweep of tokens sent to the vault outside deposit(): not an account movement
+  SurplusSwept: (ev, a) => [movement(ev, { ...a, account: ZERO_ADDRESS }, "surplus-sweep")],
 };
 
 function movement(ev: DecodedEvent, a: Record<string, unknown>, kind: string): Op {
@@ -249,39 +265,106 @@ const poolHandlers: Record<string, Handler> = {
   BadDebtCovered: (ev, a) => [flow(ev, "bad-debt", a.requested, a.fromInsurance, a.fromLp)],
 };
 
-// PROVISIONAL: event shapes from packages/abi/src/pending/perps.ts until SablePerps exists.
+// SablePerps (docs/perps-integration.md section 9.3). Positions are keyed by (account, market), orders by id.
+// Position events carry absolute size / collateral / reserve after the change, so every op is absolute.
+const posKey = (ev: DecodedEvent, a: Record<string, unknown>) => k(ev, lo(a.account), n(a.market));
+const posEvent = (ev: DecodedEvent, a: Record<string, unknown>, kind: string, fields: Record<string, unknown>): Op =>
+  up("position_events", logKey(ev), {
+    chainId: ev.chainId, account: lo(a.account), marketId: n(a.market), kind,
+    isLong: null, sizeDelta: null, price: null, pnl: null, fee: null, payout: null, funding: null, borrow: null,
+    shortfall: null, covered: null, size: null, entryPrice: null, collateral: null, reserve: null,
+    ...fields,
+    txHash: ev.txHash, blockNumber: ev.blockNumber, blockTime: ev.blockTime,
+  });
+const margin = (ev: DecodedEvent, a: Record<string, unknown>, kind: string, f: { to?: unknown; withKey?: unknown; leaf?: unknown; ok?: unknown }): Op =>
+  up("margin_movements", logKey(ev), {
+    chainId: ev.chainId, account: lo(a.account), kind, amount: s(a.amount),
+    to: f.to === undefined ? null : lo(f.to), withKey: f.withKey === undefined ? null : b(f.withKey),
+    leaf: f.leaf === undefined ? null : n(f.leaf), ok: f.ok === undefined ? null : b(f.ok),
+    txHash: ev.txHash, blockNumber: ev.blockNumber, blockTime: ev.blockTime,
+  });
+
 const perpsHandlers: Record<string, Handler> = {
-  ...vaultHandlers, // margin quantum mode (PqGuard) emits the same root/key/exit events
+  ...pqGuardHandlers, // margin quantum mode
+  CollateralDeposited: (ev, a) => [margin(ev, a, "deposit", {})],
+  CollateralWithdrawn: (ev, a) => [margin(ev, a, "withdraw", { to: a.to, withKey: a.withKey, leaf: b(a.withKey) ? a.leaf : undefined })],
+  ExitPayout: (ev, a) => [margin(ev, a, "exit-payout", { to: a.to, ok: a.ok })],
   OrderRequested: (ev, a) => [
     up("orders", k(ev, s(a.id)), {
-      chainId: ev.chainId, orderId: s(a.id), account: lo(a.account), marketId: n(a.marketId), isLong: b(a.isLong),
+      chainId: ev.chainId, orderId: s(a.id), account: lo(a.account), marketId: n(a.market), isLong: b(a.isLong),
       sizeDelta: s(a.sizeDelta), collateralDelta: s(a.collateralDelta), acceptablePrice: s(a.acceptablePrice),
-      executionFee: s(a.executionFee), kind: n(a.kind), requestTime: n(a.requestTime), state: "requested", execPrice: null,
-      cancelReason: null, blockNumber: ev.blockNumber,
+      executionFee: s(a.executionFee), kind: n(a.kind), requestTime: ev.blockTime, state: "requested", execPrice: null,
+      cancelReason: null, settledBy: null, settledTx: null, blockNumber: ev.blockNumber,
     }),
   ],
-  OrderExecuted: (ev, a) => [upd("orders", k(ev, s(a.id)), { state: "executed", execPrice: s(a.price), blockNumber: ev.blockNumber })],
-  OrderCancelled: (ev, a) => [upd("orders", k(ev, s(a.id)), { state: "cancelled", cancelReason: n(a.reason), blockNumber: ev.blockNumber })],
-  PositionUpdated: (ev, a) => [
-    up("positions", k(ev, lo(a.account), n(a.marketId)), {
-      chainId: ev.chainId, account: lo(a.account), marketId: n(a.marketId), isLong: b(a.isLong), size: s(a.size),
-      entryPrice: s(a.entryPrice), collateral: s(a.collateral), reserve: s(a.reserve), realisedPnl: s(a.realisedPnl),
-      blockNumber: ev.blockNumber,
-    }),
+  OrderExecuted: (ev, a) => [
+    upd("orders", k(ev, s(a.id)), { state: "executed", execPrice: s(a.price), settledBy: lo(a.keeper), settledTx: ev.txHash, blockNumber: ev.blockNumber }),
   ],
-  Liquidated: (ev, a) => [
-    up("liquidations", logKey(ev), {
-      chainId: ev.chainId, account: lo(a.account), marketId: n(a.marketId), liquidator: lo(a.liquidator), price: s(a.price),
-      liquidatorReward: s(a.liquidatorReward), toPool: s(a.toPool), badDebt: s(a.badDebt), txHash: ev.txHash,
+  OrderCancelled: (ev, a) => [
+    upd("orders", k(ev, s(a.id)), { state: "cancelled", cancelReason: n(a.reason), settledBy: lo(a.by), settledTx: ev.txHash, blockNumber: ev.blockNumber }),
+  ],
+  PositionOpened: (ev, a) => [
+    up("positions", posKey(ev, a), {
+      chainId: ev.chainId, account: lo(a.account), marketId: n(a.market), isLong: b(a.isLong), size: s(a.size),
+      entryPrice: s(a.entry), collateral: s(a.collateral), reserve: s(a.reserve), state: "open",
       blockNumber: ev.blockNumber, blockTime: ev.blockTime,
     }),
+    posEvent(ev, a, "opened", {
+      isLong: b(a.isLong), sizeDelta: s(a.size), price: s(a.entry), fee: s(a.fee), size: s(a.size), entryPrice: s(a.entry),
+      collateral: s(a.collateral), reserve: s(a.reserve),
+    }),
+  ],
+  PositionIncreased: (ev, a) => [
+    upd("positions", posKey(ev, a), {
+      size: s(a.size), entryPrice: s(a.entry), collateral: s(a.collateral), reserve: s(a.reserve), state: "open",
+      blockNumber: ev.blockNumber, blockTime: ev.blockTime,
+    }),
+    posEvent(ev, a, "increased", {
+      sizeDelta: s(a.sizeDelta), price: s(a.price), fee: s(a.fee), size: s(a.size), entryPrice: s(a.entry),
+      collateral: s(a.collateral), reserve: s(a.reserve),
+    }),
+  ],
+  PositionDecreased: (ev, a) => [
+    upd("positions", posKey(ev, a), {
+      size: s(a.size), collateral: s(a.collateral), reserve: s(a.reserve), blockNumber: ev.blockNumber, blockTime: ev.blockTime,
+    }),
+    posEvent(ev, a, "decreased", {
+      sizeDelta: s(a.sizeDelta), price: s(a.price), pnl: s(a.pnl), fee: s(a.fee), payout: s(a.payout), size: s(a.size),
+      collateral: s(a.collateral), reserve: s(a.reserve),
+    }),
+  ],
+  PositionClosed: (ev, a) => [
+    upd("positions", posKey(ev, a), { size: "0", collateral: "0", reserve: "0", state: "closed", blockNumber: ev.blockNumber, blockTime: ev.blockTime }),
+    posEvent(ev, a, "closed", { price: s(a.price), pnl: s(a.pnl), fee: s(a.fee), payout: s(a.payout), size: "0", collateral: "0", reserve: "0" }),
+  ],
+  PositionSettled: (ev, a) => [posEvent(ev, a, "settled", { funding: s(a.funding), borrow: s(a.borrow) })],
+  FundingShortfall: (ev, a) => [posEvent(ev, a, "funding-shortfall", { shortfall: s(a.shortfall), covered: s(a.covered) })],
+  Liquidated: (ev, a) => [
+    up("liquidations", logKey(ev), {
+      chainId: ev.chainId, account: lo(a.account), marketId: n(a.market), liquidator: lo(a.liquidator), price: s(a.price),
+      size: s(a.size), pnl: s(a.pnl), liquidatorReward: s(a.liquidatorReward), toPool: s(a.toPool), badDebt: s(a.badDebt),
+      txHash: ev.txHash, blockNumber: ev.blockNumber, blockTime: ev.blockTime,
+    }),
+    upd("positions", posKey(ev, a), { size: "0", collateral: "0", reserve: "0", state: "liquidated", blockNumber: ev.blockNumber, blockTime: ev.blockTime }),
+    posEvent(ev, a, "liquidated", { sizeDelta: s(a.size), price: s(a.price), pnl: s(a.pnl), size: "0", collateral: "0", reserve: "0" }),
   ],
   FundingUpdated: (ev, a) => [
     up("funding", logKey(ev), {
-      chainId: ev.chainId, marketId: n(a.marketId), rate: s(a.rate), fundingIndex: s(a.fundingIndex), timestamp: n(a.timestamp),
-      blockNumber: ev.blockNumber,
+      chainId: ev.chainId, marketId: n(a.market), rate: s(a.rate), fundingIndex: s(a.fundingIndex), borrowIndex: s(a.borrowIndex),
+      timestamp: ev.blockTime, blockNumber: ev.blockNumber,
     }),
   ],
+  // FundingToPool(amount) is not projected: the same sats arrive as SablePool.Inflow(Funding), which pool_flows
+  // already records. The event stays in chain_events.
+};
+
+/**
+ * Events that are stored in chain_events but deliberately not projected, with the reason. Every event of an
+ * indexed contract's ABI is either handled or listed here (test/projections.test.ts checks this for the PQ
+ * core and SablePerps).
+ */
+export const UNPROJECTED: Record<string, Record<string, string>> = {
+  SablePerps: { FundingToPool: "same sats as SablePool.Inflow(Funding) in pool_flows" },
 };
 
 // ------------------------------------------------------------------ governance

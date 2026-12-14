@@ -303,6 +303,51 @@ contract BtcLibTest is BtcTestBase {
         }
     }
 
+    function test_kat_transaction_inputs() public view {
+        string memory k = katJson();
+        uint256 n = ju(k, ".counts.txs");
+        for (uint256 i = 0; i < n; ++i) {
+            bytes memory raw = jb(k, p(".txs", i, ".raw"));
+            BtcLib.TxInput[] memory ins = lib.parseInputs(raw);
+            assertEq(ins.length, ju(k, p(".txs", i, ".inputCount")));
+            if (ins.length < 0xfd) {
+                // first outpoint sits right after version (4) and the 1-byte input count
+                assertEq(ins[0].prevTxid, bytes32(slice(raw, 5, 37)));
+                uint32 le = uint32(uint8(raw[37])) | (uint32(uint8(raw[38])) << 8) | (uint32(uint8(raw[39])) << 16)
+                    | (uint32(uint8(raw[40])) << 24);
+                assertEq(ins[0].prevVout, le);
+            }
+        }
+    }
+
+    function test_parse_inputs_synthetic() public view {
+        uint32[] memory vs = new uint32[](3);
+        vs[0] = 0;
+        vs[1] = 7;
+        vs[2] = 0xfffffffe;
+        bytes[] memory s = new bytes[](1);
+        uint64[] memory v = new uint64[](1);
+        s[0] = p2wpkh(bytes20(uint160(1)));
+        v[0] = 1;
+        bytes32 prev = keccak256("prev");
+        BtcLib.TxInput[] memory ins = lib.parseInputs(spendTx(5, prev, vs, s, v));
+        assertEq(ins.length, 3);
+        for (uint256 i = 0; i < 3; ++i) {
+            assertEq(ins[i].prevTxid, prev);
+            assertEq(ins[i].prevVout, vs[i]);
+        }
+    }
+
+    function test_parse_inputs_errors() public {
+        vm.expectRevert(BtcLib.TxSegwitMarker.selector);
+        lib.parseInputs(hex"020000000001aabbccdd");
+        vm.expectRevert(BtcLib.TxTruncated.selector);
+        lib.parseInputs(hex"0200");
+        bytes memory ok = oneOutputTx(1, p2wsh(bytes32(uint256(7))), 50_000);
+        vm.expectRevert(BtcLib.TxTruncated.selector);
+        lib.parseInputs(slice(ok, 0, 44));
+    }
+
     function test_tx_specific_errors() public {
         bytes memory t64 = new bytes(64);
         vm.expectRevert(BtcLib.Tx64Bytes.selector);

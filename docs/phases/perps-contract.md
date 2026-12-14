@@ -136,5 +136,5 @@ calldata and Arbitrum L1 data gas (V25/V26 need testnet).
   maximal funding shortfalls paid from LP assets could in principle bring `totalAssets` below `reserved` (profits
   then wait for inflows); the pool's `coverBadDebt` design, not SablePerps, decides that.
 - Gas numbers are local EVM execution only; fork / testnet measurements are separate items.
-- `test/perps/PerpsGas.t.sol` (previous phase, unchanged) still rewrites `docs/measurements/perps.json` on every
-  run; the new gas test writes only with `WRITE_MEASUREMENTS=1`.
+- `test/perps/PerpsGas.t.sol` now also writes `docs/measurements/perps.json` only with `WRITE_MEASUREMENTS=1`
+  (wave 3; it used to rewrite the file on every run), like the SablePerps gas test.

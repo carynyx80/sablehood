@@ -203,12 +203,30 @@ export async function buildApp(d: ApiDeps): Promise<FastifyInstance> {
     const db = gate(reply);
     if (!db) return reply;
     try {
-      const [vault] = await db.select().from(t.vaultAccounts).where(and(eq(t.vaultAccounts.chainId, chain), eq(t.vaultAccounts.account, a)));
+      // vault_accounts / vault_keys_used / retired_roots hold PqGuard state of both SableVault and SablePerps (margin)
+      const guard = async (contract: "SableVault" | "SablePerps") => {
+        const [acct] = await db.select().from(t.vaultAccounts).where(and(eq(t.vaultAccounts.chainId, chain), eq(t.vaultAccounts.contract, contract), eq(t.vaultAccounts.account, a)));
+        let used: unknown[] = [];
+        if (acct?.root) {
+          used = await db.select().from(t.vaultKeysUsed).where(and(eq(t.vaultKeysUsed.chainId, chain), eq(t.vaultKeysUsed.contract, contract), eq(t.vaultKeysUsed.root, acct.root)));
+        }
+        const retired = await db.select().from(t.retiredRoots).where(and(eq(t.retiredRoots.chainId, chain), eq(t.retiredRoots.contract, contract), eq(t.retiredRoots.account, a)));
+        return { acct: acct ?? null, used, retired };
+      };
+      const vault = await guard("SableVault");
+      const perps = await guard("SablePerps");
       const roots = await db.select().from(t.announcedRoots).where(and(eq(t.announcedRoots.chainId, chain), eq(t.announcedRoots.account, a)));
       const movements = await db.select().from(t.vaultMovements).where(and(eq(t.vaultMovements.chainId, chain), eq(t.vaultMovements.account, a))).orderBy(desc(t.vaultMovements.key)).limit(200);
-      let keysUsed: unknown[] = [];
-      if (vault?.root) keysUsed = await db.select().from(t.vaultKeysUsed).where(and(eq(t.vaultKeysUsed.chainId, chain), eq(t.vaultKeysUsed.root, vault.root)));
-      return { address: a, vault: vault ?? null, announcedRoots: roots, movements, keysUsed };
+      const marginMovements = await db.select().from(t.marginMovements).where(and(eq(t.marginMovements.chainId, chain), eq(t.marginMovements.account, a))).orderBy(desc(t.marginMovements.blockNumber)).limit(200);
+      return {
+        address: a,
+        vault: vault.acct,
+        announcedRoots: roots,
+        movements,
+        keysUsed: vault.used,
+        retiredRoots: vault.retired,
+        margin: { account: perps.acct, keysUsed: perps.used, retiredRoots: perps.retired, movements: marginMovements },
+      };
     } catch (e) {
       return dbFail(reply, e);
     }

@@ -47,6 +47,10 @@ contract BtcLibHarness {
         return BtcLib.parseTx(raw);
     }
 
+    function parseInputs(bytes memory raw) external pure returns (BtcLib.TxInput[] memory) {
+        return BtcLib.parseInputs(raw);
+    }
+
     function isWithdrawalScript(bytes memory s) external pure returns (bool) {
         return BtcLib.isWithdrawalScript(s);
     }
@@ -148,6 +152,26 @@ abstract contract BtcTestBase is Test {
             raw = abi.encodePacked(raw, le64(values[i]), varint(scripts[i].length), scripts[i]);
         }
         raw = abi.encodePacked(raw, le32(0));
+    }
+
+    /// @dev A stripped tx spending (prevTxid, prevVouts[i]) for each i; `salt` goes into nLockTime so
+    ///      otherwise identical transactions get distinct txids.
+    function spendTx(
+        uint32 salt,
+        bytes32 prevTxid,
+        uint32[] memory prevVouts,
+        bytes[] memory scripts,
+        uint64[] memory values
+    ) internal pure returns (bytes memory raw) {
+        raw = abi.encodePacked(le32(2), varint(prevVouts.length));
+        for (uint256 i = 0; i < prevVouts.length; ++i) {
+            raw = abi.encodePacked(raw, prevTxid, le32(prevVouts[i]), uint8(0), hex"ffffffff");
+        }
+        raw = abi.encodePacked(raw, varint(scripts.length));
+        for (uint256 i = 0; i < scripts.length; ++i) {
+            raw = abi.encodePacked(raw, le64(values[i]), varint(scripts[i].length), scripts[i]);
+        }
+        raw = abi.encodePacked(raw, le32(salt));
     }
 
     function oneOutputTx(uint256 salt, bytes memory script, uint64 value) internal pure returns (bytes memory) {

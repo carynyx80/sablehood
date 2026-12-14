@@ -7,6 +7,7 @@ import { bytesToHex, scriptToAddress, type BtcNetwork } from "@sablehood/btc";
 import { Refusal, type PayoutPlan, type PendingFile, type ReserveUtxo } from "./types";
 
 export const MAX_PAYOUT_BATCH = 64; // SableBridge.MAX_PAYOUT_BATCH
+export const MAX_PREV_TXS = 64; // SableBridge.MAX_PREV_TXS: distinct funding transactions one provePayout can show
 
 export interface CheckOptions {
   network: BtcNetwork;
@@ -77,6 +78,8 @@ export function checkPayoutPsbt(psbt: Uint8Array, pending: PendingFile, utxos: R
     inputs.push({ txid, vout: inp.index ?? -1, valueSats: u.valueSats });
   }
   if (tx.inputsLength === 0) problems.push("transaction has no inputs");
+  const fundingTxs = new Set(inputs.map((x) => x.txid)).size;
+  if (fundingTxs > MAX_PREV_TXS) problems.push(`inputs come from ${fundingTxs} different transactions; provePayout accepts at most ${MAX_PREV_TXS} (consolidate the reserve first)`);
 
   // ---- outputs
   const outs = Array.from({ length: tx.outputsLength }, (_, i) => {

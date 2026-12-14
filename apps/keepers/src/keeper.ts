@@ -5,6 +5,9 @@ import { liquidationPrice } from "@sablehood/perps-math";
 import type { Simulation, SubmitResult, TxRequest } from "@sablehood/relayer/tx";
 import type { PerpsEvent } from "./perps-adapter";
 
+/** ISableOracle.MarketStatus */
+export const MarketStatus = { Open: 0, CloseOnly: 1, Frozen: 2 } as const;
+
 /** ISableOracle.ExecutionCheck */
 export const ExecutionCheck = { Ok: 0, NotYetFresh: 1, Expired: 2 } as const;
 export type ExecutionCheckValue = (typeof ExecutionCheck)[keyof typeof ExecutionCheck];
@@ -14,7 +17,9 @@ export type OrderDecision = "execute" | "wait" | "expire";
 /**
  * Freshness gate (spec 7.5, oracle `executionCheck`): execute only once the oracle has a round strictly
  * newer than the request; while it has none, wait; after maxExecutionDelay the order is expired and
- * executeOrder settles it as a cancellation (the contract decides, the keeper only triggers it).
+ * executeOrder settles it as a cancellation (the contract decides, the keeper only triggers it). Verified
+ * against SablePerps.executeOrder: on ExecutionCheck.Expired it cancels with reason Expired and pays the
+ * keeper the execution fee instead of reverting; on NotYetFresh it reverts OrderNotYetExecutable.
  */
 export function decideOrder(check: number): OrderDecision {
   if (check === ExecutionCheck.Ok) return "execute";
@@ -42,7 +47,7 @@ export function nearLiquidation(
   return p.isLong ? price * 10_000n <= lp * (10_000n + bandBps) : price * 10_000n >= lp * (10_000n - bandBps);
 }
 
-/** Funding pokes are due once per interval per market. */
+/** Funding pokes are due once the market has not accrued for an interval (`last` = markets(m).lastAccrual). */
 export function fundingDue(lastPokeSec: number | undefined, nowSec: number, intervalSec: number): boolean {
   return lastPokeSec === undefined || nowSec - lastPokeSec >= intervalSec;
 }
@@ -61,6 +66,10 @@ export interface KeeperReads {
   price(marketId: bigint): Promise<{ price: bigint; status: number; liquidationsAllowed: boolean }>;
   /** oracle state(m).lastStatus: the status last written on-chain */
   storedStatus(marketId: bigint): Promise<number>;
+  /** SablePerps positions(account, market); size 0 when there is none */
+  position(account: Address, marketId: bigint): Promise<{ isLong: boolean; size: bigint; entryPrice: bigint; collateral: bigint }>;
+  /** SablePerps markets(m).lastAccrual (unix seconds, 0 = never accrued): any trade or poke advances it */
+  lastAccrual(marketId: bigint): Promise<number>;
   simulate(req: TxRequest): Promise<Simulation>;
 }
 
@@ -92,6 +101,8 @@ interface Position {
   size: bigint;
   entryPrice: bigint;
   collateral: bigint;
+  /** first seen through an Increased/Decreased event (keeper started after the open): re-read on-chain */
+  stale: boolean;
 }
 
 export interface KeeperOptions {
@@ -150,22 +161,32 @@ export class Keeper {
         case "OrderCancelled":
           this.orders.delete(e.id);
           break;
-        case "PositionUpdated": {
+        case "PositionSet": {
           const k = posKey(e.account, e.marketId);
-          if (e.size === 0n) this.positions.delete(k);
-          else this.positions.set(k, { account: e.account, marketId: e.marketId, isLong: e.isLong, size: e.size, entryPrice: e.entryPrice, collateral: e.collateral });
+          const prev = this.positions.get(k);
+          const isLong = e.isLong ?? prev?.isLong ?? null;
+          this.positions.set(k, {
+            account: e.account, marketId: e.marketId, isLong: isLong ?? false, size: e.size, entryPrice: e.entryPrice, collateral: e.collateral,
+            stale: isLong === null || (prev?.stale ?? false),
+          });
           this.inflight.delete(`liq:${k}`);
           break;
         }
-        case "Liquidated": {
+        case "PositionReduced": {
+          const k = posKey(e.account, e.marketId);
+          const prev = this.positions.get(k);
+          if (e.size === 0n) this.positions.delete(k);
+          else if (prev) this.positions.set(k, { ...prev, size: e.size, collateral: e.collateral });
+          else this.positions.set(k, { account: e.account, marketId: e.marketId, isLong: false, size: e.size, entryPrice: 0n, collateral: e.collateral, stale: true });
+          this.inflight.delete(`liq:${k}`);
+          break;
+        }
+        case "PositionGone": {
           const k = posKey(e.account, e.marketId);
           this.positions.delete(k);
           this.inflight.delete(`liq:${k}`);
           break;
         }
-        case "FundingUpdated":
-          this.lastFunding.set(e.marketId, Math.max(this.lastFunding.get(e.marketId) ?? 0, Number(e.timestamp)));
-          break;
       }
     }
   }
@@ -217,7 +238,15 @@ export class Keeper {
     const prices = new Map<bigint, Awaited<ReturnType<KeeperReads["price"]>>>();
     let candidates = 0;
     let sent = 0;
-    for (const [k, p] of this.positions) {
+    for (const [k, p] of [...this.positions]) {
+      if (p.stale) {
+        const cur = await this.o.reads.position(p.account, p.marketId);
+        if (cur.size === 0n) {
+          this.positions.delete(k);
+          continue;
+        }
+        Object.assign(p, cur, { stale: false });
+      }
       const m = markets.get(p.marketId);
       if (!m || this.busy(`liq:${k}`)) continue;
       if (!prices.has(p.marketId)) prices.set(p.marketId, await this.o.reads.price(p.marketId));
@@ -236,14 +265,21 @@ export class Keeper {
     return { candidates, sent };
   }
 
-  /** Hourly (configurable) pokeFunding per market. */
+  /**
+   * pokeFunding per market once it has not accrued for an interval (default hourly). Trades accrue the market
+   * too, so busy markets need no poke. Skipped while the oracle would report Frozen (pokeFunding reverts
+   * MarketFrozen then).
+   */
   async pokeFunding(): Promise<bigint[]> {
     const perps = this.o.targets.perps;
     if (!perps) return [];
     const nowSec = Math.floor(this.now() / 1000);
     const poked: bigint[] = [];
     for (const m of await this.o.reads.markets()) {
-      if (this.busy(`fund:${m.id}`) || !fundingDue(this.lastFunding.get(m.id), nowSec, this.o.fundingIntervalSec)) continue;
+      if (this.busy(`fund:${m.id}`)) continue;
+      const last = Math.max(await this.o.reads.lastAccrual(m.id), this.lastFunding.get(m.id) ?? 0);
+      if (!fundingDue(last === 0 ? undefined : last, nowSec, this.o.fundingIntervalSec)) continue;
+      if ((await this.o.reads.price(m.id)).status === MarketStatus.Frozen) continue;
       const r = await this.send(`fund:${m.id}`, { to: perps, data: this.o.targets.encodePokeFunding(m.id), label: "pokeFunding" });
       if (r.status === "sent") {
         this.lastFunding.set(m.id, nowSec);

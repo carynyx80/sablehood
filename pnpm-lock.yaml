@@ -318,6 +318,40 @@ importers:
         specifier: ^2.1.8
         version: 2.1.9(@types/node@22.20.8)
 
+  custody:
+    dependencies:
+      '@sablehold/btc':
+        specifier: workspace:*
+        version: link:../packages/btc
+      '@scure/btc-signer':
+        specifier: ^2.0.1
+        version: 2.5.0
+      viem:
+        specifier: ^2.58.13
+        version: 2.58.13(typescript@5.9.3)(zod@3.25.76)
+      zod:
+        specifier: ^3.25.76
+        version: 3.25.76
+    devDependencies:
+      '@sablehold/abi':
+        specifier: workspace:*
+        version: link:../packages/abi
+      '@scure/bip32':
+        specifier: ^2.0.0
+        version: 2.5.0
+      '@types/node':
+        specifier: ^22.10.0
+        version: 22.20.8
+      tsup:
+        specifier: ^8.3.5
+        version: 8.5.1(postcss@8.5.35)(tsx@4.23.16)(typescript@5.9.3)
+      typescript:
+        specifier: ^5.7.2
+        version: 5.9.3
+      vitest:
+        specifier: ^2.1.8
+        version: 2.1.9(@types/node@22.20.8)
+
   packages/abi:
     dependencies:
       zod:
@@ -1383,6 +1417,9 @@ packages:
   '@scure/bip39@2.5.0':
     resolution: {integrity: sha512-xkr8ksnPEvrofXL/xO/hPejbGKQgWY7+trEyCOdV7ZcY+mZFbTHCgZEcEaRg73gU8UXXl1NxAlNRKwalsksLnA==}
 
+  '@scure/btc-signer@2.5.0':
+    resolution: {integrity: sha512-NEc6GSeHjGEQUfU+pwBEcbujGdbYtnXr1+cJOJ4WL7PnRcYI3M9mkaRtYSlCRCdOVEj5oNIUQyxG0/XVcvc8LQ==}
+
   '@turbo/darwin-64@2.11.14':
     resolution: {integrity: sha512-ti7YYdhZf2RemBVwDAl1fp3GfpnmSX/mT6tfMzAroFhg6r/b4fB+bTUGLCH8sHDe4Bg2uy91mM4ASsrc84NDRg==}
     cpu: [x64]
@@ -1786,6 +1823,10 @@ packages:
 
   magic-string@0.30.21:
     resolution: {integrity: sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ==}
+
+  micro-packed@0.12.0:
+    resolution: {integrity: sha512-hVc6qYBGpcmgePzDHo1etYylcMuPI/rHkrWQ7RWnUz2ilKR3jDUN6YCDEqmnft+toqCChL6P4gnNrFPfB8GZ1w==}
+    engines: {node: '>= 20.19.0'}
 
   mlly@1.8.2:
     resolution: {integrity: sha512-d+ObxMQFmbt10sretNDytwt85VrbkhhUA/JBGm1MPaWJ65Cl4wOgLaB1NYvJSZ0Ef03MMEU/0xpPMXUIQ29UfA==}
@@ -2768,6 +2809,13 @@ snapshots:
     dependencies:
       '@noble/hashes': 2.5.0
 
+  '@scure/btc-signer@2.5.0':
+    dependencies:
+      '@noble/curves': 2.5.0
+      '@noble/hashes': 2.5.0
+      '@scure/base': 2.5.1
+      micro-packed: 0.12.0
+
   '@turbo/darwin-64@2.11.14':
     optional: true
 
@@ -3173,6 +3221,10 @@ snapshots:
   magic-string@0.30.21:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
+
+  micro-packed@0.12.0:
+    dependencies:
+      '@scure/base': 2.5.1
 
   mlly@1.8.2:
     dependencies:

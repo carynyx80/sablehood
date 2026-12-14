@@ -1,5 +1,6 @@
 packages:
   - "apps/*"
+  - "custody"
   - "packages/*"
   - "!packages/contracts"
   - "!packages/wots-ref"

@@ -21,7 +21,8 @@ riskConfig = new SableRiskConfig(governor)                           // governor
 oracle     = new SableOracle(riskConfig, sequencerUptimeFeed)        // feed from V16, or address(0) if none exists
 pool       = new SablePool(sats, riskConfig, lpName, lpSymbol)        // names from packages/config brand; symbol "sLP"
 feeCollector = new FeeCollector(sats, governor, initialRecipient)     // recipient = token-side SableFeeRouter
-perps      = new SablePerps(sats, pool, oracle, riskConfig, feeCollector, verifier, ...)
+calc       = new SablePerpsCalc(riskConfig, pool)                      // final wiring: section 9
+perps      = new SablePerps(sats, pool, oracle, riskConfig, calc, feeCollector, verifier, minExecutionFee)
 pool.setPerps(address(perps))                                         // same broadcast, by the pool deployer; one-shot
 // via governor proposals afterwards:
 riskConfig.addMarket(name, MarketParams, OracleConfig)                // feed addresses from V6/V13/V17 logs only
@@ -188,3 +189,183 @@ package `@sablehold/perps-math` returns identical integers for the UI.
 - `PerpsMath`: `PerpsMathZeroPrice`, `PerpsMathZeroSize`, `PerpsMathZeroSkewScale`, `PerpsMathMarginTooHigh`;
   out-of-domain inputs (> 2^96 sizes/prices) revert via checked math / `SafeCast`.
 - `ISableRiskConfig.UnknownMarket(marketId)` for a bad market id.
+
+## 9. SablePerps (final public API, for keepers, indexer and web)
+
+Built in `wave2/perps` (see `docs/phases/perps-contract.md`). Three contracts, no proxies, no `delegatecall`:
+
+| Contract | File | Role |
+|---|---|---|
+| `SablePerps` | `src/perps/SablePerps.sol` | All state, custody and token transfers; margin accounts (PqGuard quantum mode), orders, positions, liquidations, funding. Implements `IPerpsAggregates`. |
+| `SablePerpsCalc` | `src/perps/SablePerpsCalc.sol` | Stateless settlement / risk computation (all math through `PerpsMath`), called by `SablePerps` with STATICCALL. Split out for EIP-170. Its `increase` / `decrease` / `liquidation` / `health` are also usable as off-chain quotes. |
+| `SablePerpsViews` | `src/perps/SablePerpsViews.sol` | Read-only helpers: margin digests, struct getters, projected funding, position health. Holds nothing. |
+
+Deployment: `script/DeployStage3.s.sol` (env-driven; see its header). Wiring:
+`calc = new SablePerpsCalc(riskConfig, pool)`;
+`perps = new SablePerps(sats, pool, oracle, riskConfig, calc, feeCollector, wotsVerifier, minExecutionFee)`;
+`pool.setPerps(perps)`; `views = new SablePerpsViews(perps)`.
+
+### 9.1 Types
+
+```solidity
+enum SablePerps.OrderKind { MarketIncrease, MarketDecrease }
+
+struct SablePerps.Order {
+    address account; uint64 requestTime; uint32 market; bool isLong; OrderKind kind;
+    uint256 sizeDelta;        // size units (SPEC 1)
+    uint256 collateralDelta;  // increase: sats escrowed and added to the position; decrease: sats moved out to free collateral
+    uint256 acceptablePrice;  // increase long / decrease short: maximum; increase short / decrease long: minimum
+    uint256 executionFee;     // sats escrowed, paid to the executing keeper
+}
+
+struct SablePerpsCalc.Position {
+    uint256 size; uint256 entry; uint256 collateral; uint256 reserve;   // reserve = sats reserved in the pool (max payout)
+    int256 fundingIndex; uint256 borrowIndex; bool isLong;              // indices at the last settlement
+}
+
+struct SablePerps.MarketState {
+    int256 fundingIndex; uint256 borrowIndex; uint64 lastAccrual; bool inverse;
+    IPerpsAggregates.SideAggregate longSide; IPerpsAggregates.SideAggregate shortSide;
+}
+
+enum SablePerpsCalc.CancelReason {   // OrderCancelled.reason (uint8 on the wire)
+    None /*0, never emitted*/, ByOwner /*1*/, Expired /*2*/, PriceOutsideAcceptable /*3*/, MarketNotOpen /*4*/,
+    MarketFrozen /*5*/, NoPosition /*6*/, BelowMinSize /*7*/, OiCapExceeded /*8*/, BlockNotionalCapExceeded /*9*/,
+    LeverageExceeded /*10*/, UtilisationExceeded /*11*/, InsufficientCollateral /*12*/, Liquidatable /*13*/
+}
+```
+
+### 9.2 Trader / keeper / liquidator functions (`SablePerps`)
+
+```solidity
+function depositCollateral(uint256 amount) external;                         // caller's own account; not when closed
+function withdrawCollateral(address to, uint256 amount) external;            // wallet-only; reverts QuantumModeOn if a root is set
+function withdrawCollateral(address to, uint256 amount, uint32 leaf, bytes calldata sig) external;
+        // quantum mode: WOTS+ signature over views.marginWithdrawDigest(msg.sender, sats, to, amount, leaf)
+function requestOrder(uint256 market, bool isLong, uint256 sizeDelta, uint256 collateralDelta,
+                      uint256 acceptablePrice, uint256 executionFee, OrderKind kind) external returns (uint256 id);
+function cancelOrder(uint256 id) external;                                    // owner only; refunds collateral escrow AND fee
+function executeOrder(uint256 id) external;                                   // anyone (keeper); fee to msg.sender
+function liquidate(address account, uint256 market) external;                 // anyone; reward to msg.sender
+function pokeFunding(uint256 market) external;                                // anyone; reverts MarketFrozen when frozen
+// quantum mode (PqGuard, section 4.2 / Appendix Q, margin tags sablehold/v1/margin-{withdraw,rotate,cancel})
+function setRoot(bytes32 root) external;
+function rotateRoot(bytes32 newRoot, uint32 oldLeaf, bytes calldata oldSig, uint32 newLeaf, bytes calldata newSig) external;
+function requestExit(address to) external returns (uint64 nonce);             // 14-day lock, 7-day window
+function cancelExit(address account, uint64 nonce, uint32 leaf, bytes calldata sig) external returns (bool wasPending);
+function executeExit() external;                                              // needs 0 open positions AND 0 pending orders
+```
+
+Order lifecycle:
+- `requestOrder` escrows `executionFee` (>= `minExecutionFee`) and, for an increase, `collateralDelta` from free
+  collateral. A decrease pays its fee from free collateral too (deposit first if all collateral is in positions).
+  Request-time reverts: `AccountClosed`, `ExecutionFeeTooLow(min)`, `EmptyOrder`, `BelowMinSize(min)` (increase with
+  0 < size < minSize), `NoOpenPosition` (decrease, or collateral-only increase, without a position), `SideMismatch`,
+  `InsufficientFreeCollateral(available, needed)`, `ISableRiskConfig.UnknownMarket`.
+- `executeOrder` calls `oracle.updatePrice` then `oracle.executionCheck(market, requestTime)`. While there is no
+  round with `requestTime < updatedAt` it reverts `OrderNotYetExecutable(id)` (keepers retry; same-block execution
+  or an older round always revert). Otherwise the order is consumed and either executes (`OrderExecuted`) or is
+  cancelled (`OrderCancelled(id, keeper, reason)`, increase collateral back to free collateral). Either way the
+  keeper gets the fee. Cancel order of checks: `Expired`, `MarketFrozen`, `PriceOutsideAcceptable`, then the risk
+  checks (`NoPosition`, `MarketNotOpen` for size increases when not Open, `BelowMinSize`, `OiCapExceeded` (half caps
+  when single-source), `BlockNotionalCapExceeded` (per account, market, block), `InsufficientCollateral`,
+  `LeverageExceeded`, `Liquidatable`, `UtilisationExceeded`).
+- A decrease below `minSize` remaining closes fully; `sizeDelta` above the size is clamped (full close). A full
+  close is allowed even when liquidatable and pays `max(0, collateral + pnl - funding - borrow - fee)`. A partial
+  decrease must pay everything and leave a healthy position within leverage.
+- A collateral-only increase (`sizeDelta = 0`) works in CloseOnly and keeps the old reserve if a bigger one would
+  exceed utilisation.
+
+Gating (P9): open / size increase: status `Open`; decrease / close / collateral top-up: not `Frozen`; `liquidate`:
+`pd.liquidationsAllowed` else `LiquidationsPaused(market)`; `pokeFunding`: not `Frozen`. Deposits and wallet
+withdrawals of free collateral never need a price.
+
+Money flows per settlement: funding (zero-sum ledger `fundingFloat`; pool gets the exact imbalance share, plus all
+dust once no position is open) → realised pnl capped at the released reserve (`pool.payProfit` / trader loss to the
+pool) → borrow fee to the pool → trading fee incl. skew fee split 60 / 10 / 30 (LP / insurance / `FeeCollector`).
+Liquidation: liquidator gets `min(liqFee, remaining equity)`, the rest to the pool; funding the position cannot pay
+is covered by `pool.coverBadDebt` (insurance first).
+
+### 9.3 Events (`SablePerps`)
+
+```solidity
+event CollateralDeposited(address indexed account, uint256 amount);
+event CollateralWithdrawn(address indexed account, address indexed to, uint256 amount, bool withKey, uint32 leaf);
+event OrderRequested(uint256 indexed id, address indexed account, uint256 indexed market, OrderKind kind, bool isLong,
+                     uint256 sizeDelta, uint256 collateralDelta, uint256 acceptablePrice, uint256 executionFee);
+event OrderExecuted(uint256 indexed id, address indexed keeper, uint256 price);
+event OrderCancelled(uint256 indexed id, address indexed by, SablePerpsCalc.CancelReason reason);
+event PositionOpened(address indexed account, uint256 indexed market, bool isLong, uint256 size, uint256 entry,
+                     uint256 collateral, uint256 reserve, uint256 fee);
+event PositionIncreased(address indexed account, uint256 indexed market, uint256 sizeDelta, uint256 price,
+                        uint256 size, uint256 entry, uint256 collateral, uint256 reserve, uint256 fee);
+        // sizeDelta = 0: collateral-only top-up
+event PositionDecreased(address indexed account, uint256 indexed market, uint256 sizeDelta, uint256 price, int256 pnl,
+                        uint256 fee, uint256 payout, uint256 size, uint256 collateral, uint256 reserve);
+        // pnl = realised capped pnl; payout = sats moved to free collateral (the requested collateralDelta)
+event PositionClosed(address indexed account, uint256 indexed market, uint256 price, int256 pnl, uint256 fee, uint256 payout);
+event PositionSettled(address indexed account, uint256 indexed market, int256 funding, uint256 borrow);
+        // funding > 0 paid by the trader, < 0 received; emitted before Opened/Increased/Decreased/Closed/Liquidated
+event Liquidated(address indexed account, uint256 indexed market, address indexed liquidator, uint256 price,
+                 uint256 size, int256 pnl, uint256 liquidatorReward, uint256 toPool, uint256 badDebt);
+event FundingUpdated(uint256 indexed market, int256 rate, int256 fundingIndex, uint256 borrowIndex);
+event FundingToPool(uint256 amount);
+event FundingShortfall(address indexed account, uint256 indexed market, uint256 shortfall, uint256 covered);
+event ExitPayout(address indexed account, address indexed to, uint256 amount, bool ok);
+// PqGuard: RootSet, RootRotated, RootRetired, KeyUsed(root, leaf, action 1 withdraw / 2 rotate-old /
+//          3 rotate-new / 4 cancel), ExitRequested, ExitCancelled, ExitExecuted (docs/pqguard-integration.md)
+```
+
+In one `executeOrder` the order is: oracle / pool events, `FundingUpdated`, `PositionSettled`, the position
+event, then `OrderExecuted` or `OrderCancelled`. Indexers should key positions by `(account, market)` and orders
+by `id`.
+
+### 9.4 Errors (`SablePerps`)
+
+`ZeroAmount`, `InsufficientFreeCollateral(available, needed)`, `QuantumModeOn`, `ExecutionFeeTooLow(minFee)`,
+`EmptyOrder`, `SideMismatch`, `NoOpenPosition`, `BelowMinSize(minSize)`, `UnknownOrder(id)`, `NotOrderOwner`,
+`OrderNotYetExecutable(id)`, `NotLiquidatable`, `LiquidationsPaused(market)`, `MarketFrozen(market)`,
+`AssetMismatch` (constructor), `OpenPositions(count)`, `PendingOrders(count)`; from PqGuard: `ZeroRoot`,
+`RootAlreadySet`, `RootUnavailable(root)`, `NoRoot`, `AccountClosed`, `LeafOutOfRange(leaf)`,
+`KeyAlreadyUsed(root, leaf)`, `BadSignature`, `ZeroAddress`, `NoPendingExit`, `ExitLocked(unlockAt)`,
+`ExitExpired(expiresAt)`; OpenZeppelin `ReentrancyGuardReentrantCall`.
+
+### 9.5 Public state (`SablePerps`)
+
+```solidity
+IERC20 sats; ISablePool pool; ISableOracle oracle; ISableRiskConfig riskConfig; SablePerpsCalc calc;
+address feeCollector; IWotsVerifier verifier; uint256 minExecutionFee;
+bytes32 MARGIN_WITHDRAW_TAG, MARGIN_ROTATE_TAG, MARGIN_CANCEL_TAG;   // keccak256("sablehold/v1/margin-...")
+mapping(address => uint256) freeCollateral, openPositionCount, pendingOrderCount;
+mapping(address => mapping(uint256 => Position)) positions;        // tuple getter; prefer views.getPosition
+mapping(uint256 => Order) orders;                                   // tuple getter; prefer views.getOrder
+mapping(uint256 => MarketState) markets;                            // tuple getter; prefer views.getMarketState
+uint256 nextOrderId, totalOpenPositions, fundingSentToPool;  int256 fundingFloat, poolFundingE36;
+function marketAggregates() external view returns (IPerpsAggregates.MarketAggregate[] memory);   // used by pool NAV
+// PqGuard: rootOf, rootOwner, rootRetired, closed, pendingExit, exitNonce, isUsed, usedBitmap, usedCount, exitState
+```
+
+### 9.6 Views (`SablePerpsViews`)
+
+```solidity
+function marginWithdrawDigest(address account, address token, address to, uint256 amount, uint32 leaf) external view returns (bytes32);
+function marginRotateDigest(address account, bytes32 oldRoot, bytes32 newRoot) external view returns (bytes32);
+function marginCancelDigest(address account, uint64 nonce) external view returns (bytes32);
+        // section 4.4 encoding with contract = address(perps) and the account's current root
+function getPosition(address account, uint256 market) external view returns (SablePerpsCalc.Position memory);
+function getOrder(uint256 id) external view returns (SablePerps.Order memory);           // account == 0: gone
+function getMarketState(uint256 market) external view returns (SablePerps.MarketState memory);
+function openInterest(uint256 market) external view returns (uint256 longOI, uint256 shortOI, int256 skew);
+function marketView(uint256 market) external view returns (SablePerpsCalc.MarketIn memory projected, int256 fundingRate);
+        // indices projected to now at oracle.getPrice (exactly what the next accrual writes)
+function positionHealth(address account, uint256 market) external view returns (
+        PerpsMath.PositionHealth memory h, int256 fundingDue, uint256 borrowDue, uint256 liquidationPrice, uint256 price);
+        // reverts NoOpenPosition; h = {pnl, notional, closeFee, equity, maintenance, liquidatable}
+function isLiquidatable(address account, uint256 market) external view returns (bool);
+function marketAggregates() external view returns (IPerpsAggregates.MarketAggregate[] memory);
+```
+
+Keeper loop: watch `OrderRequested`; after a new oracle round (`oracle.getPrice(m).updatedAt > requestTime`) call
+`executeOrder(id)`; a revert `OrderNotYetExecutable` means "wait for the next round". Liquidator loop: for open
+positions, `views.isLiquidatable(account, market)` then `liquidate`. Call `pokeFunding(m)` for idle markets at
+least hourly.

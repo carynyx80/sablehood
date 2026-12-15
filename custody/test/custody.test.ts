@@ -127,6 +127,18 @@ describe("custody check refusals", () => {
     expect(refusal(() => checkPayoutPsbt(handPsbt([listedButUndeclared], good), pending, [listedButUndeclared], plan2, opts))).toMatch(/not locked by a declared reserve script/);
   });
 
+  it("refuses inputs from more distinct transactions than provePayout can show (MAX_PREV_TXS)", () => {
+    const many: ReserveUtxo[] = Array.from({ length: 65 }, (_, i) => ({ txid: i.toString(16).padStart(64, "0"), vout: 0, valueSats: 3_000n, script: r0.scriptPubKey }));
+    const total = many.reduce((s, u) => s + u.valueSats, 0n);
+    const outs = [good[0]!, good[1]!, { script: CHANGE, amount: total - good[0]!.amount - good[1]!.amount - 1_200n }];
+    expect(refusal(() => checkPayoutPsbt(handPsbt(many, outs), pending, many, plan2, { network: "mainnet" }))).toMatch(/inputs come from 65 different transactions; provePayout accepts at most 64/);
+    // 64 funding transactions are fine as far as this rule goes
+    const ok = many.slice(0, 64);
+    const okTotal = ok.reduce((s, u) => s + u.valueSats, 0n);
+    const okOuts = [good[0]!, good[1]!, { script: CHANGE, amount: okTotal - good[0]!.amount - good[1]!.amount - 1_200n }];
+    expect(checkPayoutPsbt(handPsbt(ok, okOuts), pending, ok, plan2, { network: "mainnet" }).inputs).toHaveLength(64);
+  });
+
   it("refuses paying a withdrawal that is not Pending, paying one twice, and bad plans", () => {
     const notPending = { ...pending, withdrawals: pending.withdrawals.filter((w) => w.id !== 7) };
     expect(refusal(() => checkPayoutPsbt(handPsbt(utxos, good), notPending, utxos, plan2, opts))).toMatch(/withdrawal 7 is not Pending on-chain/);

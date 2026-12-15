@@ -44,6 +44,8 @@ export const risk = {
     lpCooldownSec: b(48 * HOUR, 1 * HOUR, 14 * DAY, "s"),
     maxExecutionDelaySec: b(120, 10, 3600, "s"),
     fundingPokeSec: HOUR,
+    // Order ticket default for the acceptable price (UI only; the user edits it per order).
+    acceptablePriceToleranceBps: b(50, 1, 500, "bps"),
     // Funding: rate/s = clamp(k * skew / skewScale, ±maxRate). Values in 1e18 fixed point per second.
     fundingK1e18: b(1e9, 0, 1e12, "1e18/s"),
     fundingMaxRate1e18: b(3e9, 0, 1e12, "1e18/s"), // ≈ 9.5%/yr-ish of notional per unit skew cap; design default

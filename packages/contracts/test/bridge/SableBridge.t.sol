@@ -214,15 +214,15 @@ contract SableBridgeTest is BridgeFixture {
         vm.expectRevert(
             abi.encodeWithSelector(SableBridge.Underpaid.selector, id, 30_000_000 - 5_001, 30_000_000 - 5_000)
         );
-        bridge.proveRefund(id, under.blockHash, under.raw, under.proof, under.txIndex, 0);
+        bridge.proveRefund(id, under.blockHash, under.raw, under.proof, under.txIndex, 0, reservePrev());
         v[0] = 30_000_000 - 5_000;
         Inclusion memory paid = include(payoutTx(s, v), 6);
-        bridge.proveRefund(id, paid.blockHash, paid.raw, paid.proof, paid.txIndex, 0);
+        bridge.proveRefund(id, paid.blockHash, paid.raw, paid.proof, paid.txIndex, 0, reservePrev());
         assertEq(uint8(bridge.getDeposit(id).state), uint8(SableBridge.DepositState.Refunded));
         assertEq(bridge.overCapUnrefundedSats(), 0);
         assertEq(sats.totalSupply(), 0);
         vm.expectRevert(SableBridge.NotOverCap.selector);
-        bridge.proveRefund(id, paid.blockHash, paid.raw, paid.proof, paid.txIndex, 0);
+        bridge.proveRefund(id, paid.blockHash, paid.raw, paid.proof, paid.txIndex, 0, reservePrev());
     }
 
     function test_refund_requires_script_set_and_matching() public {
@@ -233,13 +233,13 @@ contract SableBridgeTest is BridgeFixture {
         v[0] = 30_000_000;
         Inclusion memory inc = include(payoutTx(s, v), 6);
         vm.expectRevert(SableBridge.RefundNotSet.selector);
-        bridge.proveRefund(id, inc.blockHash, inc.raw, inc.proof, inc.txIndex, 0);
+        bridge.proveRefund(id, inc.blockHash, inc.raw, inc.proof, inc.txIndex, 0, reservePrev());
         vm.prank(alice);
         bridge.setRefundScript(id, abi.encodePacked(hex"0014", bytes20(keccak256("other"))), 0);
         vm.expectRevert(abi.encodeWithSelector(SableBridge.ScriptMismatch.selector, id));
-        bridge.proveRefund(id, inc.blockHash, inc.raw, inc.proof, inc.txIndex, 0);
+        bridge.proveRefund(id, inc.blockHash, inc.raw, inc.proof, inc.txIndex, 0, reservePrev());
         vm.expectRevert(SableBridge.VoutOutOfRange.selector);
-        bridge.proveRefund(id, inc.blockHash, inc.raw, inc.proof, inc.txIndex, 3);
+        bridge.proveRefund(id, inc.blockHash, inc.raw, inc.proof, inc.txIndex, 3, reservePrev());
     }
 
     function test_global_supply_cap_queues() public {
@@ -449,9 +449,11 @@ contract SableBridgeTest is BridgeFixture {
         vouts[1] = 2;
 
         vm.expectRevert(SableBridge.LengthMismatch.selector);
-        bridge.provePayout(ids, inc.blockHash, inc.raw, inc.proof, inc.txIndex, one32(0));
+        bridge.provePayout(ids, inc.blockHash, inc.raw, inc.proof, inc.txIndex, one32(0), reservePrev());
         vm.expectRevert(SableBridge.BadBatchSize.selector);
-        bridge.provePayout(new uint256[](0), inc.blockHash, inc.raw, inc.proof, inc.txIndex, new uint32[](0));
+        bridge.provePayout(
+            new uint256[](0), inc.blockHash, inc.raw, inc.proof, inc.txIndex, new uint32[](0), reservePrev()
+        );
         uint32[] memory rev = new uint32[](2);
         rev[0] = 2;
         rev[1] = 0;
@@ -459,15 +461,15 @@ contract SableBridgeTest is BridgeFixture {
         idsRev[0] = w2;
         idsRev[1] = w1;
         vm.expectRevert(SableBridge.VoutsNotIncreasing.selector);
-        bridge.provePayout(idsRev, inc.blockHash, inc.raw, inc.proof, inc.txIndex, rev);
+        bridge.provePayout(idsRev, inc.blockHash, inc.raw, inc.proof, inc.txIndex, rev, reservePrev());
         vm.expectRevert(abi.encodeWithSelector(SableBridge.ScriptMismatch.selector, w1));
-        bridge.provePayout(one(w1), inc.blockHash, inc.raw, inc.proof, inc.txIndex, one32(1));
+        bridge.provePayout(one(w1), inc.blockHash, inc.raw, inc.proof, inc.txIndex, one32(1), reservePrev());
         vm.expectRevert(abi.encodeWithSelector(SableBridge.NotPending.selector, 99));
-        bridge.provePayout(one(99), inc.blockHash, inc.raw, inc.proof, inc.txIndex, one32(0));
+        bridge.provePayout(one(99), inc.blockHash, inc.raw, inc.proof, inc.txIndex, one32(0), reservePrev());
         vm.expectRevert(SableBridge.VoutOutOfRange.selector);
-        bridge.provePayout(one(w1), inc.blockHash, inc.raw, inc.proof, inc.txIndex, one32(3));
+        bridge.provePayout(one(w1), inc.blockHash, inc.raw, inc.proof, inc.txIndex, one32(3), reservePrev());
 
-        bridge.provePayout(ids, inc.blockHash, inc.raw, inc.proof, inc.txIndex, vouts);
+        bridge.provePayout(ids, inc.blockHash, inc.raw, inc.proof, inc.txIndex, vouts, reservePrev());
         assertEq(uint8(bridge.getWithdrawal(w1).state), uint8(SableBridge.WithdrawalState.Paid));
         assertEq(uint8(bridge.getWithdrawal(w2).state), uint8(SableBridge.WithdrawalState.Paid));
         assertEq(bridge.getWithdrawal(w1).paidTxid, BtcLib.hash256(inc.raw));
@@ -475,7 +477,7 @@ contract SableBridgeTest is BridgeFixture {
         assertEq(bridge.withdrawalCursor(), 3);
         // the same outputs cannot be reused
         vm.expectRevert(SableBridge.OutputAlreadyUsed.selector);
-        bridge.provePayout(one(w1), inc.blockHash, inc.raw, inc.proof, inc.txIndex, one32(0));
+        bridge.provePayout(one(w1), inc.blockHash, inc.raw, inc.proof, inc.txIndex, one32(0), reservePrev());
     }
 
     function test_payout_underpaid_and_unconfirmed() public {
@@ -487,23 +489,211 @@ contract SableBridgeTest is BridgeFixture {
         v[0] = 97_999;
         Inclusion memory inc = include(payoutTx(s, v), 6);
         vm.expectRevert(abi.encodeWithSelector(SableBridge.Underpaid.selector, w, 97_999, 98_000));
-        bridge.provePayout(one(w), inc.blockHash, inc.raw, inc.proof, inc.txIndex, one32(0));
+        bridge.provePayout(one(w), inc.blockHash, inc.raw, inc.proof, inc.txIndex, one32(0), reservePrev());
         v[0] = 98_000;
         Inclusion memory early = include(payoutTx(s, v), 5);
         vm.expectRevert(abi.encodeWithSelector(SableBridge.InsufficientConfirmations.selector, 5, 6));
-        bridge.provePayout(one(w), early.blockHash, early.raw, early.proof, early.txIndex, one32(0));
+        bridge.provePayout(one(w), early.blockHash, early.raw, early.proof, early.txIndex, one32(0), reservePrev());
         mine(1);
-        bridge.provePayout(one(w), early.blockHash, early.raw, early.proof, early.txIndex, one32(0));
+        bridge.provePayout(one(w), early.blockHash, early.raw, early.proof, early.txIndex, one32(0), reservePrev());
         // a second output to the same script cannot pay the already-paid withdrawal again (B6)
         vm.expectRevert(abi.encodeWithSelector(SableBridge.NotPending.selector, w));
-        bridge.provePayout(one(w), inc.blockHash, inc.raw, inc.proof, inc.txIndex, one32(0));
+        bridge.provePayout(one(w), inc.blockHash, inc.raw, inc.proof, inc.txIndex, one32(0), reservePrev());
     }
 
     function test_payout_batch_too_large() public {
         uint256[] memory ids = new uint256[](65);
         uint32[] memory vouts = new uint32[](65);
         vm.expectRevert(SableBridge.BadBatchSize.selector);
-        bridge.provePayout(ids, bytes32(0), "", new bytes32[](0), 0, vouts);
+        bridge.provePayout(ids, bytes32(0), "", new bytes32[](0), 0, vouts, reservePrev());
+    }
+
+    // ------------------------------------------------------------------ payout funding (reserve inputs)
+
+    function _onePayout(uint64 paid) internal pure returns (bytes[] memory s, uint64[] memory v) {
+        s = new bytes[](1);
+        v = new uint64[](1);
+        s[0] = P2WPKH_SCRIPT;
+        v[0] = paid;
+    }
+
+    function _prev(bytes memory a) internal pure returns (bytes[] memory p) {
+        p = new bytes[](1);
+        p[0] = a;
+    }
+
+    function _prev(bytes memory a, bytes memory b) internal pure returns (bytes[] memory p) {
+        p = new bytes[](2);
+        p[0] = a;
+        p[1] = b;
+    }
+
+    /// @dev Funding tx paying `script` (output 0) and a declared reserve script (output 1).
+    function _fund(uint256 salt, bytes memory script) internal returns (bytes memory) {
+        reserveFundingTx(); // declares the reserve script
+        bytes[] memory s = new bytes[](2);
+        uint64[] memory v = new uint64[](2);
+        s[0] = script;
+        v[0] = 500_000;
+        s[1] = reserveScript();
+        v[1] = 500_000;
+        return buildTx(salt, 1, s, v);
+    }
+
+    function test_payout_funded_only_by_deposit_outputs() public {
+        // the deposit transaction itself is the previous tx: the payout spends alice's deposit output
+        Inclusion memory dep = depositTx(alice, 1_000_000, 6);
+        attest(HUGE_RESERVE);
+        prove(dep, 0);
+        uint256 w = _withdraw(alice, P2WPKH_SCRIPT, 100_000, 2_000);
+        (bytes[] memory s, uint64[] memory v) = _onePayout(98_000);
+        Inclusion memory inc = include(payoutTxFrom(dep.raw, 1, s, v), 6);
+        bridge.provePayout(one(w), inc.blockHash, inc.raw, inc.proof, inc.txIndex, one32(0), _prev(dep.raw));
+        assertEq(uint8(bridge.getWithdrawal(w).state), uint8(SableBridge.WithdrawalState.Paid));
+    }
+
+    function test_payout_funded_only_by_declared_reserve_script() public {
+        depositAndProve(alice, 1_000_000);
+        uint256 w = _withdraw(alice, P2WPKH_SCRIPT, 100_000, 2_000);
+        bytes memory fund = _fund(1, reserveScript()); // both outputs pay the declared reserve script
+        (bytes[] memory s, uint64[] memory v) = _onePayout(98_000);
+        Inclusion memory inc = include(payoutTxFrom(fund, 2, s, v), 6);
+        bridge.provePayout(one(w), inc.blockHash, inc.raw, inc.proof, inc.txIndex, one32(0), _prev(fund));
+        assertEq(uint8(bridge.getWithdrawal(w).state), uint8(SableBridge.WithdrawalState.Paid));
+    }
+
+    function test_payout_inputs_from_two_prev_txs_any_order() public {
+        Inclusion memory dep = depositTx(alice, 1_000_000, 6);
+        attest(HUGE_RESERVE);
+        prove(dep, 0);
+        uint256 w = _withdraw(alice, P2WPKH_SCRIPT, 100_000, 2_000);
+        bytes memory fund = reserveFundingTx();
+        // two inputs from two different previous transactions
+        bytes memory raw = abi.encodePacked(
+            le32(2), varint(2), BtcLib.hash256(fund), le32(0), uint8(0), hex"ffffffff", BtcLib.hash256(dep.raw)
+        );
+        raw = abi.encodePacked(
+            raw, le32(0), uint8(0), hex"ffffffff", varint(1), le64(98_000), varint(22), P2WPKH_SCRIPT, le32(0)
+        );
+        Inclusion memory inc = include(raw, 6);
+        // prevTxs in the "wrong" order, plus one unused entry
+        bytes[] memory p = new bytes[](3);
+        p[0] = dep.raw;
+        p[1] = _fund(77, reserveScript());
+        p[2] = fund;
+        bridge.provePayout(one(w), inc.blockHash, inc.raw, inc.proof, inc.txIndex, one32(0), p);
+        assertEq(uint8(bridge.getWithdrawal(w).state), uint8(SableBridge.WithdrawalState.Paid));
+    }
+
+    /// The accounting hole this closes: anyone (here the withdrawer) pays the withdrawal script from coins
+    /// outside the reserve. Without the input check this marked the withdrawal Paid and dropped it from the
+    /// liabilities while the reserve kept the BTC.
+    function test_revert_payout_not_funded_by_reserve() public {
+        depositAndProve(alice, 1_000_000);
+        uint256 w = _withdraw(alice, P2WPKH_SCRIPT, 100_000, 2_000);
+        uint256 unpaid = bridge.unpaidWithdrawalSats();
+        bytes memory outsider = _fund(2, p2wpkh(bytes20(keccak256("alice's own wallet"))));
+        (bytes[] memory s, uint64[] memory v) = _onePayout(100_000);
+
+        // only an outsider output
+        Inclusion memory inc = include(payoutTxFrom(outsider, 1, s, v), 6);
+        vm.expectRevert(abi.encodeWithSelector(SableBridge.InputNotReserve.selector, 0));
+        bridge.provePayout(one(w), inc.blockHash, inc.raw, inc.proof, inc.txIndex, one32(0), _prev(outsider));
+
+        // a reserve input next to an outsider input is refused as well (input 0 is the outsider output)
+        Inclusion memory mixed = include(payoutTxFrom(outsider, 2, s, v), 6);
+        vm.expectRevert(abi.encodeWithSelector(SableBridge.InputNotReserve.selector, 0));
+        bridge.provePayout(one(w), mixed.blockHash, mixed.raw, mixed.proof, mixed.txIndex, one32(0), _prev(outsider));
+
+        // an unregistered P2WSH looks like a deposit script but is not one
+        bytes memory fake = _fund(3, p2wsh(sha256("not registered")));
+        Inclusion memory f = include(payoutTxFrom(fake, 1, s, v), 6);
+        vm.expectRevert(abi.encodeWithSelector(SableBridge.InputNotReserve.selector, 0));
+        bridge.provePayout(one(w), f.blockHash, f.raw, f.proof, f.txIndex, one32(0), _prev(fake));
+
+        assertEq(uint8(bridge.getWithdrawal(w).state), uint8(SableBridge.WithdrawalState.Pending));
+        assertEq(bridge.unpaidWithdrawalSats(), unpaid);
+        // the custodians' reserve-funded payout still works afterwards
+        Inclusion memory ok = include(payoutTx(s, v), 6);
+        bridge.provePayout(one(w), ok.blockHash, ok.raw, ok.proof, ok.txIndex, one32(0), reservePrev());
+        assertEq(bridge.unpaidWithdrawalSats(), unpaid - 100_000);
+    }
+
+    function test_revert_payout_prev_tx_evidence() public {
+        depositAndProve(alice, 1_000_000);
+        uint256 w = _withdraw(alice, P2WPKH_SCRIPT, 100_000, 2_000);
+        (bytes[] memory s, uint64[] memory v) = _onePayout(98_000);
+        Inclusion memory inc = include(payoutTx(s, v), 6);
+        bytes memory fund = reserveFunding;
+
+        vm.expectRevert(SableBridge.BadPrevTxCount.selector);
+        bridge.provePayout(one(w), inc.blockHash, inc.raw, inc.proof, inc.txIndex, one32(0), new bytes[](0));
+        bytes[] memory many = new bytes[](65);
+        for (uint256 i = 0; i < 65; ++i) {
+            many[i] = fund;
+        }
+        vm.expectRevert(SableBridge.BadPrevTxCount.selector);
+        bridge.provePayout(one(w), inc.blockHash, inc.raw, inc.proof, inc.txIndex, one32(0), many);
+
+        // a previous tx that is not the spent one (its txid differs), and a tampered copy of the right one
+        bytes[] memory other = _prev(_fund(4, reserveScript()));
+        vm.expectRevert(abi.encodeWithSelector(SableBridge.PrevTxMissing.selector, 0));
+        bridge.provePayout(one(w), inc.blockHash, inc.raw, inc.proof, inc.txIndex, one32(0), other);
+        bytes memory tampered = bytes.concat(fund);
+        tampered[tampered.length - 5] = bytes1(uint8(tampered[tampered.length - 5]) ^ 1);
+        vm.expectRevert(abi.encodeWithSelector(SableBridge.PrevTxMissing.selector, 0));
+        bridge.provePayout(one(w), inc.blockHash, inc.raw, inc.proof, inc.txIndex, one32(0), _prev(tampered));
+
+        bridge.provePayout(one(w), inc.blockHash, inc.raw, inc.proof, inc.txIndex, one32(0), _prev(fund));
+    }
+
+    function test_revert_payout_prev_output_missing() public {
+        depositAndProve(alice, 1_000_000);
+        uint256 w = _withdraw(alice, P2WPKH_SCRIPT, 100_000, 2_000);
+        (bytes[] memory s, uint64[] memory v) = _onePayout(98_000);
+        bytes memory fund = reserveFundingTx();
+        // the payout spends output 2 of a 2-output tx: no such output
+        uint32[] memory vs = new uint32[](1);
+        vs[0] = 2;
+        Inclusion memory bad = include(spendTx(9, BtcLib.hash256(fund), vs, s, v), 6);
+        vm.expectRevert(abi.encodeWithSelector(SableBridge.InputNotReserve.selector, 0));
+        bridge.provePayout(one(w), bad.blockHash, bad.raw, bad.proof, bad.txIndex, one32(0), _prev(fund));
+
+        // the second input's tx is missing from the list
+        Inclusion memory two = include(
+            abi.encodePacked(
+                le32(2),
+                varint(2),
+                BtcLib.hash256(fund),
+                le32(0),
+                uint8(0),
+                hex"ffffffff",
+                keccak256("unknown"),
+                le32(0),
+                uint8(0),
+                hex"ffffffff",
+                varint(1),
+                le64(98_000),
+                varint(22),
+                P2WPKH_SCRIPT,
+                le32(0)
+            ),
+            6
+        );
+        vm.expectRevert(abi.encodeWithSelector(SableBridge.PrevTxMissing.selector, 1));
+        bridge.provePayout(one(w), two.blockHash, two.raw, two.proof, two.txIndex, one32(0), _prev(fund, fund));
+    }
+
+    function test_revert_refund_not_funded_by_reserve() public {
+        uint256 id = prove(depositTx(alice, 30_000_000, 6), 0);
+        vm.prank(alice);
+        bridge.setRefundScript(id, P2WPKH_SCRIPT, 5_000);
+        bytes memory outsider = _fund(5, p2wpkh(bytes20(keccak256("someone else"))));
+        (bytes[] memory s, uint64[] memory v) = _onePayout(30_000_000);
+        Inclusion memory inc = include(payoutTxFrom(outsider, 1, s, v), 6);
+        vm.expectRevert(abi.encodeWithSelector(SableBridge.InputNotReserve.selector, 0));
+        bridge.proveRefund(id, inc.blockHash, inc.raw, inc.proof, inc.txIndex, 0, _prev(outsider));
+        assertEq(uint8(bridge.getDeposit(id).state), uint8(SableBridge.DepositState.OverCap));
     }
 
     // ------------------------------------------------------------------ SLA / overdue
@@ -528,7 +718,7 @@ contract SableBridgeTest is BridgeFixture {
         s[0] = P2WPKH_SCRIPT;
         v[0] = 99_000;
         Inclusion memory inc = include(payoutTx(s, v), 6);
-        bridge.provePayout(one(w), inc.blockHash, inc.raw, inc.proof, inc.txIndex, one32(0));
+        bridge.provePayout(one(w), inc.blockHash, inc.raw, inc.proof, inc.txIndex, one32(0), reservePrev());
         assertFalse(bridge.anyOverdue());
         assertFalse(bridge.isOverdue(w));
         attest(HUGE_RESERVE);
@@ -547,13 +737,13 @@ contract SableBridgeTest is BridgeFixture {
         s[0] = hex"0014bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
         v[0] = 98_000;
         Inclusion memory i2 = include(payoutTx(s, v), 6);
-        bridge.provePayout(one(w2), i2.blockHash, i2.raw, i2.proof, i2.txIndex, one32(0));
+        bridge.provePayout(one(w2), i2.blockHash, i2.raw, i2.proof, i2.txIndex, one32(0), reservePrev());
         assertEq(bridge.withdrawalCursor(), 1);
         vm.warp(block.timestamp + 14 hours + 1);
         assertTrue(bridge.anyOverdue());
         s[0] = P2WPKH_SCRIPT;
         Inclusion memory i1 = include(payoutTx(s, v), 6);
-        bridge.provePayout(one(w1), i1.blockHash, i1.raw, i1.proof, i1.txIndex, one32(0));
+        bridge.provePayout(one(w1), i1.blockHash, i1.raw, i1.proof, i1.txIndex, one32(0), reservePrev());
         assertEq(bridge.withdrawalCursor(), 3);
         assertFalse(bridge.anyOverdue());
         bridge.syncWithdrawalCursor(10);
@@ -594,7 +784,7 @@ contract SableBridgeTest is BridgeFixture {
         s[0] = P2WPKH_SCRIPT;
         v[0] = 98_000;
         Inclusion memory inc = include(payoutTx(s, v), 6);
-        bridge.provePayout(one(w), inc.blockHash, inc.raw, inc.proof, inc.txIndex, one32(0));
+        bridge.provePayout(one(w), inc.blockHash, inc.raw, inc.proof, inc.txIndex, one32(0), reservePrev());
         assertEq(uint8(bridge.getWithdrawal(w).state), uint8(SableBridge.WithdrawalState.Paid));
         // guardian cannot extend an active pause
         vm.prank(guardian);

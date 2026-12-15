@@ -2,51 +2,51 @@
   "cases": {
     "proveDeposit_10in_3out_depth3": {
       "calldataBytes": 868,
-      "estimatedL2TxGas": 230377,
-      "executionGas": 198765,
+      "estimatedL2TxGas": 230398,
+      "executionGas": 198786,
       "operation": "proveDeposit (mints): 525-byte stripped tx, 10 inputs, 3 outputs, Merkle proof depth 3"
     },
     "proveDeposit_1in_2out_depth3": {
       "calldataBytes": 452,
-      "estimatedL2TxGas": 217548,
-      "executionGas": 191884,
+      "estimatedL2TxGas": 217569,
+      "executionGas": 191905,
       "operation": "proveDeposit (mints): 125-byte stripped tx, 1 inputs, 2 outputs, Merkle proof depth 3"
     },
     "proveDeposit_1in_2out_depth3_firstMint": {
       "calldataBytes": 452,
-      "estimatedL2TxGas": 297136,
-      "executionGas": 271484,
+      "estimatedL2TxGas": 297157,
+      "executionGas": 271505,
       "operation": "proveDeposit (mints): 125-byte stripped tx, 1 inputs, 2 outputs, Merkle proof depth 3"
     },
     "proveDeposit_200in_2out_depth3": {
       "calldataBytes": 8612,
-      "estimatedL2TxGas": 459777,
-      "executionGas": 313453,
+      "estimatedL2TxGas": 459798,
+      "executionGas": 313474,
       "operation": "proveDeposit (mints): 8284-byte stripped tx, 200 inputs, 2 outputs, Merkle proof depth 3"
     },
     "proveDeposit_2in_2out_depth11": {
       "calldataBytes": 772,
-      "estimatedL2TxGas": 228103,
-      "executionGas": 197667,
+      "estimatedL2TxGas": 228124,
+      "executionGas": 197688,
       "operation": "proveDeposit (mints): 166-byte stripped tx, 2 inputs, 2 outputs, Merkle proof depth 11"
     },
     "proveDeposit_50in_10out_depth3": {
       "calldataBytes": 2724,
-      "estimatedL2TxGas": 291572,
-      "executionGas": 232856,
+      "estimatedL2TxGas": 291593,
+      "executionGas": 232877,
       "operation": "proveDeposit (mints): 2382-byte stripped tx, 50 inputs, 10 outputs, Merkle proof depth 3"
     },
     "provePayout_1": {
-      "calldataBytes": 612,
-      "estimatedL2TxGas": 113947,
-      "executionGas": 87571,
-      "operation": "provePayout: 1 withdrawal(s) in one 123-byte tx"
+      "calldataBytes": 900,
+      "estimatedL2TxGas": 137892,
+      "executionGas": 108900,
+      "operation": "provePayout: 1 withdrawal(s) in one 123-byte tx spending 2 reserve outputs (declared reserve script + registered deposit script) of one 137-byte previous tx"
     },
     "provePayout_10": {
-      "calldataBytes": 1476,
-      "estimatedL2TxGas": 632359,
-      "executionGas": 599719,
-      "operation": "provePayout: 10 withdrawal(s) in one 402-byte tx"
+      "calldataBytes": 1764,
+      "estimatedL2TxGas": 656296,
+      "executionGas": 621064,
+      "operation": "provePayout: 10 withdrawal(s) in one 402-byte tx spending 2 reserve outputs (declared reserve script + registered deposit script) of one 137-byte previous tx"
     },
     "submitHeaders_1": {
       "calldataBytes": 164,
@@ -77,5 +77,5 @@
   "depositData": "synthetic regtest-difficulty transactions on a SIGNET_MODE relay (BridgeFixture); outputs and inputs are test constructions, not mainnet transactions",
   "headerData": "kat/btc.json chains.early (mainnet blocks 2017.., checkpoint 2016; sources recorded in kat meta)",
   "label": "local Foundry execution gas, not chain-measured",
-  "method": "forge test --offline --match-contract BridgeGasTest; executionGas = vm.lastCallGas().gasTotalUsed of the external call with all stack contracts' storage cooled (vm.cool); estimatedL2TxGas adds 21000 + calldata (16/4 gas per byte) and excludes any L1 data-posting component of Robinhood Chain fees"
+  "method": "WRITE_MEASUREMENTS=1 forge test --offline --match-contract BridgeGasTest; executionGas = vm.lastCallGas().gasTotalUsed of the external call with all stack contracts' storage cooled (vm.cool); estimatedL2TxGas adds 21000 + calldata (16/4 gas per byte) and excludes any L1 data-posting component of Robinhood Chain fees"
 }

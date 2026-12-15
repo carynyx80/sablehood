@@ -9,8 +9,9 @@ interface VmCool {
     function cool(address target) external;
 }
 
-/// @notice Writes docs/measurements/btc.json: local Foundry execution gas for submitHeaders (real mainnet
-///         headers) and proveDeposit / provePayout (synthetic regtest transactions of several sizes).
+/// @notice Measures local Foundry execution gas for submitHeaders (real mainnet headers) and proveDeposit /
+///         provePayout (synthetic regtest transactions of several sizes). Writes docs/measurements/btc.json only
+///         with WRITE_MEASUREMENTS=1 (`WRITE_MEASUREMENTS=1 forge test --offline --match-contract BridgeGasTest`).
 ///         Every measured call starts with cold storage (vm.cool) on all stack contracts.
 contract BridgeGasTest is BridgeFixture {
     string internal constant OUT = "../../docs/measurements/btc.json";
@@ -135,15 +136,23 @@ contract BridgeGasTest is BridgeFixture {
         Inclusion memory inc = includeTx(c, payoutTx(s, v), 4, 2, 6);
         chainS = c;
         _coolAll();
-        bridge.provePayout(ids, inc.blockHash, inc.raw, inc.proof, inc.txIndex, vouts);
+        bridge.provePayout(ids, inc.blockHash, inc.raw, inc.proof, inc.txIndex, vouts, reservePrev());
         uint256 g = vm.lastCallGas().gasTotalUsed;
         _record(
             key,
             string.concat(
-                "provePayout: ", vm.toString(n), " withdrawal(s) in one ", vm.toString(inc.raw.length), "-byte tx"
+                "provePayout: ",
+                vm.toString(n),
+                " withdrawal(s) in one ",
+                vm.toString(inc.raw.length),
+                "-byte tx spending 2 reserve outputs (declared reserve script + registered deposit script) of one ",
+                vm.toString(reserveFunding.length),
+                "-byte previous tx"
             ),
             g,
-            abi.encodeCall(bridge.provePayout, (ids, inc.blockHash, inc.raw, inc.proof, inc.txIndex, vouts))
+            abi.encodeCall(
+                bridge.provePayout, (ids, inc.blockHash, inc.raw, inc.proof, inc.txIndex, vouts, reservePrev())
+            )
         );
     }
 
@@ -171,7 +180,7 @@ contract BridgeGasTest is BridgeFixture {
         vm.serializeString(
             root,
             "method",
-            "forge test --offline --match-contract BridgeGasTest; executionGas = vm.lastCallGas().gasTotalUsed of the "
+            "WRITE_MEASUREMENTS=1 forge test --offline --match-contract BridgeGasTest; executionGas = vm.lastCallGas().gasTotalUsed of the "
             "external call with all stack contracts' storage cooled (vm.cool); estimatedL2TxGas adds 21000 + calldata "
             "(16/4 gas per byte) and excludes any L1 data-posting component of Robinhood Chain fees"
         );
@@ -190,7 +199,9 @@ contract BridgeGasTest is BridgeFixture {
             "test constructions, not mainnet transactions"
         );
         string memory out = vm.serializeString(root, "cases", entries);
-        vm.createDir("../../docs/measurements", true);
-        vm.writeJson(out, OUT);
+        if (vm.envOr("WRITE_MEASUREMENTS", false)) {
+            vm.createDir("../../docs/measurements", true);
+            vm.writeJson(out, OUT);
+        }
     }
 }

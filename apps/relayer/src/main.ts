@@ -1,7 +1,7 @@
 // Relayer service: one hot EOA. Jobs loop every RELAY_POLL_MS; cancelExit intake over HTTP
 // (POST /relay/cancel, normally reached through the api's POST /v1/relay/cancel).
 import { loadDeployments } from "@sablehood/abi/node";
-import { addressOf, SableBridgeAbi, BtcHeaderRelayAbi, PendingSableVaultAbi } from "@sablehood/abi";
+import { addressOf, SableBridgeAbi, BtcHeaderRelayAbi, SablePerpsAbi, SableVaultAbi } from "@sablehood/abi";
 import type { Abi } from "viem";
 import { createLogger, createRpcClient, errorMessage, loadEnvOrExit, startHealthServer, writeHeartbeat } from "@sablehood/indexer/kit";
 import { openPostgres, pingDb } from "@sablehood/indexer/db";
@@ -23,7 +23,7 @@ async function main() {
   const relay = addressOf(deployments, "BtcHeaderRelay");
   const bridge = addressOf(deployments, "SableBridge");
   const targets = { vault: addressOf(deployments, "SableVault"), margin: addressOf(deployments, "SablePerps") };
-  const errorsAbi = [...SableBridgeAbi, ...BtcHeaderRelayAbi, ...PendingSableVaultAbi].filter((x) => x.type === "error") as Abi;
+  const errorsAbi = [...SableBridgeAbi, ...BtcHeaderRelayAbi, ...SableVaultAbi, ...SablePerpsAbi].filter((x) => x.type === "error") as Abi;
 
   const sender = new TxSender({
     chain: viemTxChain({ chainId: env.CHAIN_ID, rpcUrls, privateKey: env.RELAYER_PRIVATE_KEY, client, errorsAbi }),

@@ -6,11 +6,35 @@
     "jsx": "preserve",
     "allowJs": false,
     "incremental": true,
-    "types": ["node", "mdx"],
-    "plugins": [{ "name": "next" }],
+    "types": [
+      "node",
+      "mdx"
+    ],
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
     "baseUrl": ".",
-    "paths": { "@/*": ["./src/*"] }
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ]
+    }
   },
-  "include": ["next-env.d.ts", "src", "test", "e2e", "*.ts", ".next/types/**/*.ts"],
-  "exclude": ["node_modules", ".next"]
+  "include": [
+    "*.ts",
+    ".next/types/**/*.ts",
+    "e2e",
+    "e2e-perps",
+    "next-env.d.ts",
+    "src",
+    "test",
+    ".next-perps/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    ".next",
+    ".next-perps"
+  ]
 }

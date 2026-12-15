@@ -9,7 +9,7 @@ import { btcHeadersObserved, btcPayments, btcPayouts, btcSourceStatus, depositAd
 import type { Logger } from "@sablehood/indexer/kit";
 import { errorMessage } from "@sablehood/indexer/kit";
 import type { TxSender } from "@sablehood/relayer/tx";
-import { agreedBlockAt, agreedInclusion } from "./sources/compare";
+import { agreedBlockAt, agreedInclusion, agreedRawTx } from "./sources/compare";
 import type { BitcoinCoreSource } from "./sources/core";
 import type { EsploraSource } from "./sources/esplora";
 import { toInternal, type Tip } from "./sources/types";
@@ -148,6 +148,22 @@ export async function trackDeposits(c: WatcherCtx, cursor: { offset: number }): 
 }
 
 /** Custodian payouts for pending withdrawals -> btc_payouts (agreed evidence only). */
+/**
+ * provePayout's prevTxs: the stripped txs whose outputs the payout spends, each agreed between both sources
+ * (block hash from the second source's tx status; both must return the same bytes hashing to the txid).
+ */
+export async function agreedPrevTxs(c: Pick<WatcherCtx, "core" | "second">, txids: string[]): Promise<{ ok: true; value: string[] } | { ok: false; reason: string }> {
+  const out: string[] = [];
+  for (const t of txids) {
+    const st = (await c.second.tx(t)).status;
+    if (!st.confirmed || !st.block_hash) return { ok: false, reason: `previous tx ${t} is not confirmed` };
+    const raw = await agreedRawTx(c.core, c.second, t, st.block_hash);
+    if (!raw.ok) return { ok: false, reason: `previous tx ${t}: ${raw.reason}` };
+    out.push(raw.value);
+  }
+  return { ok: true, value: out };
+}
+
 export async function trackPayouts(c: WatcherCtx): Promise<string> {
   const pending = await c.db.select().from(withdrawals).where(and(eq(withdrawals.chainId, c.chainId), eq(withdrawals.state, "pending"))).limit(200);
   if (!pending.length) return "no pending withdrawals";
@@ -162,12 +178,15 @@ export async function trackPayouts(c: WatcherCtx): Promise<string> {
     const coreHash = await c.core.blockHash(p.height).catch(() => null);
     if (coreHash !== p.blockHash) continue;
     const inc = await agreedInclusion(c.core, c.second, p.txid, p.blockHash);
+    const prev = inc.ok ? await agreedPrevTxs(c, p.prevTxids) : null;
+    const agreed = inc.ok && !!prev?.ok;
     const row = {
       txid: toInternal(p.txid), btcBlockHash: toInternal(p.blockHash), btcHeight: p.height,
       txIndex: inc.ok ? inc.value.txIndex : -1, rawTx: inc.ok ? inc.value.rawTx : "0x", merkleProof: inc.ok ? inc.value.proof : [],
-      withdrawalIds: p.ids, vouts: p.vouts, agreed: inc.ok, updatedAt: new Date(),
+      withdrawalIds: p.ids, vouts: p.vouts, prevTxs: prev?.ok ? prev.value : [], agreed, updatedAt: new Date(),
     };
     if (!inc.ok) c.log.warn("payout evidence disagreement: no proof", { reason: inc.reason });
+    else if (!prev?.ok) c.log.warn("payout funding evidence disagreement: no proof", { txid: p.txid, reason: prev?.reason });
     await c.db.insert(btcPayouts).values(row).onConflictDoUpdate({ target: btcPayouts.txid, set: row });
     stored++;
   }

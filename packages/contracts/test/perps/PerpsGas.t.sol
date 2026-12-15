@@ -17,7 +17,8 @@ import {IPerpsAggregates} from "../../src/perps/interfaces/IPerpsAggregates.sol"
 import {IAggregatorV3} from "../../src/perps/interfaces/IAggregatorV3.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
-/// @notice Measures local execution gas of the perps building blocks and writes docs/measurements/perps.json.
+/// @notice Measures local execution gas of the perps building blocks. Writes docs/measurements/perps.json only
+///         with WRITE_MEASUREMENTS=1 (`WRITE_MEASUREMENTS=1 forge test --offline --match-contract PerpsGasTest`).
 /// @dev Numbers are EVM execution gas of the external call measured with gasleft() around it in a forge test
 ///      (cold storage where noted). They exclude the 21,000 intrinsic gas, calldata gas and any Arbitrum L1
 ///      data component (V25/V26 must be measured on testnet). Deterministic: no timestamps in the output.
@@ -189,6 +190,6 @@ contract PerpsGasTest is PerpsFixtures {
         string memory root = "root";
         vm.serializeString(root, "meta", m);
         string memory out = vm.serializeString(root, "gas", j);
-        vm.writeJson(out, OUT);
+        if (vm.envOr("WRITE_MEASUREMENTS", false)) vm.writeJson(out, OUT);
     }
 }

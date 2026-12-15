@@ -78,15 +78,18 @@ The 9 fuzz tests use inline `/// forge-config: default.fuzz.runs = N` (200 to 30
 | submitHeaders, 10 headers | 1,054,299 |
 | submitHeaders, 100 headers | 10,283,638 |
 | submitHeaders, 1 header at retarget boundary 4032 | 169,620 |
-| proveDeposit, first ever mint (1 in / 2 out, depth 3) | 271,484 |
-| proveDeposit, 1 in / 2 out, depth 3 | 191,884 |
-| proveDeposit, 2 in / 2 out, depth 11 | 197,667 |
-| proveDeposit, 10 in / 3 out, depth 3 | 198,765 |
-| proveDeposit, 50 in / 10 out, depth 3 | 232,856 |
-| proveDeposit, 200 in / 2 out (8.4 KB tx), depth 3 | 313,453 |
-| provePayout, 1 withdrawal | 87,571 |
-| provePayout, 10 withdrawals in one tx | 599,719 |
+| proveDeposit, first ever mint (1 in / 2 out, depth 3) | 271,505 |
+| proveDeposit, 1 in / 2 out, depth 3 | 191,905 |
+| proveDeposit, 2 in / 2 out, depth 11 | 197,688 |
+| proveDeposit, 10 in / 3 out, depth 3 | 198,786 |
+| proveDeposit, 50 in / 10 out, depth 3 | 232,877 |
+| proveDeposit, 200 in / 2 out (8.4 KB tx), depth 3 | 313,474 |
+| provePayout, 1 withdrawal (2 reserve inputs, 1 previous tx) | 108,900 |
+| provePayout, 10 withdrawals in one tx (2 reserve inputs, 1 previous tx) | 621,064 |
 
+Regenerate with `WRITE_MEASUREMENTS=1 forge test --offline --match-contract BridgeGasTest` (without the variable
+the test measures and asserts but writes nothing). The payout rows include the reserve-input check added in wave 3
+(`docs/bridge-design-notes.md`, "Payout and refund proofs spend only reserve outputs").
 All storage is cooled (`vm.cool`) before each measured call. The JSON also gives
 `estimatedL2TxGas = execution + 21000 + calldata`; it excludes Robinhood Chain's L1 data component (V21).
 At ~100k gas per header the relayer should batch, and a fresh relay far behind the tip needs many batches.

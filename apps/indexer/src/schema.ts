@@ -72,9 +72,11 @@ export const chainEvents = pgTable(
 
 // ------------------------------------------------------------------ projections: PQ core (Appendix Q)
 
+/** PqGuard account state, one row per (contract, account): SableVault accounts and SablePerps margin accounts. */
 export const vaultAccounts = pgTable("vault_accounts", {
   key: text("key").primaryKey(),
   chainId: integer("chain_id").notNull(),
+  contract: text("contract").notNull(), // SableVault | SablePerps
   account: text("account").notNull(),
   root: text("root"),
   closed: boolean("closed").notNull().default(false),
@@ -93,7 +95,7 @@ export const vaultMovements = pgTable(
     chainId: integer("chain_id").notNull(),
     account: text("account").notNull(),
     token: text("token").notNull(),
-    kind: text("kind").notNull(), // deposit | withdraw | exit-transfer | closed-claim
+    kind: text("kind").notNull(), // deposit | withdraw | exit-transfer | closed-claim | surplus-sweep (account = zero address)
     amount: u256("amount").notNull(),
     to: text("to"),
     ok: boolean("ok"),
@@ -112,6 +114,16 @@ export const vaultKeysUsed = pgTable("vault_keys_used", {
   root: text("root").notNull(),
   leaf: integer("leaf").notNull(),
   action: integer("action").notNull(),
+  blockNumber: big("block_number").notNull(),
+});
+
+/** Roots a PqGuard contract retired (rotated away or closed by an exit): never usable again. */
+export const retiredRoots = pgTable("retired_roots", {
+  key: text("key").primaryKey(),
+  chainId: integer("chain_id").notNull(),
+  contract: text("contract").notNull(),
+  account: text("account").notNull(),
+  root: text("root").notNull(),
   blockNumber: big("block_number").notNull(),
 });
 
@@ -277,10 +289,12 @@ export const orders = pgTable(
     acceptablePrice: u256("acceptable_price").notNull(),
     executionFee: u256("execution_fee").notNull(),
     kind: integer("kind").notNull(),
-    requestTime: big("request_time").notNull(),
+    requestTime: big("request_time").notNull(), // block time of requestOrder (= Order.requestTime)
     state: text("state").notNull(), // requested | executed | cancelled
     execPrice: u256("exec_price"),
-    cancelReason: integer("cancel_reason"),
+    cancelReason: integer("cancel_reason"), // SablePerpsCalc.CancelReason (1 ByOwner, 2 Expired, ...)
+    settledBy: text("settled_by"), // keeper that executed / cancelled, or the owner (ByOwner)
+    settledTx: text("settled_tx"),
     blockNumber: big("block_number").notNull(),
   },
   (t) => [index("orders_account_idx").on(t.chainId, t.account), index("orders_state_idx").on(t.chainId, t.state)],
@@ -298,10 +312,61 @@ export const positions = pgTable(
     entryPrice: u256("entry_price").notNull(),
     collateral: u256("collateral").notNull(),
     reserve: u256("reserve").notNull(),
-    realisedPnl: i256("realised_pnl").notNull(),
+    state: text("state").notNull(), // open | closed | liquidated
     blockNumber: big("block_number").notNull(),
+    blockTime: big("block_time").notNull(),
   },
   (t) => [index("positions_account_idx").on(t.chainId, t.account)],
+);
+
+/** Every SablePerps position event (history for the UI): one row per log. Columns not carried by an event are null. */
+export const positionEvents = pgTable(
+  "position_events",
+  {
+    key: text("key").primaryKey(),
+    chainId: integer("chain_id").notNull(),
+    account: text("account").notNull(),
+    marketId: big("market_id").notNull(),
+    kind: text("kind").notNull(), // opened | increased | decreased | closed | liquidated | settled | funding-shortfall
+    isLong: boolean("is_long"),
+    sizeDelta: u256("size_delta"),
+    price: u256("price"),
+    pnl: i256("pnl"),
+    fee: u256("fee"),
+    payout: u256("payout"),
+    funding: i256("funding"), // settled: > 0 paid by the trader, < 0 received
+    borrow: u256("borrow"),
+    shortfall: u256("shortfall"),
+    covered: u256("covered"),
+    size: u256("size"),
+    entryPrice: u256("entry_price"),
+    collateral: u256("collateral"),
+    reserve: u256("reserve"),
+    txHash: text("tx_hash").notNull(),
+    blockNumber: big("block_number").notNull(),
+    blockTime: big("block_time").notNull(),
+  },
+  (t) => [index("position_events_account_idx").on(t.chainId, t.account, t.marketId)],
+);
+
+/** SablePerps margin account cash movements (free collateral in / out, exit payouts). */
+export const marginMovements = pgTable(
+  "margin_movements",
+  {
+    key: text("key").primaryKey(),
+    chainId: integer("chain_id").notNull(),
+    account: text("account").notNull(),
+    kind: text("kind").notNull(), // deposit | withdraw | exit-payout
+    amount: u256("amount").notNull(),
+    to: text("to"),
+    withKey: boolean("with_key"),
+    leaf: integer("leaf"),
+    ok: boolean("ok"),
+    txHash: text("tx_hash").notNull(),
+    blockNumber: big("block_number").notNull(),
+    blockTime: big("block_time").notNull(),
+  },
+  (t) => [index("margin_movements_account_idx").on(t.chainId, t.account)],
 );
 
 export const liquidations = pgTable("liquidations", {
@@ -311,6 +376,8 @@ export const liquidations = pgTable("liquidations", {
   marketId: big("market_id").notNull(),
   liquidator: text("liquidator").notNull(),
   price: u256("price").notNull(),
+  size: u256("size"),
+  pnl: i256("pnl"),
   liquidatorReward: u256("liquidator_reward").notNull(),
   toPool: u256("to_pool").notNull(),
   badDebt: u256("bad_debt").notNull(),
@@ -325,7 +392,8 @@ export const funding = pgTable("funding", {
   marketId: big("market_id").notNull(),
   rate: i256("rate").notNull(),
   fundingIndex: i256("funding_index").notNull(),
-  timestamp: big("timestamp").notNull(),
+  borrowIndex: u256("borrow_index"),
+  timestamp: big("timestamp").notNull(), // block time of the accrual (= MarketState.lastAccrual)
   blockNumber: big("block_number").notNull(),
 });
 
@@ -417,6 +485,7 @@ export const btcPayouts = pgTable("btc_payouts", {
   merkleProof: jsonb("merkle_proof").notNull(),
   withdrawalIds: jsonb("withdrawal_ids").notNull(), // number[]
   vouts: jsonb("vouts").notNull(), // number[]
+  prevTxs: jsonb("prev_txs").notNull().default([]), // string[]: stripped txs whose outputs the payout spends (provePayout prevTxs)
   agreed: boolean("agreed").notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
@@ -458,6 +527,7 @@ export const PROJECTION_TABLES = {
   vault_accounts: vaultAccounts,
   vault_movements: vaultMovements,
   vault_keys_used: vaultKeysUsed,
+  retired_roots: retiredRoots,
   router_state: routerState,
   announced_roots: announcedRoots,
   relay_headers: relayHeaders,
@@ -471,6 +541,8 @@ export const PROJECTION_TABLES = {
   oracle_rounds: oracleRounds,
   orders: orders,
   positions: positions,
+  position_events: positionEvents,
+  margin_movements: marginMovements,
   liquidations: liquidations,
   funding: funding,
   pool_epochs: poolEpochs,

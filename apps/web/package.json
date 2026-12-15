@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "gen": "node scripts/bundle-deployments.mjs && node scripts/build-deps.mjs",
+    "gen": "node scripts/bundle-deployments.mjs && pnpm deps",
     "predev": "pnpm gen",
     "dev": "next dev",
     "prebuild": "pnpm gen",
@@ -17,6 +17,8 @@
     "e2e": "playwright test",
     "screenshots": "node scripts/screenshots.mjs",
     "check:src": "node scripts/check-src.mjs",
+    "deps": "pnpm --filter @sablehood/perps-math --filter @sablehood/wots --filter @sablehood/btc build",
+    "e2e:perps": "playwright test -c playwright.perps.config.ts",
     "e2e:bridge": "playwright test -c playwright.bridge.config.ts"
   },
   "dependencies": {
@@ -27,7 +29,9 @@
     "@sablehood/abi": "workspace:*",
     "@sablehood/btc": "workspace:*",
     "@sablehood/config": "workspace:*",
+    "@sablehood/perps-math": "workspace:*",
     "@sablehood/reserves": "workspace:*",
+    "@sablehood/wots": "workspace:*",
     "@tanstack/react-query": "^5.108.7",
     "geist": "^1.10.0",
     "motion": "^12.43.0",

@@ -8,6 +8,20 @@
       "when": 1797270824019,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797291474962,
+      "tag": "0001_final_contracts",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797291475601,
+      "tag": "0002_drop_realised_pnl",
+      "breakpoints": true
     }
   ]
 }

@@ -35,4 +35,5 @@ interface IBridgeLiabilities {
 interface IReserveLedger {
     function BRIDGE() external view returns (address);
     function reserveHealthy() external view returns (bool);
+    function isReserveScript(bytes32 scriptKeccak) external view returns (bool);
 }

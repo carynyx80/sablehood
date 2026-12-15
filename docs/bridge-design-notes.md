@@ -36,10 +36,53 @@ Queued and over-cap sats are not counted as liabilities (no tokens exist for the
 
 - Allowed scripts: P2WPKH, P2WSH, P2TR, P2PKH, P2SH (exact templates). `maxFeeSats < sats`.
 - `provePayout` takes a batch of withdrawals paid by one tx; vouts must be strictly increasing, and every
-  `(txid, vout)` can be used once across payouts and refunds.
+  `(txid, vout)` can be used once across payouts and refunds. The tx must spend only reserve outputs (next
+  section).
 - Overdue tracking uses a cursor over the oldest possibly-pending id. `anyOverdue()` scans at most 256 ids and
   answers `true` (conservative: minting queues) if more than 256 paid withdrawals sit ahead of the cursor until
   `syncWithdrawalCursor` is called. `provePayout` advances the cursor automatically.
+
+## Payout and refund proofs spend only reserve outputs
+
+`provePayout(ids, blockHash, rawTx, merkleProof, txIndex, vouts, prevTxs)` and
+`proveRefund(depositId, blockHash, rawTx, merkleProof, txIndex, vout, prevTxs)` take one extra argument:
+`prevTxs`, the stripped serializations of the transactions whose outputs the proven transaction spends. Every
+input of the proven transaction must spend an output that pays a reserve script, or the proof reverts.
+
+- **Why.** Without this check any confirmed transaction with an output to the withdrawal script, at least
+  `sats - maxFeeSats`, marked the withdrawal `Paid` (and an over-cap deposit `Refunded`). A withdrawer, or anyone,
+  could pay the address from coins outside the reserve. `unpaidWithdrawalSats` then dropped, so the reserve
+  liabilities (`SableSats.totalSupply() + unpaidWithdrawalSats`) no longer matched the BTC the custodians still
+  held for that withdrawal, and the payout SLA stopped tracking what the custodians actually paid.
+- **Which scripts count as reserve.** Exactly the set the reserves job counts (`docs/reserves-root.md`, step 1):
+  a P2WSH output whose witness-script hash is registered in `DepositRegistry` (`accountOf(hash) != 0`), or an
+  output whose script was declared with `ReserveLedger.addReserveScript` (`isReserveScript(keccak256(script))`).
+  Both registries are write-once, so a script that was reserve when it was funded is still reserve when spent.
+- **All inputs, not "at least one".** The custody guard (`custody/src/check.ts`) already refuses to sign a PSBT
+  with any input that is not a listed reserve UTXO, so honest payouts always pass. Requiring one reserve input
+  would still let a dust reserve input sit next to outside coins.
+- **How it is checked.** `BtcLib.parseInputs` lists the outpoints of the proven transaction. For input `i`, the
+  bridge finds the entry of `prevTxs` whose `sha256d` equals the outpoint's txid (`PrevTxMissing(i)` if none),
+  parses that transaction with the same strict parser as deposits, and checks the spent output exists and pays a
+  reserve script (`InputNotReserve(i)` otherwise). The previous transactions need no header or Merkle proof: the
+  proven transaction is itself confirmed (`minConf`), so every outpoint it spends existed on Bitcoin, and the
+  txid binds the supplied bytes to that transaction.
+- **Format.** Each distinct previous transaction once, in any order; unused entries are ignored. At most
+  `MAX_PREV_TXS = 64` (`BadPrevTxCount` for 0 or more). A payout that spends more than 64 distinct funding
+  transactions must be split, or the reserve consolidated first (a consolidation spends reserve outputs to a
+  declared reserve script and needs no proof). The custody checker refuses such PSBTs up front.
+- **Cost.** About 21k more execution gas for a payout spending two reserve outputs of one previous transaction
+  (`docs/measurements/btc.json`, `provePayout_1`), plus the previous transaction's calldata.
+- **Services.** btc-watcher plans a payout only if every input's previous output is a reserve script, fetches
+  each distinct previous transaction from both Bitcoin sources and stores it only if both return the same
+  stripped bytes hashing to the txid (`btc_payouts.prev_txs`). The relayer re-checks the same rule locally
+  (`spentScripts` in `apps/relayer/src/proofs.ts`, `nonReserveScripts` in `apps/relayer/src/jobs.ts`, against the
+  indexer's `deposit_addresses` and `reserve_scripts`) before it spends gas.
+- Tests: `test_payout_funded_only_by_deposit_outputs`, `test_payout_funded_only_by_declared_reserve_script`,
+  `test_payout_inputs_from_two_prev_txs_any_order`, `test_revert_payout_not_funded_by_reserve`,
+  `test_revert_payout_prev_tx_evidence`, `test_revert_payout_prev_output_missing`,
+  `test_revert_refund_not_funded_by_reserve`, and invariant B7 (no payout funded from outside the reserve is ever
+  accepted) in `SableBridge.invariants.t.sol`.
 
 ## Pause
 

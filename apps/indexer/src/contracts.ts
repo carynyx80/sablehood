@@ -1,35 +1,25 @@
-// Which contracts the indexer follows, with which ABI. Generated ABIs are preferred; the hand-written
-// pending ABIs (packages/abi/src/pending) are used only for contracts that have no artifact yet.
+// Which contracts the indexer follows, with which ABI: the generated ABIs of the final contracts
+// (packages/abi/src/generated, from packages/contracts artifacts). A contract is indexed when it has
+// projection handlers, a generated ABI and an address in deployments.json.
 import type { Abi } from "viem";
 import * as abi from "@sablehood/abi";
 import type { Deployments } from "@sablehood/abi";
 import { HANDLERS } from "./projections";
 import type { IndexedContract } from "./engine";
 
-const PENDING: Record<string, Abi> = {
-  SableVault: abi.PendingSableVaultAbi as Abi,
-  SableVerifierRouter: abi.PendingSableVerifierRouterAbi as Abi,
-  SableKeys: abi.PendingSableKeysAbi as Abi,
-  SablePerps: abi.PendingSablePerpsAbi as Abi,
-};
-
-export function abiFor(name: string): { abi: Abi; pending: boolean } | null {
+export function abiFor(name: string): Abi | null {
   const generated = (abi as Record<string, unknown>)[`${name}Abi`];
-  if (Array.isArray(generated)) return { abi: generated as Abi, pending: false };
-  const p = PENDING[name];
-  return p ? { abi: p, pending: true } : null;
+  return Array.isArray(generated) ? (generated as Abi) : null;
 }
 
-export function indexedContracts(d: Deployments | null): { contracts: IndexedContract[]; pending: string[] } {
-  if (!d) return { contracts: [], pending: [] };
+export function indexedContracts(d: Deployments | null): IndexedContract[] {
+  if (!d) return [];
   const contracts: IndexedContract[] = [];
-  const pending: string[] = [];
   for (const name of Object.keys(HANDLERS)) {
     const dep = d.contracts[name];
     const a = abiFor(name);
     if (!dep || !a) continue;
-    contracts.push({ name, address: dep.address.toLowerCase(), abi: a.abi });
-    if (a.pending) pending.push(name);
+    contracts.push({ name, address: dep.address.toLowerCase(), abi: a });
   }
-  return { contracts, pending };
+  return contracts;
 }

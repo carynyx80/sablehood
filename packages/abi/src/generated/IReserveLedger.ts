@@ -14,6 +14,25 @@ export const IReserveLedgerAbi = [
     "type": "function"
   },
   {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "scriptKeccak",
+        "type": "bytes32"
+      }
+    ],
+    "name": "isReserveScript",
+    "outputs": [
+      {
+        "internalType": "bool",
+        "name": "",
+        "type": "bool"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
     "inputs": [],
     "name": "reserveHealthy",
     "outputs": [

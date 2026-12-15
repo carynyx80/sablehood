@@ -17,7 +17,7 @@ orders, liquidations, PqGuard) is a later phase — see `docs/perps-integration.
 | LP pool (sLP shares, cooldown queue, reserves, insurance, bad debt) | `packages/contracts/src/perps/SablePool.sol` |
 | Protocol fee holder | `packages/contracts/src/perps/FeeCollector.sol` |
 | Interfaces for SablePerps | `packages/contracts/src/perps/interfaces/` |
-| Gas notes | `docs/measurements/perps.json` (written by `test/perps/PerpsGas.t.sol`) |
+| Gas notes | `docs/measurements/perps.json` (written by `test/perps/PerpsGas.t.sol` with `WRITE_MEASUREMENTS=1`) |
 
 KAT coverage (506 cases, 28 functions): linear/inverse pnl incl. tiny (1) and huge (2^96−1) size, entry = exit,
 ×100 / ÷100, ±1 wei; notional; trade fee; skew fee (increase both sides, reduce both sides, flips, never

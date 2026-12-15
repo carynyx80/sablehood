@@ -2,7 +2,8 @@
 // Validation here is shape-only; the simulation against the contract is what proves the signature is valid
 // and the leaf unused. Nothing is sent unless the simulation succeeds.
 import { z } from "zod";
-import { encodeFunctionData, getAddress, isAddress, type Abi, type Address } from "viem";
+import { encodeFunctionData, getAddress, isAddress, type Address } from "viem";
+import { SableVaultAbi } from "@sablehood/abi";
 import type { SubmitResult, TxSender } from "./tx/sender";
 
 export const WOTS_SIG_BYTES = 2500;
@@ -17,11 +18,11 @@ export const CancelRequest = z.object({
 });
 export type CancelRequest = z.infer<typeof CancelRequest>;
 
-export const CANCEL_EXIT_ABI = [
-  { type: "function", name: "cancelExit", stateMutability: "nonpayable", inputs: [
-    { name: "account", type: "address" }, { name: "nonce", type: "uint64" }, { name: "leaf", type: "uint32" }, { name: "sig", type: "bytes" },
-  ], outputs: [] },
-] as const satisfies Abi;
+/**
+ * cancelExit(account, nonce, leaf, sig) comes from PqGuard, which SableVault and SablePerps (margin) both inherit:
+ * one selector for both targets (packages/abi test "PqGuard events shared by the vault and perps").
+ */
+export const CANCEL_EXIT_ABI = SableVaultAbi;
 
 export function httpStatusFor(r: SubmitResult): number {
   switch (r.status) {

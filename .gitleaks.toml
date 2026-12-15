@@ -11,4 +11,7 @@ description = "Public contract addresses on Robinhood Chain"
 regexes = [
   # cbBTC (Coinbase Wrapped BTC) on Robinhood Chain 4663, the launchpad's BTC pair token (verification log L7).
   '''(?i)0xCEC185eB182c47d1bA1EFc84e6959e18cd620Be4''',
+  # SableKeys contract on Robinhood Chain 4663 (deployments/4663*.json): a public contract address, matched by
+  # generic-api-key only because the contract's name contains "Keys".
+  '''(?i)0x637159017AbCdbE3f6FBF5bad2Bafc97668DaC6d''',
 ]

@@ -57,9 +57,14 @@ describe("stage gating", () => {
     expect(keys({ stage: 1, tokenAddress: token })).toContain("stake");
   });
 
-  it("builds the mobile tab bar from the first three enabled tabs", () => {
-    expect(tabItems(s1).map((i) => i.key)).toEqual(["spot", "vault", "portfolio"]);
-    expect(tabItems(s3).map((i) => i.key)).toEqual(["trade", "spot", "vault"]);
+  it("builds the mobile tab bar from the first three enabled tabs, Launch first", () => {
+    expect(tabItems(s1).map((i) => i.key)).toEqual(["launch", "spot", "vault"]);
+    expect(tabItems(s3).map((i) => i.key)).toEqual(["launch", "trade", "spot"]);
+  });
+
+  it("puts the launchpad first in the navigation", () => {
+    expect(navItems(s1)[0]?.key).toBe("launch");
+    expect(navItems(s3)[0]?.key).toBe("launch");
   });
 
   it("marks bridge-related routes for the custodial badge", () => {

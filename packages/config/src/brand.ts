@@ -9,15 +9,15 @@ export const brand = {
   logo: { mark: "/brand/sablehood-mark.svg", og: "/brand/og.png" },
   satsToken: { name: "Sable Sats", symbol: "sbSATS", decimals: 0 },
   lpToken: { name: "Sablehood Pool Share", symbol: "sLP" },
-  // Light and airy. Roles: sable canvas · pelt surface · stone inset · bone ink · ash muted · gild primary accent ·
-  // frost verified/post-quantum · rise gains · ember losses/burned · lamp warnings · pastels for washes only.
+  // Black and lime, dark only. Roles: sable canvas · pelt surface · stone inset · bone ink · ash muted · gild lime accent ·
+  // frost verified/post-quantum · rise gains · ember losses/burned · lamp warnings · pastel = deep tinted grounds (never text).
   theme: {
-    sable: "#f6f7fb", pelt: "#ffffff", stone: "#eef0f6", bone: "#12152b", ash: "#596079",
-    gild: "#5747e6", frost: "#0a7186", rise: "#06774f", ember: "#c92646", lamp: "#9c5800",
-    onAccent: "#ffffff",
-    pastel: { lilac: "#ebe8ff", mint: "#dcf5ea", peach: "#ffe9de", sky: "#e0efff", butter: "#fff3d4" },
-    sun: "#ffc8ae", // illustration only (the mark), never behind text
-    fonts: { display: "Fraunces", ui: "Plus Jakarta Sans", mono: "Geist Mono" },
+    sable: "#050505", pelt: "#0e0f0d", stone: "#161815", bone: "#f3f5ee", ash: "#9a9f93",
+    gild: "#c6ff3d", gildDeep: "#a6e01a", frost: "#6ee7d8", rise: "#3ee08f", ember: "#ff6a45", lamp: "#ffb547",
+    onAccent: "#050505",
+    pastel: { lilac: "#11160a", mint: "#0a1710", peach: "#1b0f0b", sky: "#0a1616", butter: "#19140a" },
+    sun: "#e6ffa8", // illustration only (glow highlights), never behind text
+    fonts: { display: "Geist", ui: "Geist", mono: "Geist Mono" },
   },
   chain: { id: 4663, testnetId: 46630, name: "Robinhood Chain" },
   audit: { reportUrl: null as string | null },

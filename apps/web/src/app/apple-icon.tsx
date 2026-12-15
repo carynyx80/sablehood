@@ -4,7 +4,7 @@ import { brand } from "@/config";
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 
-/** Home-screen icon: the arch on a lilac ground, its light seam and keyhole, the sun behind. Colours from brand.ts. */
+/** Home-screen icon: the lime arch on black, its black seam and keyhole, a ringed sat in orbit. Colours from brand.ts. */
 export default function AppleIcon() {
   const t = brand.theme;
   return new ImageResponse(
@@ -13,30 +13,32 @@ export default function AppleIcon() {
         style={{
           width: 180,
           height: 180,
-          background: t.pastel.lilac,
+          backgroundColor: t.sable,
+          backgroundImage: `radial-gradient(80% 60% at 50% 100%, ${t.gild}33, transparent 70%)`,
           display: "flex",
           alignItems: "flex-end",
           justifyContent: "center",
           position: "relative",
         }}
       >
-        <div style={{ position: "absolute", top: 26, right: 30, width: 48, height: 48, borderRadius: 24, background: t.sun, display: "flex" }} />
+        <div style={{ position: "absolute", top: 24, right: 26, width: 34, height: 34, borderRadius: 17, border: `5px solid ${t.gild}`, display: "flex" }} />
+        <div style={{ position: "absolute", top: 37, right: 39, width: 8, height: 8, borderRadius: 4, background: t.gild, display: "flex" }} />
         <div
           style={{
-            width: 96,
-            height: 136,
-            borderTopLeftRadius: 48,
-            borderTopRightRadius: 48,
-            background: `linear-gradient(160deg, ${t.gild}cc, ${t.gild})`,
+            width: 100,
+            height: 128,
+            borderTopLeftRadius: 50,
+            borderTopRightRadius: 50,
+            background: `linear-gradient(170deg, ${t.sun}, ${t.gild} 55%, ${t.gildDeep})`,
             display: "flex",
             justifyContent: "center",
             position: "relative",
           }}
         >
-          <div style={{ position: "absolute", top: 18, left: 46, width: 4, height: 38, borderRadius: 2, background: t.onAccent, display: "flex" }} />
-          <div style={{ position: "absolute", top: 60, left: 40, width: 16, height: 16, borderRadius: 8, background: t.onAccent, display: "flex" }} />
-          <div style={{ position: "absolute", top: 72, left: 44, width: 8, height: 14, background: t.onAccent, display: "flex" }} />
-          <div style={{ position: "absolute", top: 98, left: 46, width: 4, height: 38, borderRadius: 2, background: t.onAccent, display: "flex" }} />
+          <div style={{ position: "absolute", top: 16, left: 47, width: 6, height: 32, borderRadius: 3, background: t.onAccent, display: "flex" }} />
+          <div style={{ position: "absolute", top: 52, left: 40, width: 20, height: 20, borderRadius: 10, background: t.onAccent, display: "flex" }} />
+          <div style={{ position: "absolute", top: 66, left: 45, width: 10, height: 16, background: t.onAccent, display: "flex" }} />
+          <div style={{ position: "absolute", top: 90, left: 47, width: 6, height: 38, borderRadius: 3, background: t.onAccent, display: "flex" }} />
         </div>
       </div>
     ),

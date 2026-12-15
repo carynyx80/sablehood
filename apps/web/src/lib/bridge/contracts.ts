@@ -9,7 +9,9 @@ import type { Deployment } from "@/lib/deployments";
 
 export { BtcHeaderRelayAbi, DepositRegistryAbi, ReserveLedgerAbi, SableBridgeAbi, SableSatsAbi };
 
-export const BRIDGE_CONTRACT_NAMES = ["BtcHeaderRelay", "DepositRegistry", "SableBridge", "SableSats", "ReserveLedger"] as const;
+import { BRIDGE_CONTRACT_NAMES } from "@/lib/products";
+
+export { BRIDGE_CONTRACT_NAMES };
 export type BridgeContractName = (typeof BRIDGE_CONTRACT_NAMES)[number];
 
 export interface BridgeAddresses {

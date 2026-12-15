@@ -17,3 +17,5 @@ export { perpsCopy } from "@sablehood/config/copy-perps";
 export { launchCopy } from "@sablehood/config/copy-launch";
 export { PONS, PONS_SOURCES, LAUNCH_DEFAULTS } from "@sablehood/config/pons";
 export type { PonsDeployment } from "@sablehood/config/pons";
+export { previewCopy } from "@sablehood/config/copy-preview";
+export type { PreviewKey, PreviewProductCopy } from "@sablehood/config/copy-preview";

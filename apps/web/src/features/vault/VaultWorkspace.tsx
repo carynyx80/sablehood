@@ -6,11 +6,11 @@ import { useAccount, useSwitchChain } from "wagmi";
 import { IndexedDbLedger, createSigner, retireForRestore, type Signer } from "@sablehood/wots";
 import { vaultCopy } from "@/config";
 import { NotDeployed } from "@/components/ui/NotDeployed";
+import { ConnectPrompt } from "@/components/ui/ConnectPrompt";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Callout } from "@/components/ui/Callout";
 import { KeyMeter } from "@/components/ui/KeyMeter";
-import { WalletButton } from "@/components/shell/WalletButton";
 import { useSound } from "@/components/providers/SoundProvider";
 import { canSign } from "@/lib/dualRead";
 import type { Deployment } from "@/lib/deployments";
@@ -49,10 +49,7 @@ function VaultConnected({ vault, keys }: { vault: Address; keys: Address }) {
   const { switchChain, isPending } = useSwitchChain();
   if (!isConnected || !address) {
     return (
-      <div className="card flex flex-col items-start gap-4 p-6" data-testid="vault-connect">
-        <p className="text-ash">{c.wallet.connect}</p>
-        <WalletButton />
-      </div>
+      <ConnectPrompt testId="vault-connect">{c.wallet.connect}</ConnectPrompt>
     );
   }
   if (chainId !== activeChainConfig.id) {

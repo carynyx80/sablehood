@@ -130,7 +130,7 @@ export function ReadStatus({ result, onRefresh, busy, sourceCount }: { result: D
             {text}
             {result.status !== "agree" && sourceCount < 2 && <span className="mt-1 block">{r.oneSource}</span>}
           </span>
-          <Button size="sm" variant="ghost" onClick={onRefresh} disabled={busy}>
+          <Button size="sm" variant="secondary" onClick={onRefresh} disabled={busy} className="shrink-0">
             {r.refresh}
           </Button>
         </span>

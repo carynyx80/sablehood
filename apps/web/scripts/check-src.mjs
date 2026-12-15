@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const src = join(root, "src");
-const copyFiles = ["copy.ts", "copy-perps.ts", "copy-launch.ts"].map((f) => join(root, "../../packages/config/src", f));
+const copyFiles = ["copy.ts", "copy-perps.ts", "copy-launch.ts", "copy-preview.ts"].map((f) => join(root, "../../packages/config/src", f));
 
 function walk(dir) {
   return readdirSync(dir).flatMap((n) => {

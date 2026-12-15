@@ -108,7 +108,7 @@ export function SpotDesk() {
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:items-start">
       <section aria-label={copy.spot.title} className="card min-w-0 p-4 sm:p-6">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-sm font-medium text-ash">{copy.spot.title}</h2>

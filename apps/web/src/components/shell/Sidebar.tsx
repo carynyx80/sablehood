@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef } from "react";
 import { copy } from "@/config";
-import { isActive, type NavItem } from "@/lib/nav";
+import { isActive, NAV_GROUPS, type NavItem } from "@/lib/nav";
 import { IconChevronLeft, IconChevronRight } from "../icons";
 import { Mark, Wordmark } from "../ui/Mark";
 import { cx } from "../ui/cx";
@@ -19,42 +19,71 @@ export const sidebarSpring = { type: "spring", stiffness: 380, damping: 36, mass
 
 function NavList({ items, rail, onNavigate }: { items: NavItem[]; rail: boolean; onNavigate?: () => void }) {
   const pathname = usePathname();
+  const groups = NAV_GROUPS.map((g) => ({ g, list: items.filter((i) => i.group === g) })).filter((x) => x.list.length > 0);
   return (
-    <ul className="flex flex-col gap-0.5">
-      {items.map((item) => {
-        const active = isActive(pathname, item.href);
-        const Icon = item.icon;
-        return (
-          <li key={item.key}>
-            <RailTooltip label={item.label} enabled={rail}>
-              <Link
-                href={item.href}
-                onClick={onNavigate}
-                aria-label={rail ? item.label : undefined}
-                aria-current={active ? "page" : undefined}
-                data-nav={item.key}
-                className={cx(
-                  "group relative flex min-h-11 items-center gap-3 rounded-xl px-3 text-[0.93rem] transition-colors",
-                  active ? "font-semibold text-gild" : "font-medium text-ash hover:bg-bone/4 hover:text-bone",
-                )}
-              >
-                {active && (
-                  <motion.span
-                    layoutId={onNavigate ? "nav-active-overlay" : "nav-active"}
-                    className="absolute inset-0 rounded-xl bg-gild/[0.07] ring-1 ring-gild/20 ring-inset"
-                    transition={sidebarSpring}
-                  />
-                )}
-                <span className={cx("relative grid w-6 shrink-0 place-items-center", active && "text-gild")}>
-                  <Icon />
-                </span>
-                <span className="sb-label relative truncate">{item.label}</span>
-              </Link>
-            </RailTooltip>
-          </li>
-        );
-      })}
-    </ul>
+    <div className="flex flex-col gap-1">
+      {groups.map(({ g, list }, gi) => (
+        <div key={g} role="group" aria-labelledby={g === "launch" ? undefined : `nav-group-${g}`} aria-label={g === "launch" ? copy.nav.groups.launch : undefined}>
+          {g !== "launch" && (
+            <p
+              id={`nav-group-${g}`}
+              className={cx("nav-group relative flex h-8 items-end px-3 pb-1.5 font-mono text-[0.64rem] tracking-[0.16em] text-ash uppercase", gi > 0 && "mt-2")}
+            >
+              <span className="sb-label">{copy.nav.groups[g]}</span>
+              <span className="nav-group-rule absolute inset-x-3 bottom-3 h-px bg-seam" aria-hidden />
+            </p>
+          )}
+          <ul className="flex flex-col gap-0.5">
+            {list.map((item) => {
+              const active = isActive(pathname, item.href);
+              const Icon = item.icon;
+              return (
+                <li key={item.key}>
+                  <RailTooltip label={item.soon ? `${item.label} · ${copy.nav.soon}` : item.label} enabled={rail}>
+                    <Link
+                      href={item.href}
+                      onClick={onNavigate}
+                      aria-label={rail ? (item.soon ? `${item.label} ${copy.nav.soon}` : item.label) : undefined}
+                      aria-current={active ? "page" : undefined}
+                      data-nav={item.key}
+                      data-soon={item.soon ? "true" : undefined}
+                      className={cx(
+                        "group relative flex min-h-10 items-center gap-3 rounded-xl px-3 text-[0.92rem] transition-colors",
+                        active
+                          ? "font-semibold text-gild"
+                          : item.soon
+                            ? "font-medium text-ash/80 hover:bg-bone/4 hover:text-bone"
+                            : "font-medium text-ash hover:bg-bone/4 hover:text-bone",
+                      )}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId={onNavigate ? "nav-active-overlay" : "nav-active"}
+                          className="absolute inset-0 rounded-xl bg-gild/[0.07] ring-1 ring-gild/20 ring-inset"
+                          transition={sidebarSpring}
+                        />
+                      )}
+                      <span className={cx("relative grid w-6 shrink-0 place-items-center", active && "text-gild")}>
+                        <Icon />
+                        {item.soon && <span className="nav-soon-dot absolute -top-0.5 -right-0.5 size-1.5 rounded-full bg-lamp/80" aria-hidden />}
+                      </span>
+                      <span className="sb-label relative truncate">{item.label}</span>
+                      {item.soon && (
+                        <span
+                          className="sb-label relative ml-auto rounded-full border border-seam bg-bone/[0.03] px-2 font-mono text-[0.6rem] leading-[1.15rem] tracking-[0.12em] text-ash uppercase"
+                        >
+                          {copy.nav.soon}
+                        </span>
+                      )}
+                    </Link>
+                  </RailTooltip>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -95,24 +124,26 @@ export function Sidebar({
       <nav className="flex-1 px-3.5 py-2">
         <NavList items={items} rail={rail} />
       </nav>
-      <div className="mx-3.5 mb-3 flex flex-col gap-0.5 rounded-2xl border border-seam bg-pelt p-1.5">
-        <SoundToggle />
-        <ReplayIntroButton />
-        <XLink />
-        <RailTooltip label={`${collapsed || !isDesktop ? copy.shell.expand : copy.shell.collapse} · [`} enabled>
+      <div className="sb-controls mx-3.5 mb-3 flex gap-1 rounded-2xl border border-seam bg-pelt p-1.5">
+        <RailTooltip label={copy.shell.sound} enabled={rail} className="min-w-0 flex-1">
+          <SoundToggle compact className="justify-center px-0" />
+        </RailTooltip>
+        <RailTooltip label={copy.shell.replayIntro} enabled={rail} className="min-w-0 flex-1">
+          <ReplayIntroButton compact className="justify-center px-0" />
+        </RailTooltip>
+        <XLink className="min-w-0 flex-1 justify-center px-0" compact />
+        <RailTooltip label={`${collapsed || !isDesktop ? copy.shell.expand : copy.shell.collapse} · [`} enabled={rail} className="min-w-0 flex-1">
           <button
             type="button"
             onClick={onToggle}
             data-testid="sidebar-toggle"
+            title={`${collapsed || !isDesktop ? copy.shell.expand : copy.shell.collapse} · [`}
             aria-label={collapsed || !isDesktop ? copy.shell.expand : copy.shell.collapse}
             aria-keyshortcuts="["
             aria-expanded={isDesktop ? !collapsed : false}
-            className="flex min-h-11 w-full items-center gap-3 rounded-xl px-2 text-[0.9rem] font-medium text-ash hover:bg-bone/5 hover:text-bone"
+            className="flex min-h-11 w-full items-center justify-center rounded-xl text-ash transition-colors hover:bg-bone/5 hover:text-bone"
           >
-            <span className="grid w-6 shrink-0 place-items-center">
-              {collapsed || !isDesktop ? <IconChevronRight /> : <IconChevronLeft />}
-            </span>
-            <span className="sb-label truncate">{copy.shell.collapse}</span>
+            {collapsed || !isDesktop ? <IconChevronRight /> : <IconChevronLeft />}
           </button>
         </RailTooltip>
       </div>

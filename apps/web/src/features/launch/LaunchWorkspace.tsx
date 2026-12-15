@@ -65,7 +65,7 @@ function LaunchLive({ a }: { a: Live }) {
   const t = valueOf(terms.data);
   return (
     <>
-      <div className="grid gap-6 lg:grid-cols-[1.25fr_1fr]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-start">
         <section className="card flex flex-col gap-5 p-5 md:p-6" aria-labelledby="launch-form">
           <h2 id="launch-form" className="font-display text-2xl text-bone">
             {c.form.title}

@@ -562,3 +562,62 @@ html[data-intro="on"] .hero-reveal {
   transform: translateY(28px) scale(0.985);
   opacity: 0;
 }
+
+/* Sidebar groups and controls: labelled groups and a row of icon controls when expanded; hairlines between
+   groups, a dot on parts that are not live yet, and a column of controls on the rail. */
+.nav-group-rule,
+.nav-soon-dot {
+  opacity: 0;
+  transition: opacity 0.18s var(--ease-hold);
+}
+.sb-controls > div:empty {
+  display: none;
+}
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .sidebar .nav-group-rule,
+  .sidebar .nav-soon-dot {
+    opacity: 1;
+  }
+  .sidebar .sb-controls {
+    flex-direction: column;
+  }
+}
+@media (min-width: 1024px) {
+  html[data-sidebar="collapsed"] .sidebar .nav-group-rule,
+  html[data-sidebar="collapsed"] .sidebar .nav-soon-dot {
+    opacity: 1;
+  }
+  html[data-sidebar="collapsed"] .sidebar .sb-controls {
+    flex-direction: column;
+  }
+}
+
+/* Flow connectors on the product previews: a lime dashed seam that drifts toward the next step. */
+@keyframes flow-drift {
+  to {
+    background-position: 24px 0, 0 0;
+  }
+}
+@keyframes flow-drift-v {
+  to {
+    background-position: 0 24px, 0 0;
+  }
+}
+.flow-link-h {
+  height: 2px;
+  margin-top: -1px;
+  background:
+    repeating-linear-gradient(90deg, color-mix(in oklab, var(--color-gild) 85%, transparent) 0 6px, transparent 6px 12px) 0 0 / 24px 2px,
+    linear-gradient(90deg, transparent, color-mix(in oklab, var(--color-gild) 12%, transparent));
+  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  animation: flow-drift 1.4s linear infinite;
+}
+.flow-link-v {
+  width: 2px;
+  margin-left: -1px;
+  background:
+    repeating-linear-gradient(180deg, color-mix(in oklab, var(--color-gild) 85%, transparent) 0 6px, transparent 6px 12px) 0 0 / 2px 24px,
+    linear-gradient(180deg, transparent, color-mix(in oklab, var(--color-gild) 12%, transparent));
+  mask-image: linear-gradient(180deg, transparent, #000 15%, #000 85%, transparent);
+  animation: flow-drift-v 1.4s linear infinite;
+}

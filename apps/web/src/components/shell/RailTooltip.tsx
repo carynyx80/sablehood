@@ -4,7 +4,7 @@ import { useCallback, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 /** Tooltip for the icon rail. Positioned with fixed coordinates so the rail's overflow does not clip it. */
-export function RailTooltip({ label, enabled, children }: { label: string; enabled: boolean; children: ReactNode }) {
+export function RailTooltip({ label, enabled, children, className }: { label: string; enabled: boolean; children: ReactNode; className?: string }) {
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const show = useCallback(
     (el: HTMLElement) => {
@@ -17,6 +17,7 @@ export function RailTooltip({ label, enabled, children }: { label: string; enabl
   const hide = useCallback(() => setPos(null), []);
   return (
     <div
+      className={className}
       onPointerEnter={(e) => show(e.currentTarget)}
       onPointerLeave={hide}
       onFocusCapture={(e) => show(e.currentTarget)}

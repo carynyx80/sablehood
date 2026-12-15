@@ -43,7 +43,7 @@ export function ReadStateLine({ result, loading, onRefresh, testId }: { result: 
       <Badge tone={tone} dot>
         {body}
       </Badge>
-      <Button size="sm" variant="ghost" onClick={onRefresh} disabled={loading} aria-label={c.read.refresh}>
+      <Button size="sm" variant="secondary" onClick={onRefresh} disabled={loading} aria-label={c.read.refresh} className="shrink-0">
         {c.read.refresh}
       </Button>
       {errors && errors.length > 0 && (

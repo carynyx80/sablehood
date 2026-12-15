@@ -6,13 +6,12 @@ test.beforeEach(async ({ page }) => {
 });
 onlyProjects(test, ["desktop-chromium", "pixel-7"], "content checks run on two projects");
 
-test("landing shows the honest price board and the labelled simulation", async ({ page }) => {
+test("landing leads with the launchpad and the product suite", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByTestId("sats-board-empty")).toBeVisible();
-  const toy = page.getByTestId("burn-toy");
-  await expect(toy).toContainText(/Simulation/);
-  await toy.getByRole("button", { name: /^Key 3\b/ }).click();
-  await expect(toy).toContainText(/1 of 16/);
+  await expect(page.getByTestId("home-launch-cta")).toBeVisible();
+  const suite = page.getByTestId("home-suite");
+  for (const key of ["launch", "vault", "bridge", "perps", "pool"]) await expect(suite.getByTestId(`suite-${key}`)).toBeVisible();
+  await expect(suite.getByTestId("suite-bridge")).toHaveAttribute("href", "/bridge");
 });
 
 test("spot desk refuses to quote without verified liquidity", async ({ page }) => {
@@ -35,12 +34,13 @@ test("scan validates input and degrades gracefully when the RPC is unreachable",
   await expect(verdict).toContainText(/unreachable/i);
 });
 
-test("contracts and status say nothing is deployed yet", async ({ page }) => {
+test("contracts and status say what is not deployed yet", async ({ page }) => {
+  // A stage-1 build: the stage 3 contracts are never in its deployment file, whether or not stage 1 is.
   await page.goto("/contracts");
-  await expect(page.getByText(/Not deployed on this network yet/).first()).toBeVisible();
+  await expect(page.getByText(/Not deployed/).first()).toBeVisible();
   await page.goto("/status");
   await expect(page.getByTestId("rpc-health")).toBeVisible();
-  await expect(page.getByText(/Not deployed on this network yet/).first()).toBeVisible();
+  await expect(page.getByText(/Not deployed on this network yet|Stage 3: 0 of 5 deployed/).first()).toBeVisible();
 });
 
 test("answers state plainly that the bridge is custodial", async ({ page }) => {

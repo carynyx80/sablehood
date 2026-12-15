@@ -38,8 +38,8 @@ export default function ContractsPage() {
                 {group.names.map((name) => {
                   const d = deployment?.contracts[name];
                   return (
-                    <li key={name} className="flex flex-col gap-1 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
-                      <span className="font-mono text-sm text-bone">{name}</span>
+                    <li key={name} className="flex min-h-14 flex-col justify-center gap-1 px-5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+                      <span className="min-w-0 truncate font-mono text-sm text-bone">{name}</span>
                       {d ? (
                         <span className="flex items-center gap-1">
                           <a
@@ -53,7 +53,9 @@ export default function ContractsPage() {
                           <CopyButton value={d.address} />
                         </span>
                       ) : (
-                        <span className="text-sm text-ash">{c.notDeployedCell}</span>
+                        <span>
+                          <Badge>{c.notDeployedCell}</Badge>
+                        </span>
                       )}
                     </li>
                   );
@@ -78,7 +80,7 @@ export default function ContractsPage() {
       </section>
 
       <section className="mt-12" aria-labelledby="who">
-        <h2 id="who" className="font-display text-3xl text-bone">
+        <h2 id="who" className="font-display text-[1.9rem] leading-tight text-bone md:text-[2.2rem]">
           {c.whoTitle}
         </h2>
         <p className="mt-2 mb-6 max-w-2xl text-ash">{c.whoNote}</p>
@@ -86,10 +88,31 @@ export default function ContractsPage() {
       </section>
 
       <section className="mt-12" aria-labelledby="queue">
-        <h2 id="queue" className="font-display text-3xl text-bone">
+        <h2 id="queue" className="font-display text-[1.9rem] leading-tight text-bone md:text-[2.2rem]">
           {c.governorQueue}
         </h2>
-        {!deployment?.contracts.SableGovernor && <p className="mt-2 text-ash">{c.governorPending}</p>}
+        {deployment?.contracts.SableGovernor ? (
+          <div className="card mt-6 flex flex-col gap-4 p-5 md:flex-row md:items-center md:justify-between md:p-6">
+            <div className="min-w-0">
+              <p className="font-mono text-[0.7rem] tracking-[0.16em] text-ash uppercase">{c.governorAt}</p>
+              <p className="mt-1.5 max-w-2xl text-[0.94rem] leading-relaxed text-ash">{c.governorQueueNote}</p>
+            </div>
+            <span className="flex shrink-0 items-center gap-1">
+              <a
+                href={explorerAddressUrl(deployment.contracts.SableGovernor.address)}
+                target="_blank"
+                rel="noreferrer noopener"
+                title={c.openExplorer}
+                className="inline-flex min-h-11 items-center gap-1 font-mono text-sm text-gild"
+              >
+                {shortAddress(deployment.contracts.SableGovernor.address)} <IconExternal width={12} height={12} />
+              </a>
+              <CopyButton value={deployment.contracts.SableGovernor.address} />
+            </span>
+          </div>
+        ) : (
+          <p className="mt-2 text-ash">{c.governorPending}</p>
+        )}
       </section>
     </>
   );

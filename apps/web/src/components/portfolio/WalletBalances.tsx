@@ -6,8 +6,8 @@ import { activeChainConfig } from "@/lib/chains";
 import { formatUnits } from "@/lib/format";
 import { erc20Abi } from "@/lib/spot/quote";
 import { Callout } from "../ui/Callout";
+import { ConnectPrompt } from "../ui/ConnectPrompt";
 import { Skeleton } from "../ui/Skeleton";
-import { WalletButton } from "../shell/WalletButton";
 
 // Only verified token addresses are read (V2); decimals always come from the chain.
 const verified = (TOKENS[activeChainConfig.id] ?? []).filter((t) => t.address.verified);
@@ -26,10 +26,7 @@ export function WalletBalances() {
 
   if (!isConnected) {
     return (
-      <div className="card flex flex-col items-start gap-4 p-6">
-        <p className="text-ash">{copy.portfolio.connect}</p>
-        <WalletButton />
-      </div>
+      <ConnectPrompt>{copy.portfolio.connect}</ConnectPrompt>
     );
   }
   return (

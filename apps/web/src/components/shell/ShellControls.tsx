@@ -21,6 +21,7 @@ export function SoundToggle({ compact, className }: { compact?: boolean; classNa
       aria-pressed={on}
       aria-label={on ? copy.shell.soundOn : copy.shell.soundOff}
       data-testid="sound-toggle"
+      title={compact ? (on ? copy.shell.soundOn : copy.shell.soundOff) : undefined}
       className={cx(row, className)}
     >
       <span className="grid w-6 shrink-0 place-items-center">{on ? <IconSoundOn /> : <IconSoundOff />}</span>
@@ -41,6 +42,7 @@ export function ReplayIntroButton({ compact, className, onDone }: { compact?: bo
         if (requestIntroReplay(pathname)) router.push("/");
       }}
       aria-label={copy.shell.replayIntro}
+      title={compact ? copy.shell.replayIntro : undefined}
       className={cx(row, className)}
     >
       <span className="grid w-6 shrink-0 place-items-center">
@@ -51,14 +53,14 @@ export function ReplayIntroButton({ compact, className, onDone }: { compact?: bo
   );
 }
 
-export function XLink({ className }: { className?: string }) {
+export function XLink({ className, compact }: { className?: string; compact?: boolean }) {
   if (!brand.links.x) return null;
   return (
     <a href={brand.links.x} target="_blank" rel="noreferrer noopener" aria-label="X" className={cx(row, className)}>
       <span className="grid w-6 shrink-0 place-items-center">
         <IconX width={16} height={16} />
       </span>
-      <span className="sb-label truncate">X</span>
+      <span className={cx("sb-label truncate", compact && "sr-only")}>X</span>
     </a>
   );
 }

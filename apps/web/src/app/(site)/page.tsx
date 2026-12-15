@@ -75,7 +75,7 @@ export default function Home() {
         <dl className="grid overflow-hidden rounded-[20px] border border-seam bg-pelt/70 backdrop-blur sm:grid-cols-3 sm:divide-x sm:divide-seam max-sm:divide-y max-sm:divide-seam">
           {H.facts.map((f, i) => (
             <div key={f.label} className="relative flex flex-col px-6 py-7 md:px-8 md:py-9">
-              <span className="absolute top-4 right-5 font-mono text-[0.66rem] tracking-[0.14em] text-ash/70" aria-hidden>
+              <span className="absolute top-4 right-5 font-mono text-[0.66rem] tracking-[0.14em] text-ash" aria-hidden>
                 {String(i + 1).padStart(2, "0")}
               </span>
               <dt className="order-2 mt-3 max-w-[18rem] text-sm leading-snug text-ash">{f.label}</dt>
@@ -94,7 +94,7 @@ export default function Home() {
             return (
               <li key={p.key} className={suiteLayout[i]}>
                 <Link
-                  href={live ? p.href : p.docsHref}
+                  href={p.href}
                   data-testid={`suite-${p.key}`}
                   className={cx(
                     "card group relative flex h-full flex-col gap-4 overflow-hidden p-6",

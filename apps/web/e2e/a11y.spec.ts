@@ -1,11 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { STAGE1_ROUTES, skipIntro, onlyProjects } from "./helpers";
+import { PREVIEW_ROUTES, STAGE1_ROUTES, skipIntro, onlyProjects } from "./helpers";
 
 // Zero serious or critical axe violations on every stage-1 route, plus a doc and a guide.
 onlyProjects(test, ["desktop-chromium", "pixel-7"], "chromium desktop and phone");
 
-for (const route of [...STAGE1_ROUTES, "/docs/trust", "/guides/open-a-vault", "/does-not-exist"]) {
+for (const route of [...STAGE1_ROUTES, ...PREVIEW_ROUTES, "/docs/trust", "/guides/open-a-vault", "/does-not-exist"]) {
   test(`axe: ${route}`, async ({ page }) => {
     await skipIntro(page);
     await page.goto(route);

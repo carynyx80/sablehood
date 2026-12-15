@@ -7,12 +7,24 @@ import { SourceTag } from "@/components/ui/SourceTag";
 import { activeChainConfig } from "@/lib/chains";
 import { formatUnits } from "@/lib/format";
 import type { LaunchpadAvailability } from "@/lib/launch/availability";
+import { PRICE_EXTRA_DECIMALS, toSignificant } from "@/lib/launch/math";
 
 const c = launchCopy;
 
-/** ETH amount (18 decimals) for display, truncated. */
-export function eth(v: bigint, maxFraction = 6): string {
-  return `${formatUnits(v, 18, { maxFraction })} ETH`;
+/** Units of an asset, as read from chain (never assumed). */
+export interface Unit {
+  symbol: string;
+  decimals: number;
+}
+
+/** An amount of `unit` for display, truncated to `maxFraction` places. */
+export function amount(v: bigint, unit: Unit, maxFraction = 6): string {
+  return `${formatUnits(v, unit.decimals, { maxFraction })} ${unit.symbol}`;
+}
+
+/** A price from math.spotPriceX18, in `unit` per whole token, to four significant digits. */
+export function price(vX18: bigint, unit: Unit): string {
+  return `${toSignificant(vX18, unit.decimals + PRICE_EXTRA_DECIMALS, 4)} ${unit.symbol}`;
 }
 
 /** Whole tokens for display. */
@@ -79,6 +91,7 @@ function PonsAddresses({ pons }: { pons: PonsDeployment }) {
   const rows = [
     { label: "PonsV2LaunchFactory", s: pons.factory },
     { label: "PonsV2LaunchAndBuy", s: pons.launchAndBuy },
+    { label: c.terms.pairAsset, s: pons.btcPair },
   ];
   return (
     <div>

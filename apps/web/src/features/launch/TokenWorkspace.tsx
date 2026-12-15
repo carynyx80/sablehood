@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { isAddress, zeroAddress, type Abi } from "viem";
+import { isAddress, type Abi } from "viem";
 import { useAccount } from "wagmi";
 import { LAUNCH_DEFAULTS, launchCopy, perpsCopy } from "@/config";
 import { IconExternal } from "@/components/icons";
@@ -16,14 +16,14 @@ import { Field, ReadStatus, Stat } from "@/features/trade/parts";
 import { explorerAddressUrl } from "@/lib/chains";
 import type { Deployment } from "@/lib/deployments";
 import { parseUnits, shortAddress } from "@/lib/format";
-import { ponsCurveAbi, ponsTokenAbi } from "@/lib/launch/abi";
+import { erc20Abi, ponsCurveAbi, ponsTokenAbi } from "@/lib/launch/abi";
 import { ponsTokenUrl, type LaunchpadAvailability } from "@/lib/launch/availability";
 import { quoteBuy, quoteSell, withTolerance } from "@/lib/launch/math";
 import { percentToBps } from "@/lib/launch/params";
 import { readTokenView, type LaunchAddresses, type TokenView } from "@/lib/launch/reads";
 import { canSign, useDualRead, valueOf } from "@/lib/perps/hooks";
 import { availabilityFor } from "./LaunchWorkspace";
-import { eth, Monogram, PhaseBadge, pct, ProgressBar, RiskNote, tokens, Unavailable } from "./parts";
+import { amount, Monogram, PhaseBadge, pct, price, ProgressBar, RiskNote, tokens, Unavailable } from "./parts";
 import { useLaunchTx } from "./useLaunchTx";
 
 const c = launchCopy;
@@ -56,15 +56,15 @@ function NotListed() {
 
 function TokenLive({ a, token }: { a: Live; token: Address }) {
   const { address } = useAccount();
-  const addrs: LaunchAddresses = { factory: a.factory, launchAndBuy: a.launchAndBuy, registry: a.registry };
+  const addrs: LaunchAddresses = { factory: a.factory, launchAndBuy: a.launchAndBuy, btc: a.btc, registry: a.registry };
   const snap = useDualRead(["launch-token", a.registry, token, address ?? ""], (cl, b) => readTokenView(cl, addrs, token, address ?? null, b));
   const v = valueOf(snap.data);
   if (!v) return <ReadStatus r={snap.data} testId="token-read" />;
   if (!v.listed || !v.card) return <NotListed />;
   const card = v.card;
   const cv = card.curve;
-  const ponsUrl = ponsTokenUrl(a.tokenPageBase, token);
-  const native = card.pairToken === zeroAddress;
+  const ponsUrl = a.tokenPageBase ? ponsTokenUrl(a.tokenPageBase, token) : null;
+  const q = card.quote;
 
   return (
     <>
@@ -91,15 +91,14 @@ function TokenLive({ a, token }: { a: Live; token: Address }) {
               </span>
             </div>
             <ProgressBar bps={cv.progressBps} label={c.token.progress} testId="token-progress-bar" />
-            {native && (
-              <p className="font-mono text-xs text-ash tnum">
-                {c.token.raised} {eth(cv.realQuoteReserve, 4)} {c.token.of} {eth(cv.graduationThreshold, 4)}
-              </p>
-            )}
+            <p className="font-mono text-xs text-ash tnum" data-testid="token-raised">
+              {c.token.raised} {amount(cv.realQuoteReserve, q, q.decimals)} {c.token.of} {amount(cv.graduationThreshold, q, q.decimals)}
+            </p>
           </div>
 
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-            {native && <Stat label={c.token.price} value={eth(card.price, 12)} sub={c.token.priceNote} testId="token-price" />}
+            <Stat label={c.token.price} value={price(card.priceX18, q)} sub={c.token.priceNote} testId="token-price" />
+            <Stat label={c.terms.pairAsset} value={q.symbol} sub={c.terms.pairDecimals(q.decimals)} />
             <Stat label={c.token.sold} value={tokens(cv.launchSupply - cv.reservedTokens - cv.sellableTokens, card.decimals, undefined, 0)} />
             <Stat label={c.token.supply} value={tokens(cv.launchSupply, card.decimals, undefined, 0)} />
             <Stat label={c.token.fee} value={pct(cv.feeBps)} />
@@ -112,9 +111,11 @@ function TokenLive({ a, token }: { a: Live; token: Address }) {
           {v.curveAddress && <AddressRow label={c.token.curve} value={v.curveAddress} />}
 
           <div className="flex flex-wrap gap-3">
-            <a href={ponsUrl} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1.5 text-gild underline underline-offset-2" data-testid="token-pons-link">
-              {c.token.viewOnPons} <IconExternal width={14} height={14} />
-            </a>
+            {ponsUrl && (
+              <a href={ponsUrl} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1.5 text-gild underline underline-offset-2" data-testid="token-pons-link">
+                {c.token.viewOnPons} <IconExternal width={14} height={14} />
+              </a>
+            )}
             <a href={explorerAddressUrl(token)} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1.5 text-ash underline underline-offset-2 hover:text-bone">
               {c.token.explorer} <IconExternal width={14} height={14} />
             </a>
@@ -132,8 +133,6 @@ function TokenLive({ a, token }: { a: Live; token: Address }) {
             <Callout tone="warn">{c.token.graduating}</Callout>
           ) : card.phase === 3 ? (
             <Callout tone="warn">{c.token.rescued}</Callout>
-          ) : !native ? (
-            <Callout>{c.trade.nativeOnly}</Callout>
           ) : !address ? (
             <div className="flex flex-col items-start gap-3">
               <p className="text-ash">{c.trade.connect}</p>
@@ -193,7 +192,8 @@ function TradePanel({ v, curve, token, owner, signOk }: { v: TokenView; curve: A
   const [side, setSide] = useState<"buy" | "sell">("buy");
   const [amountIn, setAmountIn] = useState("");
   const [tolPct, setTolPct] = useState(String(LAUNCH_DEFAULTS.toleranceBps / 100));
-  const decimals = side === "buy" ? 18 : card.decimals;
+  const q = card.quote;
+  const decimals = side === "buy" ? q.decimals : card.decimals;
   const amt = amountIn.trim() === "" ? null : parseUnits(amountIn, decimals);
   const tol = percentToBps(tolPct);
   const tolOk = tol !== null && tol <= LAUNCH_DEFAULTS.maxToleranceBps;
@@ -202,20 +202,27 @@ function TradePanel({ v, curve, token, owner, signOk }: { v: TokenView; curve: A
 
   const buyQ = side === "buy" && amt && amt > 0n ? quoteBuy(cv, amt, acct.snipeBps) : null;
   const sellQ = side === "sell" && amt && amt > 0n ? quoteSell(cv, amt) : null;
-  const balance = side === "buy" ? acct.eth : acct.tokens;
+  const balance = side === "buy" ? acct.quote : acct.tokens;
   const overBalance = amt !== null && amt > balance;
-  const needsApproval = side === "sell" && amt !== null && amt > 0n && acct.allowance < amt;
+  // A buy against an ERC-20 quote asset (the BTC token) is pulled by the curve: approve it, then buy with no value.
+  // A sell is always pulled by the curve: approve the launch token first.
+  const needsApproval =
+    amt !== null && amt > 0n && (side === "sell" ? acct.allowance < amt : !q.native && acct.quoteAllowance < amt);
   const can = signOk && busy === null && tolOk && amt !== null && amt > 0n && !overBalance && (side === "buy" ? !buyClosed : !sellClosed);
 
   async function submit() {
     if (!can || tol === null || amt === null) return;
     if (side === "buy" && buyQ) {
+      if (needsApproval) {
+        await send(c.tx.approve(q.symbol), { address: q.token, abi: erc20Abi as Abi, functionName: "approve", args: [curve, amt] });
+        return;
+      }
       const r = await send(c.tx.buy(card.symbol), {
         address: curve,
         abi: ponsCurveAbi as Abi,
         functionName: "buy",
         args: [amt, withTolerance(buyQ.tokensOut, BigInt(tol)), owner],
-        value: amt,
+        ...(q.native ? { value: amt } : {}),
       });
       if (r.ok) setAmountIn("");
     } else if (side === "sell" && sellQ) {
@@ -258,28 +265,29 @@ function TradePanel({ v, curve, token, owner, signOk }: { v: TokenView; curve: A
       <Field
         id="trade-amount"
         label={side === "buy" ? c.trade.pay : c.trade.sellAmount}
-        help={`${c.trade.balance}: ${side === "buy" ? eth(acct.eth) : tokens(acct.tokens, card.decimals, card.symbol, 4)}`}
+        help={`${c.trade.balance}: ${side === "buy" ? amount(acct.quote, q, q.decimals) : tokens(acct.tokens, card.decimals, card.symbol, 4)}`}
         value={amountIn}
         onChange={setAmountIn}
         inputMode="decimal"
-        suffix={side === "buy" ? "ETH" : card.symbol}
+        suffix={side === "buy" ? q.symbol : card.symbol}
         testId="trade-amount"
       />
       <Field id="trade-tol" label={c.trade.slippage} help={c.trade.slippageHelp} value={tolPct} onChange={setTolPct} inputMode="decimal" suffix="%" />
       {side === "buy" && acct.snipeBps > 0n && <Callout tone="warn">{c.trade.snipe(pct(acct.snipeBps))}</Callout>}
+      {side === "buy" && needsApproval && <p className="text-xs text-ash">{c.trade.approveFirst(q.symbol)}</p>}
       <div className="rounded-xl border border-seam p-4" data-testid="trade-quote">
         {buyQ && tol !== null ? (
           <div className="grid grid-cols-2 gap-3">
             <Stat label={c.trade.estimate} value={tokens(buyQ.tokensOut, card.decimals, card.symbol, 2)} />
             <Stat label={c.trade.receive} value={tokens(withTolerance(buyQ.tokensOut, BigInt(tolOk ? tol : 0)), card.decimals, card.symbol, 2)} />
-            <Stat label={c.trade.fees} value={eth(buyQ.fees)} />
-            {buyQ.refund > 0n && <Stat label={c.trade.refund} value={eth(buyQ.refund)} tone="lamp" />}
+            <Stat label={c.trade.fees} value={amount(buyQ.fees, q, q.decimals)} />
+            {buyQ.refund > 0n && <Stat label={c.trade.refund} value={amount(buyQ.refund, q, q.decimals)} tone="lamp" />}
           </div>
         ) : sellQ && tol !== null ? (
           <div className="grid grid-cols-2 gap-3">
-            <Stat label={c.trade.estimate} value={eth(sellQ.quoteOut)} />
-            <Stat label={c.trade.receive} value={eth(withTolerance(sellQ.quoteOut, BigInt(tolOk ? tol : 0)))} />
-            <Stat label={c.trade.fees} value={eth(sellQ.fees)} />
+            <Stat label={c.trade.estimate} value={amount(sellQ.quoteOut, q, q.decimals)} />
+            <Stat label={c.trade.receive} value={amount(withTolerance(sellQ.quoteOut, BigInt(tolOk ? tol : 0)), q, q.decimals)} />
+            <Stat label={c.trade.fees} value={amount(sellQ.fees, q, q.decimals)} />
           </div>
         ) : (
           <p className="text-sm text-ash">{c.trade.noQuote}</p>
@@ -288,7 +296,7 @@ function TradePanel({ v, curve, token, owner, signOk }: { v: TokenView; curve: A
       {overBalance && <p className="text-sm text-ember">{c.form.errors.balance}</p>}
       {!signOk && <p className="text-xs text-ash">{perpsCopy.reads.signingOff}</p>}
       <Button variant="primary" size="lg" disabled={!can} onClick={() => void submit()} data-testid="trade-submit">
-        {busy ?? (side === "buy" ? c.trade.buy : needsApproval ? c.tx.approve(card.symbol) : c.trade.sell)}
+        {busy ?? (needsApproval ? c.tx.approve(side === "buy" ? q.symbol : card.symbol) : side === "buy" ? c.trade.buy : c.trade.sell)}
       </Button>
     </div>
   );

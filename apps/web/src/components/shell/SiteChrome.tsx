@@ -100,9 +100,9 @@ export function SiteFooter() {
             <XLink />
           </div>
         </div>
-        <FooterCol title={copy.nav.groups.launch} links={items.filter((i) => i.key === "launch")} />
-        <FooterCol title={copy.nav.groups.hold} links={items.filter((i) => ["vault", "spot", "portfolio", "trade", "pool", "bridge", "stake"].includes(i.key))} />
-        <FooterCol title={copy.nav.groups.verify} links={items.filter((i) => ["scan", "proof", "contracts", "status", "reserves"].includes(i.key))} />
+        <FooterCol title={copy.nav.groups.markets} links={items.filter((i) => i.group === "launch" || i.group === "markets")} />
+        <FooterCol title={copy.nav.groups.hold} links={items.filter((i) => i.group === "hold")} />
+        <FooterCol title={copy.nav.groups.verify} links={items.filter((i) => i.group === "verify")} />
         <FooterCol
           title={copy.nav.groups.learn}
           links={[
@@ -131,15 +131,18 @@ export function SiteFooter() {
   );
 }
 
-function FooterCol({ title, links }: { title: string; links: { key: string; href: string; label: string }[] }) {
+function FooterCol({ title, links }: { title: string; links: { key: string; href: string; label: string; soon?: boolean }[] }) {
   return (
     <div>
       <p className="mb-3 font-mono text-[0.68rem] tracking-[0.16em] text-ash uppercase">{title}</p>
       <ul className="flex flex-col">
         {links.map((l) => (
           <li key={l.key}>
-            <Link href={l.href} className="inline-flex min-h-11 items-center text-[0.95rem] font-medium text-bone transition-colors hover:text-gild md:min-h-9">
+            <Link href={l.href} className="inline-flex min-h-11 items-center gap-2 text-[0.95rem] font-medium text-bone transition-colors hover:text-gild md:min-h-9">
               {l.label}
+              {l.soon && (
+                <span className="rounded-full border border-seam px-1.5 font-mono text-[0.58rem] leading-4 tracking-[0.12em] text-ash uppercase">{copy.nav.soon}</span>
+              )}
             </Link>
           </li>
         ))}

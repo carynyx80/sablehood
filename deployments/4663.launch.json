@@ -1,0 +1,17 @@
+{
+  "chainId": 4663,
+  "gitCommit": "64b8d7c",
+  "params": {
+    "ponsFactory": "0x7eD598BcEf8bd9Edd8C97A195C6d13f40801EC7e",
+    "pairToken": "0xCEC185eB182c47d1bA1EFc84e6959e18cd620Be4",
+    "registrationWindowSeconds": 86400
+  },
+  "contracts": {
+    "LaunchRegistry": {
+      "address": "0xADF1562f67CC93C9C74f62d6185E1a93f458f436",
+      "txHash": "0xbfbd13e1369d6c29456b4bed81c273d3f4e9ac73964ba779f0ae0668dbd6b7c2",
+      "block": 138504324,
+      "deployer": "0x0B504A308Cf25fF150C79be4090656945C1b4323"
+    }
+  }
+}

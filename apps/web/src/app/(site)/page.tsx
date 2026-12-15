@@ -116,9 +116,9 @@ export default function Home() {
                   <span className={cx("relative leading-relaxed text-ash", feature ? "max-w-md text-[1.02rem]" : "text-sm")}>{p.line}</span>
                   <span
                     className={cx(
-                      "relative mt-auto inline-grid size-9 place-items-center self-start rounded-full border text-sm transition-colors",
+                      "relative inline-grid size-9 place-items-center self-start rounded-full border text-sm transition-colors",
                       live ? "border-gild/40 text-gild group-hover:bg-gild group-hover:text-on-accent" : "border-seam text-ash group-hover:border-gild/40 group-hover:text-gild",
-                      feature && "mt-6",
+                      feature ? "mt-4" : "mt-auto",
                     )}
                     aria-hidden
                   >
@@ -217,7 +217,7 @@ export default function Home() {
 /** Decorative curve for the launch card: a shape, no axes or values. */
 function SuiteCurve() {
   return (
-    <svg viewBox="0 0 400 220" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 top-20 h-[34%] w-full opacity-80" aria-hidden>
+    <svg viewBox="0 0 400 220" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 top-16 h-[36%] w-full opacity-90" aria-hidden>
       <defs>
         <linearGradient id="suite-area" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="var(--color-gild)" stopOpacity=".18" />

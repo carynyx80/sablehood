@@ -1,6 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Logo mark">
-  <path d="M17 58V25a15 15 0 0 1 30 0v33z" fill="#1c1c22" stroke="#ece6da" stroke-opacity=".28" stroke-width="1.5" stroke-linejoin="round"/>
-  <path d="M32 11.5V30M32 44.5V57" stroke="#e3b45f" stroke-width="2.2" stroke-linecap="round"/>
-  <circle cx="32" cy="34.6" r="2.6" fill="#e3b45f"/>
-  <path d="M30.7 36.2 29.9 41.6h4.2l-.8-5.4z" fill="#e3b45f"/>
+  <defs>
+    <linearGradient id="i-arch" x1="18" y1="10" x2="48" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8f84ff"/>
+      <stop offset=".55" stop-color="#5747e6"/>
+      <stop offset="1" stop-color="#3a2cc4"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#f1efff"/>
+  <circle cx="46" cy="17" r="8" fill="#ffc8ae"/>
+  <path d="M16 56V29a16 16 0 0 1 32 0v27z" fill="url(#i-arch)"/>
+  <path d="M32 17V30M32 43V56" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="32" cy="35" r="3.6" fill="#fff"/>
+  <path d="M30.3 36.6 29.3 42.6h5.4l-1-6z" fill="#fff"/>
 </svg>

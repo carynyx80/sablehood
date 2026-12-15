@@ -196,7 +196,7 @@ export function SpotDesk() {
             <p className="mt-5 text-xs tracking-[0.12em] text-ash uppercase">{copy.spot.pending}</p>
             <ul className="mt-2 flex flex-col gap-2">
               {desk.blockers.map((b) => (
-                <li key={b.code} className="flex items-start justify-between gap-3 rounded-xl border border-seam bg-stone px-4 py-3 text-sm">
+                <li key={b.code} className="flex items-start justify-between gap-3 rounded-xl border border-transparent bg-stone/70 px-4 py-3 text-sm">
                   <span className="text-bone/90">{copy.spot.blockers[b.code]}</span>
                   <span className="shrink-0 font-mono text-xs text-lamp">{b.vItems.join(" · ")}</span>
                 </li>
@@ -242,7 +242,7 @@ function TokenField({
 }) {
   const id = `field-${label.replace(/\s+/g, "-").toLowerCase()}`;
   return (
-    <div className="rounded-2xl border border-seam bg-stone p-4">
+    <div className="rounded-2xl border border-transparent bg-stone/70 p-4">
       <label htmlFor={id} className="text-xs text-ash">
         {label}
       </label>
@@ -256,7 +256,7 @@ function TokenField({
           readOnly={readOnly}
           disabled={disabled}
           onChange={(e) => onAmount?.(e.target.value.replace(/[^\d.]/g, ""))}
-          className="min-w-0 flex-1 bg-transparent font-mono text-2xl text-bone outline-none placeholder:text-[#8c877e80] disabled:cursor-not-allowed"
+          className="min-w-0 flex-1 bg-transparent font-display text-[1.9rem] text-bone outline-none placeholder:text-ash/50 disabled:cursor-not-allowed"
         />
         <select
           aria-label={`${label}: ${copy.spot.selectToken}`}
@@ -284,7 +284,7 @@ function SlippageSettings({ value, onChange }: { value: number; onChange: (bps: 
   const current = checkSlippage(value);
   const { min, max } = risk.spot.slippageBps;
   return (
-    <div className="mb-4 rounded-2xl border border-seam bg-stone p-4">
+    <div className="mb-4 rounded-2xl border border-transparent bg-stone/70 p-4">
       <p id="slip-label" className="text-sm text-bone">
         {copy.spot.slippage}
       </p>
@@ -301,7 +301,7 @@ function SlippageSettings({ value, onChange }: { value: number; onChange: (bps: 
             }}
             className={cx(
               "h-11 rounded-xl border px-3.5 text-sm tnum sm:h-9",
-              value === p && !custom ? "border-gild bg-[#e3b45f18] text-bone" : "border-seam text-ash hover:text-bone",
+              value === p && !custom ? "border-gild bg-gild/9 text-bone" : "border-seam text-ash hover:text-bone",
             )}
           >
             {formatBps(p)}

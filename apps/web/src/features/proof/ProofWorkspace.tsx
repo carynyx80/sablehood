@@ -36,7 +36,7 @@ export function ProofWorkspace({ deployment }: ProofWorkspaceProps) {
   const [initial, setInitial] = useState<SignatureInput | null>(null);
   const verifier = addresses.WotsVerifier ?? null;
   return (
-    <div className="grid gap-6" data-testid="proof-live">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6" data-testid="proof-live">
       <VectorsPanel
         verifier={verifier}
         sources={sources}

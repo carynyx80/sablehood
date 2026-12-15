@@ -9,20 +9,21 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-gild text-sable hover:bg-[#ecc272] shadow-[0_0_0_1px_#e3b45f,0_10px_30px_-12px_#e3b45f80]",
-  secondary: "bg-stone text-bone border border-seam hover:border-[#ffffff2a] hover:bg-[#22222a]",
-  ghost: "text-bone hover:bg-[#ffffff0a]",
-  danger: "bg-ember text-sable hover:bg-[#ff7676]",
+  primary:
+    "bg-gild text-on-accent shadow-glow hover:bg-gild-deep hover:shadow-[0_14px_32px_-12px_var(--color-gild)] ring-1 ring-inset ring-on-accent/10",
+  secondary: "bg-pelt text-bone border border-seam shadow-soft hover:border-seam-strong hover:bg-sable",
+  ghost: "text-bone hover:bg-bone/5",
+  danger: "bg-ember text-on-accent shadow-[0_10px_24px_-12px_var(--color-ember)] hover:bg-ember/90",
 };
 const sizes: Record<Size, string> = {
-  sm: "h-11 sm:h-9 px-3 text-sm rounded-lg gap-1.5",
-  md: "h-11 px-4 text-[0.95rem] rounded-xl gap-2",
-  lg: "h-13 px-6 text-base rounded-2xl gap-2.5",
+  sm: "h-11 sm:h-9 px-3.5 text-sm rounded-full gap-1.5",
+  md: "h-11 px-5 text-[0.95rem] rounded-full gap-2",
+  lg: "h-13 px-7 text-base rounded-full gap-2.5",
 };
 
 export const buttonClass = (variant: Variant = "secondary", size: Size = "md", extra?: string) =>
   cx(
-    "inline-flex select-none items-center justify-center font-medium whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45",
+    "inline-flex select-none items-center justify-center font-semibold whitespace-nowrap transition-[background-color,border-color,box-shadow,color] duration-200 disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none",
     variants[variant],
     sizes[size],
     extra,

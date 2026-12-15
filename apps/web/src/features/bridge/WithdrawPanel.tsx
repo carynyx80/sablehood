@@ -20,7 +20,7 @@ import { ChainTxLink, ExplorerLinks, Field, GateNotice, TxStatus } from "./parts
 
 const w = bridgeCopy.withdraw;
 const SYM = brand.satsToken.symbol;
-const inputClass = "min-h-11 w-full min-w-0 rounded-lg border border-seam bg-pelt px-3 font-mono text-sm text-bone";
+const inputClass = "field h-11 px-3 font-mono text-sm";
 
 export function WithdrawPanel({
   addrs,
@@ -94,7 +94,7 @@ export function WithdrawPanel({
                       role="radio"
                       aria-checked={unit === u}
                       onClick={() => setUnit(u)}
-                      className={cx("min-h-11 rounded-lg px-3 text-xs sm:min-h-8", unit === u ? "bg-gild text-sable" : "bg-stone text-ash")}
+                      className={cx("min-h-11 rounded-lg px-3 text-xs sm:min-h-8", unit === u ? "bg-gild text-on-accent" : "bg-stone text-ash")}
                     >
                       {u === "sats" ? w.unitSats : w.unitBtc}
                     </button>
@@ -222,7 +222,7 @@ function WithdrawalList({ list, overview, chainTime }: { list: WithdrawalView[];
               },
             ];
             return (
-              <li key={String(x.id)} className="rounded-xl border border-seam bg-stone p-4" data-testid="withdrawal-item" data-state={overdue ? "overdue" : x.state}>
+              <li key={String(x.id)} className="rounded-xl border border-transparent bg-stone/70 p-4" data-testid="withdrawal-item" data-state={overdue ? "overdue" : x.state}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-base text-bone tnum">
                     #{String(x.id)} · {formatSats(x.sats)}

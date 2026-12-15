@@ -57,10 +57,10 @@ export function OrdersPanel({ a, t, account, signOk }: { a: PerpsAddresses; t: T
             const inverse = m?.inverse ?? false;
             const expired = o.outcome.state === "pending" && t.blockTimestamp > o.requestTime + t.globals.maxExecutionDelaySec;
             return (
-              <li key={o.id.toString()} className="rounded-2xl border border-seam bg-stone p-4" data-testid={`order-${o.id}`} data-state={o.outcome.state}>
+              <li key={o.id.toString()} className="rounded-2xl border border-transparent bg-stone/70 p-4" data-testid={`order-${o.id}`} data-state={o.outcome.state}>
                 <div className="mb-3 flex flex-wrap items-center gap-2">
                   <span className="font-mono text-sm text-ash tnum">#{o.id.toString()}</span>
-                  <span className="font-mono text-bone">{m?.name ?? o.market}</span>
+                  <span className="font-semibold text-bone">{m?.name ?? o.market}</span>
                   <Badge tone={o.isLong ? "rise" : "ember"}>{o.isLong ? perpsCopy.ticket.long : perpsCopy.ticket.short}</Badge>
                   <Badge>{o.kind === 0 ? c.increase : c.decrease}</Badge>
                   <span className="font-mono text-xs text-ash tnum">

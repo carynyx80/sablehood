@@ -179,7 +179,7 @@ function StakeHistory({ s, hasBuyback }: { s: StakeSnapshot; hasBuyback: boolean
       ) : (
         <ul className="flex flex-col gap-2" data-testid="stake-distributions">
           {s.distributions.map((d) => (
-            <li key={d.tx} className="flex justify-between gap-2 font-mono text-sm tnum">
+            <li key={d.tx} className="flex justify-between gap-2 text-sm tnum">
               <span className="text-bone">{formatSats(d.amount)}</span>
               <span className="text-ash">#{formatInteger(d.blockNumber)}</span>
             </li>
@@ -195,7 +195,7 @@ function StakeHistory({ s, hasBuyback }: { s: StakeSnapshot; hasBuyback: boolean
         ) : (
           <ul className="flex flex-col gap-2">
             {s.buybacks.map((b) => (
-              <li key={b.tx} className="flex justify-between gap-2 font-mono text-sm tnum">
+              <li key={b.tx} className="flex justify-between gap-2 text-sm tnum">
                 <span className="text-bone">
                   {formatSats(b.satsIn)} → {formatUnits(b.burned, s.tokenDecimals, { maxFraction: 4 })} {s.tokenSymbol} {c.burned}
                 </span>

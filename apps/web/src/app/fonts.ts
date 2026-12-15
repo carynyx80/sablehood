@@ -1,17 +1,25 @@
 import localFont from "next/font/local";
-import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 
-// Instrument Serif (OFL-1.1, see src/fonts/InstrumentSerif-OFL.txt), self-hosted so builds need no font CDN.
-export const instrument = localFont({
+// Self-hosted so builds need no font CDN. Licences: src/fonts/*-OFL.txt (SIL Open Font License 1.1).
+// Display: Fraunces (variable: optical size + weight), a soft, airy serif for headlines and figures.
+export const fraunces = localFont({
   src: [
-    { path: "../fonts/InstrumentSerif-Regular.woff2", weight: "400", style: "normal" },
-    { path: "../fonts/InstrumentSerif-Italic.woff2", weight: "400", style: "italic" },
+    { path: "../fonts/Fraunces-Variable.woff2", weight: "300 700", style: "normal" },
+    { path: "../fonts/Fraunces-Variable-Italic.woff2", weight: "300 700", style: "italic" },
   ],
-  variable: "--font-instrument",
+  variable: "--font-fraunces",
   display: "swap",
   fallback: ["Georgia", "serif"],
 });
 
-export const geistSans = GeistSans;
+// UI: Plus Jakarta Sans (variable weight), crisp and friendly at small sizes, with tabular figures.
+export const jakarta = localFont({
+  src: [{ path: "../fonts/PlusJakartaSans-Variable.woff2", weight: "200 800", style: "normal" }],
+  variable: "--font-jakarta",
+  display: "swap",
+  fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
+});
+
+// Mono: Geist Mono for hashes, addresses and code.
 export const geistMono = GeistMono;

@@ -34,7 +34,7 @@ export default function ContractsPage() {
                 </h2>
                 {!live && <Badge>{c.stageNotLive}</Badge>}
               </div>
-              <ul className="divide-y divide-[#ffffff12]">
+              <ul className="divide-y divide-seam">
                 {group.names.map((name) => {
                   const d = deployment?.contracts[name];
                   return (

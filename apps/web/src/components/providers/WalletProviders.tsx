@@ -1,7 +1,7 @@
 "use client";
 
 import "@rainbow-me/rainbowkit/styles.css";
-import { RainbowKitProvider, darkTheme } from "@rainbow-me/rainbowkit";
+import { RainbowKitProvider, lightTheme } from "@rainbow-me/rainbowkit";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { WagmiProvider } from "wagmi";
@@ -9,19 +9,19 @@ import { brand } from "@/config";
 import { activeChain } from "@/lib/viemChains";
 import { wagmiConfig } from "@/lib/wagmi";
 
-const theme = darkTheme({
+const theme = lightTheme({
   accentColor: brand.theme.gild,
-  accentColorForeground: brand.theme.sable,
-  borderRadius: "medium",
+  accentColorForeground: brand.theme.onAccent,
+  borderRadius: "large",
   overlayBlur: "small",
   fontStack: "system",
 });
 theme.colors.modalBackground = brand.theme.pelt;
-theme.colors.modalBorder = "#ffffff12";
-theme.colors.generalBorder = "#ffffff12";
+theme.colors.modalBorder = "var(--color-seam)";
+theme.colors.generalBorder = "var(--color-seam)";
 theme.colors.modalText = brand.theme.bone;
 theme.colors.modalTextSecondary = brand.theme.ash;
-theme.fonts.body = "var(--font-geist-sans), system-ui, sans-serif";
+theme.fonts.body = "var(--font-jakarta), system-ui, sans-serif";
 
 export function WalletProviders({ children }: { children: ReactNode }) {
   const [client] = useState(

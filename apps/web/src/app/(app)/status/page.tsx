@@ -76,7 +76,7 @@ export default function StatusPage() {
             </h2>
             <p className="mt-1 text-sm text-ash">{s.configNote}</p>
           </div>
-          <ul className="divide-y divide-[#ffffff12]">
+          <ul className="divide-y divide-seam">
             {rows.map((r) => (
               <li key={r.item} className="grid gap-2 px-5 py-3 md:grid-cols-[1.2fr_1fr_1.4fr] md:items-center">
                 <span className="text-sm text-bone">{r.item}</span>

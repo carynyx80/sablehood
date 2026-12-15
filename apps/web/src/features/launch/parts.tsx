@@ -49,7 +49,7 @@ export function HowItWorks() {
       <ol className="grid gap-4 md:grid-cols-3">
         {c.how.steps.map((s, i) => (
           <li key={s.title} className="flex flex-col gap-2">
-            <span className="grid size-7 place-items-center rounded-full border border-seam font-mono text-xs text-gild">{i + 1}</span>
+            <span className="grid size-10 place-items-center rounded-2xl bg-lilac font-display text-lg text-gild">{i + 1}</span>
             <p className="font-medium text-bone">{s.title}</p>
             <p className="text-sm leading-relaxed text-ash">{s.body}</p>
           </li>
@@ -121,8 +121,8 @@ export function Monogram({ symbol, size = "md" }: { symbol: string; size?: "md" 
       aria-hidden
       className={
         size === "lg"
-          ? "grid size-14 shrink-0 place-items-center rounded-2xl border border-seam bg-stone font-display text-xl text-gild"
-          : "grid size-10 shrink-0 place-items-center rounded-xl border border-seam bg-stone font-display text-base text-gild"
+          ? "grid size-14 shrink-0 place-items-center rounded-2xl border border-transparent bg-stone/70 font-display text-xl text-gild"
+          : "grid size-10 shrink-0 place-items-center rounded-xl border border-transparent bg-stone/70 font-display text-base text-gild"
       }
     >
       {letters}

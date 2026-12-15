@@ -85,7 +85,7 @@ export function RpcHealth() {
           <Callout tone="warn">{s.rpcOneOnly}</Callout>
         </div>
       )}
-      <ul className="divide-y divide-[#ffffff12]" aria-busy={probes === null}>
+      <ul className="divide-y divide-seam" aria-busy={probes === null}>
         {(probes ?? rpcEndpoints().map((e) => ({ ...e, ok: false, pending: true }) as Probe & { pending?: boolean })).map((p) => (
           <li key={p.url} className="grid gap-3 px-5 py-4 md:grid-cols-[1.4fr_repeat(4,1fr)] md:items-center">
             <div className="min-w-0">

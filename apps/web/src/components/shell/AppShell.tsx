@@ -66,7 +66,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="relative z-[1] flex min-h-dvh">
       <a
         href="#main"
-        className="sr-only z-[100] rounded-lg bg-gild px-4 py-2 text-sable focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        className="sr-only z-[100] rounded-lg bg-gild px-4 py-2 text-on-accent focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
         {copy.shell.skipToContent}
       </a>
@@ -74,10 +74,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       <SidebarOverlay items={items} open={overlay} onClose={() => setOverlay(false)} />
       <div className="flex min-w-0 flex-1 flex-col">
         <header
-          className="sticky top-0 z-50 border-b border-seam bg-sable/80 backdrop-blur-md"
+          className="sticky top-0 z-50 border-b border-seam bg-sable/70 backdrop-blur-xl"
           style={{ paddingTop: "var(--safe-top)" }}
         >
-          <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-2 px-3 sm:gap-3 sm:px-4 md:px-8">
+          <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-2 px-3 sm:gap-3 sm:px-4 md:h-[72px] md:px-8">
             <Link href="/" className="flex min-h-11 items-center md:hidden" aria-label={copy.shell.homeLink}>
               <Mark size={32} />
             </Link>
@@ -93,7 +93,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main
           id="main"
           tabIndex={-1}
-          className="mx-auto w-full max-w-[1280px] flex-1 px-4 pt-8 pb-[calc(var(--tabbar-h)+var(--safe-bottom)+32px)] outline-none md:px-8 md:pt-10 md:pb-20"
+          className="mx-auto w-full max-w-[1280px] flex-1 px-4 pt-8 pb-[calc(var(--tabbar-h)+var(--safe-bottom)+40px)] outline-none md:px-8 md:pt-12 md:pb-24"
         >
           {children}
         </main>

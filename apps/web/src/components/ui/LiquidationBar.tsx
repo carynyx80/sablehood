@@ -31,7 +31,7 @@ export function LiquidationBar({
         aria-valuenow={Math.round(d)}
         aria-valuetext={copy.components.liqDistance(formatBps(d))}
         aria-label={copy.components.liqDistance(formatBps(d))}
-        className="relative h-2 overflow-hidden rounded-full bg-stone"
+        className="relative h-2.5 overflow-hidden rounded-full bg-stone"
       >
         <motion.span
           className={cx("absolute inset-y-0 left-0 rounded-full", critical ? "bg-ember" : near ? "bg-lamp" : "bg-rise")}

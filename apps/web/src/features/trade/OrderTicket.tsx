@@ -93,8 +93,12 @@ export function OrderTicket({
             data-testid={l ? "side-long" : "side-short"}
             onClick={() => setLong(l)}
             className={cx(
-              "h-11 rounded-xl border text-sm font-medium transition-colors",
-              isLong === l ? (l ? "border-[#5ed39a80] bg-[#5ed39a14] text-rise" : "border-[#ff5d5d80] bg-[#ff5d5d14] text-ember") : "border-seam bg-stone text-ash",
+              "h-11 rounded-full border text-sm font-semibold transition-colors",
+              isLong === l
+                ? l
+                  ? "border-rise bg-rise text-on-accent shadow-[0_8px_20px_-10px_var(--color-rise)]"
+                  : "border-ember bg-ember text-on-accent shadow-[0_8px_20px_-10px_var(--color-ember)]"
+                : "border-transparent bg-stone/70 text-ash hover:text-bone",
             )}
           >
             {l ? c.long : c.short}
@@ -109,7 +113,7 @@ export function OrderTicket({
           <label htmlFor="ticket-leverage" className="text-xs text-ash">
             {c.leverage}
           </label>
-          <span className="font-mono text-sm text-bone tnum">
+          <span className="text-[0.98rem] font-semibold text-bone tnum">
             {lev}× <span className="text-ash">({c.leverageMax(String(maxLev))})</span>
           </span>
         </div>
@@ -122,7 +126,7 @@ export function OrderTicket({
           step={1}
           value={lev}
           onChange={(e) => setLev(Number(e.target.value))}
-          className="mt-2 h-11 w-full accent-[#e3b45f]"
+          className="mt-2 h-11 w-full accent-gild"
         />
       </div>
 
@@ -141,7 +145,7 @@ export function OrderTicket({
       </div>
 
       {preview && (
-        <div className="grid grid-cols-2 gap-3 rounded-xl border border-seam bg-stone p-4" data-testid="ticket-preview">
+        <div className="grid grid-cols-2 gap-3 rounded-xl border border-transparent bg-stone/70 p-4" data-testid="ticket-preview">
           <Stat label={c.size} value={`${formatSize(m.inverse, size)} ${m.inverse ? "" : c.sizeTokens}`.trim()} testId="preview-size" />
           <Stat label={c.notional} value={formatSats(preview.notional)} sub={satsToUsd(preview.notional, btcUsd) ?? undefined} />
           <Stat

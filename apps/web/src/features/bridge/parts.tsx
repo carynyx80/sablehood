@@ -5,7 +5,7 @@
 import { useMemo, type ReactNode } from "react";
 import { useSwitchChain } from "wagmi";
 import { renderSVG } from "uqr";
-import { bridgeCopy } from "@/config";
+import { brand, bridgeCopy } from "@/config";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Callout } from "@/components/ui/Callout";
@@ -125,12 +125,12 @@ export function ExplorerLinks({ links }: { links: ExplorerLink[] }) {
 
 /** QR code rendered locally as SVG (no network). */
 export function QrCode({ value, label, size = 184 }: { value: string; label: string; size?: number }) {
-  const svg = useMemo(() => renderSVG(value, { border: 2, whiteColor: "#ece6da", blackColor: "#0a0a0c" }), [value]);
+  const svg = useMemo(() => renderSVG(value, { border: 2, whiteColor: brand.theme.pelt, blackColor: brand.theme.bone }), [value]);
   return (
     <div
       role="img"
       aria-label={label}
-      className="overflow-hidden rounded-xl bg-bone p-1 [&>svg]:h-full [&>svg]:w-full"
+      className="overflow-hidden rounded-2xl border border-seam bg-pelt p-2 shadow-soft [&>svg]:h-full [&>svg]:w-full"
       style={{ width: size, height: size }}
       dangerouslySetInnerHTML={{ __html: svg }}
     />
@@ -139,7 +139,7 @@ export function QrCode({ value, label, size = 184 }: { value: string; label: str
 
 export function Field({ label, value, mono, testId }: { label: ReactNode; value: ReactNode; mono?: boolean; testId?: string }) {
   return (
-    <div className="flex min-w-0 flex-col gap-0.5 rounded-xl border border-seam bg-stone px-3.5 py-2.5" data-testid={testId}>
+    <div className="flex min-w-0 flex-col gap-0.5 rounded-xl border border-transparent bg-stone/70 px-3.5 py-2.5" data-testid={testId}>
       <dt className="text-xs text-ash">{label}</dt>
       <dd className={`text-sm text-bone tnum break-words ${mono ? "font-mono break-all" : ""}`}>{value}</dd>
     </div>

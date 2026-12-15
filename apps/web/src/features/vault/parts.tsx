@@ -11,12 +11,12 @@ import { formatInteger } from "@/lib/format";
 import { Button } from "@/components/ui/Button";
 
 const inputClass =
-  "h-12 w-full min-w-0 rounded-xl border border-seam bg-stone px-4 font-mono text-[0.95rem] text-bone outline-none focus:border-[#e3b45f80] aria-[invalid=true]:border-[#ff5d5d80] disabled:opacity-50";
+  "field font-mono text-[0.95rem] aria-[invalid=true]:border-ember/50 disabled:opacity-50";
 
 export function Panel({ title, lead, children, className, testId, aside }: { title: string; lead?: ReactNode; children?: ReactNode; className?: string; testId?: string; aside?: ReactNode }) {
   const id = useId();
   return (
-    <section aria-labelledby={id} className={cx("card p-5 md:p-7", className)} data-testid={testId}>
+    <section aria-labelledby={id} className={cx("card min-w-0 p-5 md:p-7", className)} data-testid={testId}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h2 id={id} className="font-display text-2xl text-bone">
           {title}

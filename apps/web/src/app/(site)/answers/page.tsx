@@ -16,7 +16,7 @@ export default function AnswersPage() {
             <h2 className="font-display text-2xl text-bone">{a.q}</h2>
             <p className="mt-2 leading-relaxed text-bone/85">{a.a}</p>
             {routeEnabled(a.href) && (
-              <Link href={a.href} className="mt-3 inline-flex min-h-11 items-center text-sm text-gild underline decoration-[#e3b45f55] underline-offset-4">
+              <Link href={a.href} className="mt-3 inline-flex min-h-11 items-center text-sm text-gild underline decoration-gild/33 underline-offset-4">
                 {a.link} →
               </Link>
             )}

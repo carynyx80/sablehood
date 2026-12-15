@@ -102,7 +102,7 @@ function Section({ title, children, testId }: { title: string; children: ReactNo
   return (
     <div data-testid={testId}>
       <h3 className="eyebrow px-5 pt-4">{title}</h3>
-      <dl className="divide-y divide-[#ffffff12]">{children}</dl>
+      <dl className="divide-y divide-seam">{children}</dl>
     </div>
   );
 }

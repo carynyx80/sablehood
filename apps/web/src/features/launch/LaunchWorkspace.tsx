@@ -249,7 +249,7 @@ function LaunchFlow({ a, t, owner, signOk }: { a: Live; t: LaunchTerms; owner: A
           value={form.description}
           onChange={(e) => set("description")(e.target.value)}
           aria-describedby="launch-description-help"
-          className="mt-1 w-full rounded-xl border border-seam bg-stone px-3 py-2 text-bone outline-none focus:border-gild"
+          className="field mt-1"
         />
         <p id="launch-description-help" className="mt-1 text-xs text-ash">
           {show("description") ? c.form.errors.description : c.form.descriptionHelp}

@@ -9,10 +9,15 @@ export const brand = {
   logo: { mark: "/brand/sablehood-mark.svg", og: "/brand/og.png" },
   satsToken: { name: "Sable Sats", symbol: "sbSATS", decimals: 0 },
   lpToken: { name: "Sablehood Pool Share", symbol: "sLP" },
+  // Light and airy. Roles: sable canvas · pelt surface · stone inset · bone ink · ash muted · gild primary accent ·
+  // frost verified/post-quantum · rise gains · ember losses/burned · lamp warnings · pastels for washes only.
   theme: {
-    sable: "#0a0a0c", pelt: "#131317", stone: "#1c1c22", bone: "#ece6da", ash: "#8c877e",
-    gild: "#e3b45f", frost: "#8fd8e8", rise: "#5ed39a", ember: "#ff5d5d", lamp: "#f2c66d",
-    fonts: { display: "Instrument Serif", ui: "Geist", mono: "Geist Mono" },
+    sable: "#f6f7fb", pelt: "#ffffff", stone: "#eef0f6", bone: "#12152b", ash: "#596079",
+    gild: "#5747e6", frost: "#0a7186", rise: "#06774f", ember: "#c92646", lamp: "#9c5800",
+    onAccent: "#ffffff",
+    pastel: { lilac: "#ebe8ff", mint: "#dcf5ea", peach: "#ffe9de", sky: "#e0efff", butter: "#fff3d4" },
+    sun: "#ffc8ae", // illustration only (the mark), never behind text
+    fonts: { display: "Fraunces", ui: "Plus Jakarta Sans", mono: "Geist Mono" },
   },
   chain: { id: 4663, testnetId: 46630, name: "Robinhood Chain" },
   audit: { reportUrl: null as string | null },

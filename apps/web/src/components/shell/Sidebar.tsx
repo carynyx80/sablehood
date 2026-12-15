@@ -14,7 +14,7 @@ import { ReplayIntroButton, SoundToggle, XLink } from "./ShellControls";
 
 export const SIDEBAR_KEY = "shell:sidebar";
 export const SIDEBAR_EXPANDED = 264;
-export const SIDEBAR_RAIL = 72;
+export const SIDEBAR_RAIL = 76;
 export const sidebarSpring = { type: "spring", stiffness: 380, damping: 36, mass: 0.9 } as const;
 
 function NavList({ items, rail, onNavigate }: { items: NavItem[]; rail: boolean; onNavigate?: () => void }) {
@@ -34,21 +34,21 @@ function NavList({ items, rail, onNavigate }: { items: NavItem[]; rail: boolean;
                 aria-current={active ? "page" : undefined}
                 data-nav={item.key}
                 className={cx(
-                  "group relative flex min-h-11 items-center gap-3 rounded-xl px-3 text-[0.95rem] transition-colors",
-                  active ? "bg-[#e3b45f14] text-bone" : "text-ash hover:bg-[#ffffff08] hover:text-bone",
+                  "group relative flex min-h-11 items-center gap-3 rounded-2xl px-3 text-[0.94rem] transition-colors",
+                  active ? "font-semibold text-gild" : "font-medium text-ash hover:bg-bone/4 hover:text-bone",
                 )}
               >
                 {active && (
                   <motion.span
                     layoutId={onNavigate ? "nav-active-overlay" : "nav-active"}
-                    className="absolute top-2 bottom-2 left-0 w-[2px] rounded-full bg-gild"
+                    className="absolute inset-0 rounded-2xl bg-gild/8 ring-1 ring-gild/10 ring-inset"
                     transition={sidebarSpring}
                   />
                 )}
-                <span className={cx("grid w-6 shrink-0 place-items-center", active && "text-gild")}>
+                <span className={cx("relative grid w-6 shrink-0 place-items-center", active && "text-gild")}>
                   <Icon />
                 </span>
-                <span className="sb-label truncate">{item.label}</span>
+                <span className="sb-label relative truncate">{item.label}</span>
               </Link>
             </RailTooltip>
           </li>
@@ -79,23 +79,23 @@ export function Sidebar({
       aria-label={copy.nav.primaryLabel}
       data-testid="sidebar"
       data-collapsed={rail ? "true" : "false"}
-      className="sidebar sticky top-0 hidden h-dvh shrink-0 flex-col overflow-x-hidden overflow-y-auto border-r border-seam bg-pelt/80 backdrop-blur md:flex"
+      className="sidebar sticky top-0 hidden h-dvh shrink-0 flex-col overflow-x-hidden overflow-y-auto border-r border-seam bg-pelt/75 backdrop-blur-xl md:flex"
       initial={false}
       animate={mounted ? { width } : undefined}
       transition={sidebarSpring}
     >
-      <div className="flex h-16 items-center gap-2.5 px-[18px]">
+      <div className="flex h-[72px] items-center gap-2.5 px-[20px]">
         <Link href="/" className="flex min-h-11 items-center gap-2.5" aria-label={copy.shell.homeLink}>
-          <Mark size={34} />
+          <Mark size={34} className="shrink-0" />
           <span className="sb-label">
             <Wordmark />
           </span>
         </Link>
       </div>
-      <nav className="flex-1 px-3 py-2">
+      <nav className="flex-1 px-3.5 py-2">
         <NavList items={items} rail={rail} />
       </nav>
-      <div className="flex flex-col gap-0.5 border-t border-seam px-3 py-3">
+      <div className="mx-3.5 mb-3 flex flex-col gap-0.5 rounded-2xl bg-stone/60 p-1.5">
         <SoundToggle />
         <ReplayIntroButton />
         <XLink />
@@ -107,7 +107,7 @@ export function Sidebar({
             aria-label={collapsed || !isDesktop ? copy.shell.expand : copy.shell.collapse}
             aria-keyshortcuts="["
             aria-expanded={isDesktop ? !collapsed : false}
-            className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-[0.92rem] text-ash hover:bg-[#ffffff08] hover:text-bone"
+            className="flex min-h-11 w-full items-center gap-3 rounded-xl px-2 text-[0.9rem] font-medium text-ash hover:bg-pelt hover:text-bone"
           >
             <span className="grid w-6 shrink-0 place-items-center">
               {collapsed || !isDesktop ? <IconChevronRight /> : <IconChevronLeft />}
@@ -137,7 +137,7 @@ export function SidebarOverlay({ items, open, onClose }: { items: NavItem[]; ope
           <motion.button
             type="button"
             aria-label={copy.shell.close}
-            className="absolute inset-0 bg-black/55 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-bone/20 backdrop-blur-sm"
             onClick={onClose}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -148,20 +148,20 @@ export function SidebarOverlay({ items, open, onClose }: { items: NavItem[]; ope
             role="dialog"
             aria-modal="true"
             aria-label={copy.nav.primaryLabel}
-            className="sb-overlay absolute inset-y-0 left-0 flex w-[264px] flex-col border-r border-seam bg-pelt"
+            className="sb-overlay absolute inset-y-0 left-0 flex w-[264px] flex-col border-r border-seam bg-pelt shadow-float"
             initial={{ x: -280 }}
             animate={{ x: 0 }}
             exit={{ x: -280 }}
             transition={sidebarSpring}
           >
-            <div className="flex h-16 items-center gap-2.5 px-[18px]">
+            <div className="flex h-[72px] items-center gap-2.5 px-[20px]">
               <Mark size={34} />
               <Wordmark />
             </div>
             <nav className="flex-1 overflow-y-auto px-3 py-2">
               <NavList items={items} rail={false} onNavigate={onClose} />
             </nav>
-            <div className="flex flex-col gap-0.5 border-t border-seam px-3 py-3">
+            <div className="mx-3 mb-3 flex flex-col gap-0.5 rounded-2xl bg-stone/60 p-1.5">
               <SoundToggle />
               <ReplayIntroButton onDone={onClose} />
             </div>

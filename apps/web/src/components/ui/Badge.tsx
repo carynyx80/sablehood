@@ -3,12 +3,12 @@ import { cx } from "./cx";
 
 type Tone = "neutral" | "gild" | "frost" | "rise" | "ember" | "lamp";
 const tones: Record<Tone, string> = {
-  neutral: "text-ash border-seam bg-[#ffffff06]",
-  gild: "text-gild border-[#e3b45f40] bg-[#e3b45f12]",
-  frost: "text-frost border-[#8fd8e840] bg-[#8fd8e812]",
-  rise: "text-rise border-[#5ed39a40] bg-[#5ed39a12]",
-  ember: "text-ember border-[#ff5d5d40] bg-[#ff5d5d12]",
-  lamp: "text-lamp border-[#f2c66d40] bg-[#f2c66d12]",
+  neutral: "text-ash border-seam bg-pelt",
+  gild: "text-gild border-gild/15 bg-gild/8",
+  frost: "text-frost border-frost/15 bg-frost/8",
+  rise: "text-rise border-rise/15 bg-rise/8",
+  ember: "text-ember border-ember/15 bg-ember/8",
+  lamp: "text-lamp border-lamp/15 bg-lamp/8",
 };
 
 export function Badge({
@@ -28,7 +28,7 @@ export function Badge({
     <span
       title={title}
       className={cx(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[0.75rem] font-medium leading-5 whitespace-nowrap",
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[0.75rem] font-semibold leading-5 whitespace-nowrap",
         tones[tone],
         className,
       )}

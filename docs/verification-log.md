@@ -35,11 +35,16 @@ OpenZeppelin Contracts 5.1.0, forge-std 1.9.4, Node 22.23.5, pnpm 10.0.0, Python
 | V10 | Q-Day sources | deferred | |
 | V11 | Safe availability | deferred | |
 | V12 | PQ gas incl. L1 data | deferred | Local gas (L2 execution only) measured by tests into `docs/measurements.json`; L1 data component needs testnet. |
-| V13 | BTC/USD feed | deferred | **Blocks stage 3**; sats pricing hidden in UI until verified. |
-| V14–V20 | Stock feed semantics, market hours, sequencer feed, 2nd source, DEX liquidity, Uniswap addresses, contract holding | deferred | Spot desk shows "no verified liquidity" until V18/V19 pass; never fakes a quote. |
+| V13 | BTC/USD feed | verified 2026-12-15 | Chainlink `0xa2c5184bF03d373Dc9dE4876eb4Bce595B460251` on 4663: `description()` = "BTC / USD", `decimals()` = 8, live `latestRoundData` (answer 4529434057453, updatedAt 1797330328). Update cadence measured over 60 rounds (1797117092..1797330328): largest gap 15,215 s, about one round per hour on average. BTC-USD heartbeat set to 21,600 s (6 h, above the largest observed gap) + 3,600 s grace: a quieter feed puts the market close-only rather than trading on an old price. |
+| V14–V15 | Stock feed semantics, market hours | deferred | Stock markets stay off. |
+| V16 | L2 sequencer uptime feed | verified 2026-12-15 (none exists) | No Chainlink L2 sequencer uptime feed is listed for Robinhood Chain. `SEQUENCER_FEED=0x0` with `NO_SEQUENCER_FEED=true`; SableOracle then skips the uptime check and relies on per-market staleness (heartbeat + grace → close-only; past maxCloseStaleness → frozen). |
+| V17 | Second price source (BTC-USD) | verified 2026-12-15 | Chainlink `0x0009cD492adf8167f9eEBf1293556A673530a21a` "CBBTC / USD", 8 decimals, live (answer 4519536234478). Used as the BTC-USD secondary with maxDeviation 100 bps: it tracks the collateral token itself, so a cbBTC depeg over 1% puts the market close-only. |
+| V18–V20 | DEX liquidity, Uniswap addresses, contract holding | deferred | Spot desk shows "no verified liquidity" until V18/V19 pass; never fakes a quote. |
 | V21 | sha256 precompile / header gas | deferred (partial) | Local execution gas measured by Foundry; chain-specific cost needs testnet. |
 | V22–V24 | Bitcoin node, signet, custody tooling | deferred | |
-| V25–V27 | L1 data gas, keeper economics, SLH-DSA gas | deferred | Twin vault NOT built (V27 unmeasured). |
+| V25 | L1 data gas | deferred | |
+| V26 | Keeper economics (MIN_EXECUTION_FEE) | verified 2026-12-15 | `executeOrder` max gas 717,930 (forge gas report, SablePerps suite); `cast gas-price` on 4663 = 20,004,000 wei (0.02 gwei) → 1.44e-5 ETH at L2 execution; doubled for the L1 data component (V25 unmeasured) → about 2.9e-5 ETH. At an ETH/BTC ratio of up to 0.07 that is ≤ 203 sats. `MIN_EXECUTION_FEE=300` sats (cbBTC units). |
+| V27 | SLH-DSA gas | deferred | Twin vault NOT built (V27 unmeasured). |
 | V28 | Legal review for stock derivatives | deferred | Owner (Carynyx) action. Stock markets stay off. |
 | V29 | Corporate actions | deferred | |
 | V30 | Name / ticker collisions | deferred | |
@@ -103,4 +108,5 @@ records its evidence in each run's job summary:
   This shows the chain executes the cancun opcodes the build emits; it does not replace reading the official
   EVM-version documentation.
 - **V11**: not checked; the pipeline deploys `SableMultisig` as the governor's multisig (owner decision).
-- **V16 / V26**: stage 3 refuses until `SEQUENCER_FEED` and `MIN_EXECUTION_FEE` are filled in the env file.
+- **V16 / V26**: stage 3 refuses until `SEQUENCER_FEED` and `MIN_EXECUTION_FEE` are filled in the env file
+  (mainnet: filled 2026-12-15, see the table above).

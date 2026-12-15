@@ -1,4 +1,5 @@
-import { copy } from "@/config";
+import { copy, governCopy } from "@/config";
+import Link from "next/link";
 import { TrustTable } from "@/components/landing/TrustTable";
 import { Badge } from "@/components/ui/Badge";
 import { CopyButton } from "@/components/ui/CopyButton";
@@ -96,6 +97,9 @@ export default function ContractsPage() {
             <div className="min-w-0">
               <p className="font-mono text-[0.7rem] tracking-[0.16em] text-ash uppercase">{c.governorAt}</p>
               <p className="mt-1.5 max-w-2xl text-[0.94rem] leading-relaxed text-ash">{c.governorQueueNote}</p>
+              <Link href="/govern" className="mt-2 inline-flex min-h-11 items-center text-sm text-gild" data-testid="govern-link">
+                {governCopy.link}
+              </Link>
             </div>
             <span className="flex shrink-0 items-center gap-1">
               <a

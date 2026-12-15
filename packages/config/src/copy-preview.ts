@@ -6,6 +6,7 @@ import { risk } from "./risk";
 
 const SATS = brand.satsToken.symbol;
 const LP = brand.lpToken.symbol;
+const CB = brand.collateralToken.symbol;
 const M = risk.bridge.custodyThreshold.m;
 const K = risk.bridge.custodyThreshold.n;
 const pct = (bps: number) => `${bps / 100}%`;
@@ -126,11 +127,11 @@ export const previewCopy = {
     trade: {
       name: "Trade",
       headline: "Long or short, with your P&L in sats.",
-      lead: "Perpetuals on BTC, margined in sats. Profit and loss settle in sats, so you keep your BTC exposure while you trade.",
+      lead: `Perpetuals on BTC, margined in ${CB}. Profit and loss settle in ${CB}, counted in sats, so you keep your BTC exposure while you trade.`,
       points: [
         {
-          title: "Sats as margin",
-          body: `Deposit ${SATS} as collateral. Every fee, profit and loss is counted in whole sats, and every rounding goes toward the pool.`,
+          title: `${CB} as margin`,
+          body: `Deposit ${CB} as collateral. Every fee, profit and loss is counted in whole sats (0.00000001 ${CB}), and every rounding goes toward the pool.`,
         },
         {
           title: "One market first: BTC-USD",
@@ -146,7 +147,7 @@ export const previewCopy = {
         },
       ],
       steps: [
-        { title: "Deposit sats", body: "Move sats into your margin account. They stay yours until a position uses them." },
+        { title: `Deposit ${CB}`, body: `Move ${CB} into your margin account. It stays yours until a position uses it.` },
         { title: "Open long or short", body: "Pick a market, size and leverage, and an acceptable price. The ticket shows the liquidation price first." },
         { title: "P&L in sats", body: "Close when you choose, even in a close-only market. The result lands in your margin account, in sats." },
       ],
@@ -157,7 +158,7 @@ export const previewCopy = {
         },
         {
           title: "BTC-USD longs carry double exposure",
-          body: "With sats as collateral, both the margin and the position rise and fall with BTC. The ticket says so before you sign.",
+          body: `With ${CB} as collateral, both the margin and the position rise and fall with BTC. The ticket says so before you sign.`,
         },
         {
           title: "Prices come from oracles",
@@ -180,11 +181,11 @@ export const previewCopy = {
     pool: {
       name: "Provide",
       headline: "Be the other side of every trade.",
-      lead: `Supply sats to the pool that takes the other side of every perps trade. You receive ${LP} shares, earn the pool's share of fees, and take its losses when traders win.`,
+      lead: `Supply ${CB} to the pool that takes the other side of every perps trade. You receive ${LP} shares, earn the pool's share of fees, and take its losses when traders win.`,
       points: [
         {
           title: "Shares at net asset value",
-          body: `Deposit sats and receive ${LP} at the pool's current value: assets plus open trader losses, minus open trader gains up to their caps.`,
+          body: `Deposit ${CB} and receive ${LP} at the pool's current value: assets plus open trader losses, minus open trader gains up to their caps.`,
         },
         {
           title: "A share of every fee",
@@ -200,7 +201,7 @@ export const previewCopy = {
         },
       ],
       steps: [
-        { title: "Supply sats", body: `Deposit sats and receive ${LP} shares at the current net asset value.` },
+        { title: `Supply ${CB}`, body: `Deposit ${CB} and receive ${LP} shares at the current net asset value.` },
         { title: "Take the other side", body: "The pool backs every position. Fees and trader losses flow in; trader profits flow out." },
         {
           title: "Queue to withdraw",
@@ -231,7 +232,7 @@ export const previewCopy = {
       sketch: {
         title: "Supply",
         rows: ["Amount (sats)", `${LP} you receive`, "Claimable after"],
-        action: "Supply sats",
+        action: `Supply ${CB}`,
       },
     },
   } satisfies Record<PreviewKey, PreviewProductCopy>,

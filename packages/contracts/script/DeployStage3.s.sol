@@ -5,6 +5,7 @@ import {console2} from "forge-std/Script.sol";
 import {DeployPlan} from "./DeployPlan.sol";
 import {SableMultisig} from "../src/gov/SableMultisig.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
 import {IWotsVerifier} from "../src/interfaces/IWotsVerifier.sol";
 import {SableRiskConfig} from "../src/perps/SableRiskConfig.sol";
 import {SableOracle} from "../src/perps/SableOracle.sol";
@@ -28,6 +29,13 @@ import {IAggregatorV3} from "../src/perps/interfaces/IAggregatorV3.sol";
 ///
 /// Required env: SATS (SableSats), WOTS_VERIFIER (stage 1 WotsVerifier), SEQUENCER_FEED (L2 uptime feed, V16),
 /// GOVERNOR (SableGovernor), FEE_RECIPIENT, MIN_EXECUTION_FEE (sats), LP_NAME, LP_SYMBOL.
+/// PERPS_COLLATERAL (optional): an existing 8-decimal BTC token (e.g. cbBTC) used as the collateral in place of
+/// SableSats. Planned mode then does not need stage 2; the deployer's stage 2 nonce slots must have been used up
+/// (scripts/deploy/deploy.sh does this with zero-value self-transfers) so every stage 3 address stays on the plan
+/// and on the governor's allowlist.
+/// SEQUENCER_FEED may be 0x0 only with NO_SEQUENCER_FEED=true (V16: no uptime feed exists on the chain; the
+/// oracle then relies on its staleness checks, see SableOracle).
+/// MAX_EXECUTION_DELAY_SEC (optional): recorded as a setGlobalParam governor call (bounds 10..3600 s).
 /// Optional env: GIT_COMMIT; DEPLOYMENTS_FILE (default ../../deployments/<chainId>.stage3.json, or
 /// <chainId>.stage3.local.json on 31337; "-" = do not write); MARKET_COUNT (default 0); CALENDAR_IDS.
 ///
@@ -73,6 +81,8 @@ contract DeployStage3 is DeployPlan {
 
     struct Config {
         address sats;
+        bool externalCollateral;
+        bool noSequencerFeed;
         address wotsVerifier;
         address sequencerFeed;
         address governor;
@@ -82,6 +92,7 @@ contract DeployStage3 is DeployPlan {
         string lpSymbol;
         Market[] markets;
         Calendar[] calendars;
+        uint256 maxExecutionDelaySec; // 0 = keep the SableRiskConfig default; else recorded as a governor call
     }
 
     struct Deployed {
@@ -134,7 +145,13 @@ contract DeployStage3 is DeployPlan {
 
     /// Planned config: SATS, WOTS_VERIFIER and GOVERNOR come from the plan (env values, if set, must match).
     function readConfigPlanned(Plan memory p) public view returns (Config memory cfg) {
-        cfg.sats = _plannedInput("SATS", planned(p, SLOT_SATS));
+        address collateral = vm.envOr("PERPS_COLLATERAL", address(0));
+        if (collateral != address(0)) {
+            cfg.sats = collateral;
+            cfg.externalCollateral = true;
+        } else {
+            cfg.sats = _plannedInput("SATS", planned(p, SLOT_SATS));
+        }
         cfg.wotsVerifier = _plannedInput("WOTS_VERIFIER", p.wotsVerifier);
         cfg.governor = _plannedInput("GOVERNOR", p.governor);
         _readRest(cfg);
@@ -148,6 +165,8 @@ contract DeployStage3 is DeployPlan {
 
     function _readRest(Config memory cfg) internal view {
         cfg.sequencerFeed = vm.envAddress("SEQUENCER_FEED");
+        cfg.noSequencerFeed = vm.envOr("NO_SEQUENCER_FEED", false);
+        cfg.maxExecutionDelaySec = vm.envOr("MAX_EXECUTION_DELAY_SEC", uint256(0));
         cfg.feeRecipient = vm.envAddress("FEE_RECIPIENT");
         cfg.minExecutionFee = vm.envUint("MIN_EXECUTION_FEE");
         cfg.lpName = vm.envString("LP_NAME");
@@ -250,10 +269,14 @@ contract DeployStage3 is DeployPlan {
     function validatePlanned(Plan memory p, Config memory cfg) public view {
         if (cfg.governor != p.governor) revert OffPlanInput("GOVERNOR", cfg.governor, p.governor);
         if (cfg.wotsVerifier != p.wotsVerifier) revert OffPlanInput("WOTS_VERIFIER", cfg.wotsVerifier, p.wotsVerifier);
-        address satsAt = planned(p, SLOT_SATS);
-        if (cfg.sats != satsAt) revert OffPlanInput("SATS", cfg.sats, satsAt);
-        if (planned(p, SLOT_BRIDGE).code.length == 0) {
-            revert NoCode("SableBridge (stage 2 not deployed)", planned(p, SLOT_BRIDGE));
+        if (cfg.externalCollateral) {
+            if (IERC20Metadata(cfg.sats).decimals() != 8) revert ZeroInput("PERPS_COLLATERAL with 8 decimals");
+        } else {
+            address satsAt = planned(p, SLOT_SATS);
+            if (cfg.sats != satsAt) revert OffPlanInput("SATS", cfg.sats, satsAt);
+            if (planned(p, SLOT_BRIDGE).code.length == 0) {
+                revert NoCode("SableBridge (stage 2 not deployed)", planned(p, SLOT_BRIDGE));
+            }
         }
         address r = cfg.feeRecipient;
         if (r == p.governor) revert FeeRecipientHasRole("governor");
@@ -290,6 +313,9 @@ contract DeployStage3 is DeployPlan {
             for (uint256 i = 0; i < cfg.markets.length; i++) {
                 rc.addMarket(_name(cfg.markets[i].name), cfg.markets[i].params, cfg.markets[i].oracle);
             }
+            if (cfg.maxExecutionDelaySec != 0) {
+                rc.setGlobalParam(ISableRiskConfig.GlobalParam.MaxExecutionDelaySec, cfg.maxExecutionDelaySec);
+            }
         }
         vm.stopBroadcast();
 
@@ -305,10 +331,19 @@ contract DeployStage3 is DeployPlan {
     function _validate(Config memory cfg) internal view {
         _requireCode("SATS", cfg.sats);
         _requireCode("WOTS_VERIFIER", cfg.wotsVerifier);
-        _requireCode("SEQUENCER_FEED", cfg.sequencerFeed);
+        if (cfg.noSequencerFeed) {
+            if (cfg.sequencerFeed != address(0)) revert ZeroInput("SEQUENCER_FEED must be 0x0 with NO_SEQUENCER_FEED");
+        } else {
+            _requireCode("SEQUENCER_FEED", cfg.sequencerFeed);
+        }
         if (cfg.governor == address(0)) revert ZeroInput("GOVERNOR");
         if (cfg.feeRecipient == address(0)) revert ZeroInput("FEE_RECIPIENT");
         if (cfg.minExecutionFee == 0) revert ZeroInput("MIN_EXECUTION_FEE");
+        if (cfg.maxExecutionDelaySec != 0) {
+            require(
+                cfg.maxExecutionDelaySec >= 10 && cfg.maxExecutionDelaySec <= 3600, "MAX_EXECUTION_DELAY_SEC 10..3600"
+            );
+        }
         if (bytes(cfg.lpName).length == 0) revert ZeroInput("LP_NAME");
         if (bytes(cfg.lpSymbol).length == 0) revert ZeroInput("LP_SYMBOL");
         for (uint256 i = 0; i < cfg.markets.length; i++) {
@@ -389,6 +424,7 @@ contract DeployStage3 is DeployPlan {
 
         string memory p = "params";
         vm.serializeAddress(p, "sats", cfg.sats);
+        vm.serializeBool(p, "externalCollateral", cfg.externalCollateral);
         vm.serializeAddress(p, "wotsVerifier", cfg.wotsVerifier);
         vm.serializeAddress(p, "sequencerFeed", cfg.sequencerFeed);
         vm.serializeAddress(p, "governor", cfg.governor);
@@ -398,7 +434,8 @@ contract DeployStage3 is DeployPlan {
         string memory params = vm.serializeString(p, "lpSymbol", cfg.lpSymbol);
 
         // governor calls (executed already when marketsListed; otherwise to be proposed)
-        uint256 n = cfg.calendars.length + cfg.markets.length;
+        uint256 extra = cfg.maxExecutionDelaySec == 0 ? 0 : 1;
+        uint256 n = cfg.calendars.length + cfg.markets.length + extra;
         string[] memory calls = new string[](n);
         for (uint256 i = 0; i < cfg.calendars.length; i++) {
             calls[i] = _call(
@@ -409,6 +446,15 @@ contract DeployStage3 is DeployPlan {
             Market memory m = cfg.markets[i];
             calls[cfg.calendars.length + i] =
                 _call(d.riskConfig, abi.encodeCall(SableRiskConfig.addMarket, (_name(m.name), m.params, m.oracle)));
+        }
+        if (extra == 1) {
+            calls[n - 1] = _call(
+                d.riskConfig,
+                abi.encodeCall(
+                    SableRiskConfig.setGlobalParam,
+                    (ISableRiskConfig.GlobalParam.MaxExecutionDelaySec, cfg.maxExecutionDelaySec)
+                )
+            );
         }
 
         string memory compiler = serializeCompiler();

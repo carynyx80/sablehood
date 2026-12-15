@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { onlyProjects, skipIntro } from "./helpers";
+import { deployedNames, onlyProjects, skipIntro } from "./helpers";
 
 // Without deployments/<chainId>.json (the default build) the live screens stay honest.
 test.beforeEach(async ({ page }) => {
@@ -8,6 +8,7 @@ test.beforeEach(async ({ page }) => {
 onlyProjects(test, ["desktop-chromium", "pixel-7"], "content checks run on two projects");
 
 test("vault says not deployed and shows no figures", async ({ page }) => {
+  test.skip(deployedNames().has("SableVault"), "the vault is deployed on this build's network");
   await page.goto("/vault");
   await expect(page.getByText(/Not deployed on this network yet/).first()).toBeVisible();
   await expect(page.getByTestId("vault-live")).toHaveCount(0);

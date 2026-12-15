@@ -61,7 +61,9 @@ describe("stage gating", () => {
     expect(keys(s1)).not.toContain("stake");
     expect(soon(s1)).toEqual(["trade", "pool", "bridge"]);
     expect(soon(s3)).toEqual(["trade", "pool", "bridge"]);
-    expect(soon(s2, fullStack)).toEqual(["trade", "pool"]);
+    // Trade and Provide go live with their contracts at any stage; the bridge also needs stage 2.
+    expect(soon(s1, fullStack)).toEqual(["bridge"]);
+    expect(soon(s2, fullStack)).toEqual([]);
     expect(soon(s3, fullStack)).toEqual([]);
     expect(keys(s2)).toContain("reserves");
     expect(keys({ stage: 1, tokenAddress: token })).toContain("stake");
@@ -73,8 +75,9 @@ describe("stage gating", () => {
   });
 
   it("builds the mobile tab bar from the first three live tabs, Launch first", () => {
-    expect(tabItems(s1).map((i) => i.key)).toEqual(["launch", "spot", "vault"]);
-    expect(tabItems(s3).map((i) => i.key)).toEqual(["launch", "spot", "vault"]);
+    const none = withContracts([]);
+    expect(tabItems(s1, none).map((i) => i.key)).toEqual(["launch", "spot", "vault"]);
+    expect(tabItems(s3, none).map((i) => i.key)).toEqual(["launch", "spot", "vault"]);
     expect(tabItems(s3, fullStack).map((i) => i.key)).toEqual(["launch", "trade", "spot"]);
   });
 
@@ -82,15 +85,19 @@ describe("stage gating", () => {
     for (const r of ["/bridge", "/trade", "/pool"]) expect(routeServed(r, s1)).toBe(true);
     expect(routeServed("/reserves", s1)).toBe(false);
     expect(routeServed("/vault", s1)).toBe(true);
+    expect(routeServed("/govern", s1)).toBe(true);
+    expect(navItems(s3, fullStack).map((i) => i.key)).not.toContain("govern");
   });
 
-  it("is live only with the stage on and every contract deployed", () => {
+  it("is live with every contract deployed (and the bridge's stage on)", () => {
     expect(productDeployed("bridge", null)).toBe(false);
     expect(productDeployed("bridge", withContracts(PRODUCTS.bridge.contracts))).toBe(true);
     expect(productDeployed("bridge", withContracts(PRODUCTS.bridge.contracts.slice(1)))).toBe(false);
     expect(productLive("bridge", s1, fullStack)).toBe(false);
     expect(productLive("bridge", s2, fullStack)).toBe(true);
-    expect(productLive("trade", s2, fullStack)).toBe(false);
+    expect(productLive("trade", s1, fullStack)).toBe(true);
+    expect(productLive("pool", s1, withContracts(PRODUCTS.pool.contracts))).toBe(true);
+    expect(productLive("trade", s1, withContracts(PRODUCTS.pool.contracts))).toBe(false);
     expect(productLive("trade", s3, fullStack)).toBe(true);
     expect(productLive("pool", s3, withContracts(PRODUCTS.bridge.contracts))).toBe(false);
   });

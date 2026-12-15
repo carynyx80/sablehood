@@ -9,3 +9,4 @@ export * from "./crypto-tags";
 export * from "./pons";
 export * from "./copy-launch";
 export * from "./copy-preview";
+export * from "./copy-govern";

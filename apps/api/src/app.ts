@@ -177,11 +177,13 @@ export async function buildApp(d: ApiDeps): Promise<FastifyInstance> {
     }
 
     const body = {
-      ok: rpc.every((x) => x.ok) && coreV.ok && secondV.ok && !!db && (db as { ok: boolean }).ok,
+      // Bitcoin sources serve the bridge only: without a deployed bridge they are not needed for "ok".
+      ok: rpc.every((x) => x.ok) && (!bridgeAddr || (coreV.ok && secondV.ok)) && !!db && (db as { ok: boolean }).ok,
       chainId: chain,
       contracts: deployed ? "deployed" : "not-deployed",
       rpc: rpc.length ? rpc : { error: "not-configured" },
       bitcoin: {
+        needed: !!bridgeAddr,
         core: coreV,
         second: secondV,
         agree: coreV.ok && secondV.ok ? (coreV as { hash: string }).hash === (secondV as { hash: string }).hash : null,

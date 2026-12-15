@@ -10,10 +10,15 @@ export const BRIDGE_CONTRACT_NAMES = ["BtcHeaderRelay", "DepositRegistry", "Sabl
 
 export type Product = "bridge" | "trade" | "pool";
 
-export const PRODUCTS: Record<Product, { stage: 2 | 3; contracts: readonly string[] }> = {
+/**
+ * `stage`: the build stage that must be switched on as well, or null when the part goes live as soon as its
+ * contracts are in the deployment. Trade and Provide run on the perps' own collateral token (read from
+ * SablePerps), so they do not wait for the bridge or its stage.
+ */
+export const PRODUCTS: Record<Product, { stage: 2 | 3 | null; contracts: readonly string[] }> = {
   bridge: { stage: 2, contracts: BRIDGE_CONTRACT_NAMES },
-  trade: { stage: 3, contracts: TRADE_CONTRACT_NAMES },
-  pool: { stage: 3, contracts: POOL_CONTRACT_NAMES },
+  trade: { stage: null, contracts: TRADE_CONTRACT_NAMES },
+  pool: { stage: null, contracts: POOL_CONTRACT_NAMES },
 };
 
 export function isProduct(key: string): key is Product {
@@ -25,7 +30,8 @@ export function productDeployed(p: Product, deployment: Deployment | null = getD
   return Boolean(deployment) && PRODUCTS[p].contracts.every((n) => deployment!.contracts[n]);
 }
 
-/** A product is live when its stage is switched on in this build and its contracts are deployed. */
+/** A product is live when its contracts are deployed and, where it has one, its stage is switched on in this build. */
 export function productLive(p: Product, ctx: StageContext = currentStage, deployment: Deployment | null = getDeployment()): boolean {
-  return gateOpen(PRODUCTS[p].stage, ctx) && productDeployed(p, deployment);
+  const stage = PRODUCTS[p].stage;
+  return (stage === null || gateOpen(stage, ctx)) && productDeployed(p, deployment);
 }

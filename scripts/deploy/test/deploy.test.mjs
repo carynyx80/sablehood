@@ -49,10 +49,15 @@ for (const { file, chainId } of NETS) {
     for (const people of ["MULTISIG_OWNERS", "GUARDIAN_ROOT", "CUSTODY_XPUBS", "BTC_CHECKPOINT_HEADER"]) {
       assert.equal(env[people], undefined, `${people} is a GitHub environment variable, not committed config`);
     }
-    // [VERIFY] values are never guessed: stage 3 inputs stay unset until verified
-    assert.equal(env.SEQUENCER_FEED, undefined);
-    assert.equal(env.MIN_EXECUTION_FEE, undefined);
-    assert.equal(env.MARKET_COUNT, "0");
+    // [VERIFY] values are never guessed: stage 3 inputs stay unset until verified and logged
+    if (env.SEQUENCER_FEED === undefined) {
+      assert.equal(env.MIN_EXECUTION_FEE, undefined);
+      assert.equal(env.MARKET_COUNT, "0");
+    } else {
+      const log = readFileSync(join(ROOT, "docs/verification-log.md"), "utf8");
+      for (const v of ["V13", "V16", "V26"]) assert.match(log, new RegExp(`\\| ${v} \\|[^\\n]*verified`), `${v} must be verified in the log`);
+      if (env.SEQUENCER_FEED === "0x0000000000000000000000000000000000000000") assert.equal(env.NO_SEQUENCER_FEED, "true");
+    }
   });
 
   test(`${file}: [DEFAULT] values mirror packages/config/src/risk.ts and brand.ts`, () => {
@@ -82,6 +87,18 @@ for (const { file, chainId } of NETS) {
     assert.equal(env.SATS_SYMBOL, /satsToken: \{[^}]*symbol: "([^"]+)"/.exec(brand)[1]);
     assert.equal(env.LP_NAME, /lpToken: \{ name: "([^"]+)"/.exec(brand)[1]);
     assert.equal(env.LP_SYMBOL, /lpToken: \{[^}]*symbol: "([^"]+)"/.exec(brand)[1]);
+    if (env.MARKET_COUNT === "1") {
+      const num = (k) => Number(new RegExp(`${k}: ([0-9_* A-Z]+),`).exec(risk)[1].replace(/_/g, "").replace("HOUR", "3600").split("*").reduce((x, y) => x * Number(y), 1));
+      const usd = (n) => (BigInt(n) * 10n ** 18n).toString();
+      assert.equal(env.M0_OI_CAP_LONG, usd(num("oiCapPerSideUsd")));
+      assert.equal(env.M0_OI_CAP_SHORT, usd(num("oiCapPerSideUsd")));
+      assert.equal(env.M0_SKEW_SCALE, usd(num("skewScaleUsd")));
+      assert.equal(env.M0_MIN_SIZE, usd(num("minSizeUsd")));
+      assert.equal(env.M0_PER_BLOCK_NOTIONAL_CAP_SATS, String(num("perBlockNotionalCapSats")));
+      assert.equal(env.M0_HEARTBEAT_SEC, String(num("heartbeatSec")));
+      assert.equal(env.M0_GRACE_SEC, String(num("graceSec")));
+      assert.equal(env.M0_FEE_BPS, val("btc"));
+    }
   });
 }
 
@@ -147,4 +164,20 @@ test("validate: a complete file passes", () => {
   }
   assert.deepEqual(validate(d, 46630), []);
   assert.ok(validate({ ...d, commit: "abc" }, 46630).length > 0);
+});
+
+test("assemble: stage 3 on an existing BTC token needs no stage 2", () => {
+  const stage3 = stage({
+    contracts: { SableRiskConfig: A(20), SablePool: A(22), SablePerps: A(25), FeeCollector: A(23) },
+    params: { sats: A(0xcb), externalCollateral: true, sequencerFeed: A(0), minExecutionFee: 300, lpName: "P", lpSymbol: "sLP", feeRecipient: COMPANY },
+    marketsListed: false,
+    governorCalls: [{ target: A(20), data: "0x91c25bbc" }],
+  });
+  const d = assemble(46630, { governance, stage1, stage3 });
+  assert.equal(d.perps.collateral, A(0xcb));
+  assert.equal(d.perps.externalCollateral, true);
+  assert.equal(d.custody, undefined);
+  assert.equal(d.governorCalls.length, 1);
+  // without the flag, stage 3 still needs stage 2
+  assert.throws(() => assemble(46630, { governance, stage1, stage3: { ...stage3, params: { ...stage3.params, externalCollateral: false } } }), /out of order/);
 });

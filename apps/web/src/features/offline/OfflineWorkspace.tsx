@@ -8,7 +8,7 @@ import { Callout } from "@/components/ui/Callout";
 import { CopyButton } from "@/components/ui/CopyButton";
 import type { Deployment } from "@/lib/deployments";
 import { activeChainConfig } from "@/lib/chains";
-import { buildExport, exportFileName, parseAddress, parseChainId, parseDigest, parseEpoch, parseLeaf, type SignatureExport } from "@/lib/vault/offline";
+import { OFFLINE_LEDGER_DB, buildExport, exportFileName, parseAddress, parseChainId, parseDigest, parseEpoch, parseLeaf, type SignatureExport } from "@/lib/vault/offline";
 import { createTreeWorker, percent } from "@/lib/vault/treeBuilder";
 import { VectorsPanel } from "../proof/Vectors";
 import { AreaField, ErrorLine, Field, HexValue, Panel, Row } from "../vault/parts";
@@ -24,7 +24,7 @@ export interface OfflineWorkspaceProps {
 const o = vaultCopy.offline;
 
 /** Separate from the vault screen's ledger, so guardian keys and vault keys never share bookkeeping. */
-const LEDGER_DB = "offline-wots-ledger";
+const LEDGER_DB = OFFLINE_LEDGER_DB;
 
 interface Built {
   seeds: Seeds;

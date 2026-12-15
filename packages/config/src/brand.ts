@@ -8,6 +8,9 @@ export const brand = {
   links: { x: "", github: "", docs: "/docs" },
   logo: { mark: "/brand/sablehood-mark.svg", og: "/brand/og.png" },
   satsToken: { name: "Sable Sats", symbol: "sbSATS", decimals: 0 },
+  // Collateral of Trade and Provide on Robinhood Chain: SablePerps.sats() and SablePool.asset() are this token.
+  // 8 decimals, so one base unit is one satoshi and every amount is still counted in sats.
+  collateralToken: { name: "Coinbase Wrapped BTC", symbol: "cbBTC", decimals: 8 },
   lpToken: { name: "Sablehood Pool Share", symbol: "sLP" },
   // Black and lime, dark only. Roles: sable canvas · pelt surface · stone inset · bone ink · ash muted · gild lime accent ·
   // frost verified/post-quantum · rise gains · ember losses/burned · lamp warnings · pastel = deep tinted grounds (never text).

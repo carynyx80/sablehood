@@ -14,7 +14,9 @@ import {IPonsV2BondingCurve, IPonsV2LaunchFactory} from "./IPonsV2.sol";
 ///           2. the record's `deployer` (the immutable original launcher, not the transferable fee recipient)
 ///              is `msg.sender`, so nobody can list someone else's token;
 ///           3. the record's curve agrees it belongs to this token and this factory;
-///           4. the launch is fresh: no more than `registrationWindow` seconds have passed since the curve's
+///           4. the launch is paired with `pairToken`, the one quote asset fixed at deploy (the BTC token). An
+///              ETH-paired launch (pair token zero) or a launch priced in any other asset is refused;
+///           5. the launch is fresh: no more than `registrationWindow` seconds have passed since the curve's
 ///              `launchedAt`, so old Pons tokens cannot be pulled in after the fact.
 ///
 ///         Limits, stated plainly: a contract cannot see which website built a transaction. A creator who launched
@@ -22,7 +24,11 @@ import {IPonsV2BondingCurve, IPonsV2LaunchFactory} from "./IPonsV2.sol";
 ///         launch page. The checks above make that a deliberate act by the token's own creator, within minutes of
 ///         launch, and never a listing of somebody else's token.
 ///
-///         No owner, no admin, no upgrade, no pause, no delisting. The factory and window are fixed at deploy.
+///         Which assets a launch may be paired with is decided by Pons (`approvedPairTokens` on the factory is
+///         Pons-owner-gated). This contract only narrows the list to one asset; it cannot approve one.
+///
+///         No owner, no admin, no upgrade, no pause, no delisting. The factory, pair token and window are fixed at
+///         deploy.
 contract LaunchRegistry {
     /// @notice Longest window the constructor accepts, so a mis-typed deploy cannot open registration for months.
     uint256 public constant MAX_REGISTRATION_WINDOW = 1 days;
@@ -36,6 +42,8 @@ contract LaunchRegistry {
     }
 
     IPonsV2LaunchFactory public immutable ponsFactory;
+    /// @notice The only Pons quote asset a listed launch may be paired with (the BTC token on this chain).
+    address public immutable pairToken;
     uint256 public immutable registrationWindow;
 
     address[] private _tokens;
@@ -50,15 +58,17 @@ contract LaunchRegistry {
     error NotAPonsLaunch(address token);
     error NotLaunchCreator(address caller, address creator);
     error CurveMismatch(address token, address curve);
+    error WrongPairToken(address token, address pairToken, address expected);
     error RegistrationClosed(uint256 launchedAt, uint256 closedAt);
     error AlreadyRegistered(address token);
 
-    constructor(IPonsV2LaunchFactory ponsFactory_, uint256 registrationWindow_) {
-        if (address(ponsFactory_) == address(0)) revert ZeroAddress();
+    constructor(IPonsV2LaunchFactory ponsFactory_, address pairToken_, uint256 registrationWindow_) {
+        if (address(ponsFactory_) == address(0) || pairToken_ == address(0)) revert ZeroAddress();
         if (registrationWindow_ == 0 || registrationWindow_ > MAX_REGISTRATION_WINDOW) {
             revert BadWindow(registrationWindow_);
         }
         ponsFactory = ponsFactory_;
+        pairToken = pairToken_;
         registrationWindow = registrationWindow_;
     }
 
@@ -69,6 +79,7 @@ contract LaunchRegistry {
         IPonsV2LaunchFactory.LaunchedToken memory launch = ponsFactory.getLaunchedToken(token);
         if (!launch.exists || launch.token != token || launch.curve == address(0)) revert NotAPonsLaunch(token);
         if (launch.deployer != msg.sender) revert NotLaunchCreator(msg.sender, launch.deployer);
+        if (launch.pairToken != pairToken) revert WrongPairToken(token, launch.pairToken, pairToken);
 
         IPonsV2BondingCurve curve = IPonsV2BondingCurve(launch.curve);
         if (curve.token() != token || curve.factory() != address(ponsFactory)) {

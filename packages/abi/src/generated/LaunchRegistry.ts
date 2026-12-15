@@ -8,6 +8,11 @@ export const LaunchRegistryAbi = [
         "type": "address"
       },
       {
+        "internalType": "address",
+        "name": "pairToken_",
+        "type": "address"
+      },
+      {
         "internalType": "uint256",
         "name": "registrationWindow_",
         "type": "uint256"
@@ -145,6 +150,19 @@ export const LaunchRegistryAbi = [
         "internalType": "address[]",
         "name": "page",
         "type": "address[]"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "pairToken",
+    "outputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
       }
     ],
     "stateMutability": "view",
@@ -311,6 +329,27 @@ export const LaunchRegistryAbi = [
       }
     ],
     "name": "RegistrationClosed",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "token",
+        "type": "address"
+      },
+      {
+        "internalType": "address",
+        "name": "pairToken",
+        "type": "address"
+      },
+      {
+        "internalType": "address",
+        "name": "expected",
+        "type": "address"
+      }
+    ],
+    "name": "WrongPairToken",
     "type": "error"
   },
   {

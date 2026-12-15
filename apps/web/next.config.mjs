@@ -4,6 +4,17 @@ import { fileURLToPath } from "node:url";
 
 const isDev = process.env.NODE_ENV !== "production";
 
+// The configured RPC endpoints are always reachable, whatever their scheme (a local node in e2e builds).
+const rpcOrigins = [process.env.NEXT_PUBLIC_RPC_PRIMARY, process.env.NEXT_PUBLIC_RPC_SECONDARY]
+  .map((u) => {
+    try {
+      return u && u.trim() ? new URL(u.trim()).origin : null;
+    } catch {
+      return null;
+    }
+  })
+  .filter((o) => o && !o.startsWith("https:"));
+
 // Content-Security-Policy. No 'unsafe-eval' in production. Scripts allow 'unsafe-inline' because the
 // App Router streams inline bootstrap scripts on statically rendered pages (a nonce would force every
 // page to render dynamically). connect-src is open to https/wss because the RPC endpoints, the
@@ -14,7 +25,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https: wss:" + (isDev ? " ws: http://localhost:* http://127.0.0.1:*" : ""),
+  "connect-src 'self' https: wss:" + (isDev ? " ws: http://localhost:* http://127.0.0.1:*" : "") + rpcOrigins.map((o) => ` ${o}`).join(""),
   "worker-src 'self' blob:",
   "frame-src 'self' https://verify.walletconnect.com https://verify.walletconnect.org",
   "media-src 'self' blob:",
@@ -43,7 +54,9 @@ const nextConfig = {
   poweredByHeader: false,
   outputFileTracingRoot: fileURLToPath(new URL("../../", import.meta.url)),
   pageExtensions: ["ts", "tsx", "mdx"],
-  transpilePackages: ["@sablehood/config"],
+  // NEXT_DIST_DIR lets the local perps e2e build live next to the regular one.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
+  transpilePackages: ["@sablehood/config", "@sablehood/abi"],
   experimental: { optimizePackageImports: ["motion", "viem"] },
   webpack(config) {
     // Optional peer deps of wallet SDKs that are not used in the browser build.

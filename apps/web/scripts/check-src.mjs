@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const src = join(root, "src");
-const copyFile = join(root, "../../packages/config/src/copy.ts");
+const copyFiles = ["copy.ts", "copy-perps.ts"].map((f) => join(root, "../../packages/config/src", f));
 
 function walk(dir) {
   return readdirSync(dir).flatMap((n) => {
@@ -50,12 +50,13 @@ for (const f of files) {
     for (const w of banned) if (low.includes(w)) problems.push(`${at} banned word "${w}"`);
   });
 }
-readFileSync(copyFile, "utf8")
-  .split("\n")
-  .forEach((line, i) => {
-    const low = line.toLowerCase();
-    for (const w of banned) if (low.includes(w)) problems.push(`packages/config/src/copy.ts:${i + 1} banned word "${w}"`);
-  });
+for (const copyFile of copyFiles)
+  readFileSync(copyFile, "utf8")
+    .split("\n")
+    .forEach((line, i) => {
+      const low = line.toLowerCase();
+      for (const w of banned) if (low.includes(w)) problems.push(`${relative(join(root, "../.."), copyFile)}:${i + 1} banned word "${w}"`);
+    });
 
 if (problems.length) {
   console.error(problems.join("\n"));

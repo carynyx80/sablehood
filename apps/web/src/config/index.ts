@@ -11,3 +11,4 @@ export { SOURCES } from "@sablehood/config/sources";
 export type { Sourced } from "@sablehood/config/sources";
 export { DEX } from "@sablehood/config/dex";
 export type { DexConfig } from "@sablehood/config/dex";
+export { perpsCopy } from "@sablehood/config/copy-perps";

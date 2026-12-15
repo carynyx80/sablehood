@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
 const ROOT = new URL("..", import.meta.url).pathname;
-const SKIP_DIRS = new Set(["node_modules", ".next", "dist", "out", "cache", ".turbo", "lib", ".venv", "__pycache__", ".git", "test-results", "playwright-report"]);
+const SKIP_DIRS = new Set(["node_modules", ".next", ".next-perps", "dist", "out", "cache", ".turbo", "lib", ".venv", "__pycache__", ".git", "test-results", "playwright-report"]);
 const CODE_EXT = /\.(ts|tsx|js|mjs|cjs|jsx|sol|css|mdx?|json|html)$/;
 
 function walk(dir, out = []) {

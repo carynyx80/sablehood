@@ -256,7 +256,7 @@ function TokenField({
           readOnly={readOnly}
           disabled={disabled}
           onChange={(e) => onAmount?.(e.target.value.replace(/[^\d.]/g, ""))}
-          className="min-w-0 flex-1 bg-transparent font-mono text-2xl text-bone outline-none placeholder:text-[#8c877e80] disabled:cursor-not-allowed"
+          className="min-w-0 flex-1 bg-transparent font-mono text-2xl text-bone outline-none placeholder:text-ash/50 disabled:cursor-not-allowed"
         />
         <select
           aria-label={`${label}: ${copy.spot.selectToken}`}
@@ -301,7 +301,7 @@ function SlippageSettings({ value, onChange }: { value: number; onChange: (bps: 
             }}
             className={cx(
               "h-11 rounded-xl border px-3.5 text-sm tnum sm:h-9",
-              value === p && !custom ? "border-gild bg-[#e3b45f18] text-bone" : "border-seam text-ash hover:text-bone",
+              value === p && !custom ? "border-gild bg-gild/9 text-bone" : "border-seam text-ash hover:text-bone",
             )}
           >
             {formatBps(p)}

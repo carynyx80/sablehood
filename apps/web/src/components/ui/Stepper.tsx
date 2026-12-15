@@ -62,14 +62,12 @@ export function Stepper({ steps, label, orientation = "vertical" }: { steps: Ste
             <motion.span
               layout
               className={cx(
-                "relative z-10 grid size-6 shrink-0 place-items-center rounded-full border text-[0.7rem]",
-                s.state === "done" && "border-gild bg-gild text-sable",
-                s.state === "current" && "border-gild bg-sable text-gild",
+                "relative z-10 grid size-6 shrink-0 place-items-center rounded-full border text-[0.7rem] font-semibold",
+                s.state === "done" && "border-gild bg-gild text-on-accent",
+                s.state === "current" && "animate-[seam-pulse_1.6s_ease-out_infinite] border-gild bg-pelt text-gild",
                 s.state === "pending" && "border-seam bg-pelt text-ash",
-                s.state === "failed" && "border-ember bg-ember text-sable",
+                s.state === "failed" && "border-ember bg-ember text-on-accent",
               )}
-              animate={s.state === "current" ? { boxShadow: ["0 0 0 0 #e3b45f55", "0 0 0 8px #e3b45f00"] } : { boxShadow: "0 0 0 0 #0000" }}
-              transition={s.state === "current" ? { duration: 1.6, repeat: Infinity } : { duration: 0.2 }}
             >
               {s.state === "done" ? <IconCheck width={13} height={13} /> : s.state === "failed" ? <IconClose width={12} height={12} /> : i + 1}
             </motion.span>

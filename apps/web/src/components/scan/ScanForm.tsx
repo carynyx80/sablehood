@@ -71,7 +71,7 @@ export function ScanForm() {
             onChange={(e) => setInput(e.target.value)}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? "scan-error" : undefined}
-            className="h-12 min-w-0 flex-1 rounded-xl border border-seam bg-stone px-4 font-mono text-[0.95rem] text-bone outline-none placeholder:text-[#8c877e99] focus:border-[#e3b45f80]"
+            className="field flex-1 font-mono text-[0.95rem]"
           />
           <Button type="submit" variant="primary" size="lg" disabled={busy} data-testid="scan-submit">
             {copy.scan.submit}
@@ -118,7 +118,7 @@ function Verdict({ result }: { result: Result }) {
   }
   if (r.status === "disagree") {
     return (
-      <div className="card border-[#ff5d5d55]! p-6" data-testid="scan-verdict" data-verdict="disagree">
+      <div className="card border-ember/33! p-6" data-testid="scan-verdict" data-verdict="disagree">
         <p className="eyebrow mb-2 text-ash!">{result.chain}</p>
         <p className="text-ember">{copy.scan.sources.disagree}</p>
       </div>

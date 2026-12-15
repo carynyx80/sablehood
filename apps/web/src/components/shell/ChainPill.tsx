@@ -14,11 +14,11 @@ export function ChainPill({ className }: { className?: string }) {
       aria-label={`${copy.shell.chainLabel}: ${activeChainConfig.name}. ${title}`}
       data-testid="chain-pill"
       className={cx(
-        "inline-flex min-h-11 items-center gap-2 rounded-full border border-seam bg-stone px-3 text-[0.8rem] text-bone hover:border-[#ffffff26] sm:min-h-9",
+        "inline-flex min-h-11 items-center gap-2 rounded-full border border-seam bg-pelt px-3.5 text-[0.8rem] font-medium text-bone shadow-soft transition-colors hover:border-seam-strong sm:min-h-9",
         className,
       )}
     >
-      <span className={cx("size-2 rounded-full", verified ? "bg-frost" : "bg-lamp")} aria-hidden />
+      <span className={cx("size-2 rounded-full ring-4", verified ? "bg-frost ring-frost/15" : "bg-lamp ring-lamp/15")} aria-hidden />
       <span className="whitespace-nowrap">{activeChainConfig.name}</span>
     </Link>
   );

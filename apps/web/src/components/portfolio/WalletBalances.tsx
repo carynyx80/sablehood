@@ -34,7 +34,7 @@ export function WalletBalances() {
   }
   return (
     <div className="card overflow-hidden">
-      <ul className="divide-y divide-[#ffffff12]">
+      <ul className="divide-y divide-seam">
         <li className="flex items-center justify-between px-5 py-4">
           <span className="font-mono text-bone">{copy.portfolio.native}</span>
           {native.data ? (

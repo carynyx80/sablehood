@@ -214,11 +214,15 @@ export function Intro({ header }: { header?: IntroHeader }) {
       transition={{ duration: FADE_MS / 1000, ease: "easeOut" }}
     >
       <motion.div
-        className="absolute inset-0 bg-sable"
+        className="absolute inset-0 overflow-hidden bg-sable"
         initial={false}
         animate={{ opacity: phase === "opening" ? 0 : 1 }}
         transition={{ duration: 0.7, ease: [0.65, 0, 0.35, 1], delay: phase === "opening" ? 0.12 : 0 }}
-      />
+      >
+        <div className="absolute -top-[20vh] -left-[10vw] size-[60vmax] rounded-full bg-lilac blur-3xl" aria-hidden />
+        <div className="absolute -top-[25vh] -right-[15vw] size-[55vmax] rounded-full bg-sky blur-3xl" aria-hidden />
+        <div className="absolute -bottom-[30vh] left-[20vw] size-[50vmax] rounded-full bg-peach/80 blur-3xl" aria-hidden />
+      </motion.div>
       {mode !== "fade" && phase !== "pending" && (
         <DoorCanvas state={door} still={mode === "reduced"} className="absolute inset-0 h-full w-full" />
       )}
@@ -236,12 +240,12 @@ export function Intro({ header }: { header?: IntroHeader }) {
             }
             transition={{ duration: 0.42, ease: [0.7, 0, 0.3, 1] }}
           >
-            <p className="mb-3 font-mono text-[0.68rem] tracking-[0.16em] text-ash uppercase">{fields.label}</p>
-            <dl className="grid grid-cols-[4.5rem_1fr] gap-x-3 gap-y-1.5 font-mono text-[0.7rem] leading-snug sm:text-[0.8rem]">
+            <p className="mb-4 text-[0.7rem] font-semibold tracking-[0.16em] text-gild uppercase">{fields.label}</p>
+            <dl className="grid grid-cols-[4.5rem_1fr] gap-x-3 gap-y-1.5 rounded-[24px] border border-seam bg-pelt/80 p-5 font-mono text-[0.7rem] leading-snug shadow-float backdrop-blur-xl sm:p-6 sm:text-[0.8rem]">
               {fields.rows.map((r, i) => (
                 <div key={r.k} className="contents">
                   <dt className={phase === "pending" ? "text-transparent" : "text-gild"}>{r.k}</dt>
-                  <dd className="break-all text-bone/90">
+                  <dd className="break-all text-bone">
                     <TypeOut text={r.raw} delay={0.05 + i * 0.14} run={phase !== "pending"} />
                     {r.dec && <TypeOut text={`  ${r.dec}`} delay={0.12 + i * 0.14} run={phase !== "pending"} className="text-ash" />}
                   </dd>
@@ -253,7 +257,7 @@ export function Intro({ header }: { header?: IntroHeader }) {
             {(phase === "compress" || phase === "rise") && (
               <motion.span
                 key="line"
-                className="absolute top-1/2 left-1/2 block h-[2px] w-[min(70vw,40rem)] bg-gild shadow-[0_0_18px_#e3b45f]"
+                className="absolute top-1/2 left-1/2 block h-[3px] w-[min(70vw,40rem)] rounded-full bg-gild shadow-glow"
                 initial={{ x: "-50%", y: "-50%", scaleX: 0.2, opacity: 0, rotate: 0 }}
                 animate={
                   phase === "compress"
@@ -325,7 +329,7 @@ export function Intro({ header }: { header?: IntroHeader }) {
       </AnimatePresence>
 
       {mode !== "fade" && phase !== "opening" && phase !== "pending" && (
-        <p className="pointer-events-none absolute top-[calc(var(--safe-top)+1.1rem)] left-4 max-w-[60vw] font-mono text-[0.62rem] tracking-[0.12em] text-ash uppercase sm:left-6">
+        <p className="pointer-events-none absolute top-[calc(var(--safe-top)+1.1rem)] left-4 max-w-[60vw] text-[0.64rem] font-semibold tracking-[0.12em] text-ash uppercase sm:left-6">
           {fields.label}
         </p>
       )}
@@ -340,7 +344,7 @@ export function Intro({ header }: { header?: IntroHeader }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute top-[calc(var(--safe-top)+0.5rem)] right-3 min-h-11 rounded-full px-4 text-sm text-ash hover:text-bone sm:right-5"
+            className="absolute top-[calc(var(--safe-top)+0.5rem)] right-3 min-h-11 rounded-full border border-seam bg-pelt/80 px-5 text-sm font-medium text-bone shadow-soft backdrop-blur hover:bg-pelt sm:right-5"
           >
             {copy.intro.skip}
           </motion.button>
@@ -380,8 +384,8 @@ function SatsCounter({ run }: { run: boolean }) {
   }, [run]);
   const sats = t >= 1 ? 100_000_000 : Math.max(1, Math.round(10 ** (8 * t)));
   return (
-    <div className="mx-auto mt-3 w-fit rounded-2xl bg-sable/80 px-5 py-2 text-center backdrop-blur-sm">
-      <p className="font-mono text-[clamp(1.05rem,3.6vw,1.6rem)] text-gild tnum" aria-live="off">
+    <div className="mx-auto mt-3 w-fit rounded-[20px] border border-seam bg-pelt/90 px-6 py-2.5 text-center shadow-float backdrop-blur-xl">
+      <p className="font-display text-[clamp(1.2rem,3.8vw,1.75rem)] text-gild tnum" aria-live="off">
         {t >= 1 ? copy.intro.counterTo : sats === 1 ? copy.intro.counterFrom : `${formatInteger(sats)} sats`}
       </p>
       <p className="mt-1 text-[0.72rem] text-ash">{copy.intro.counterNote}</p>
@@ -392,15 +396,15 @@ function SatsCounter({ run }: { run: boolean }) {
 function Tickers({ moving }: { moving: boolean }) {
   const list = [...copy.intro.tickers, ...copy.intro.tickers];
   return (
-    <div className="relative w-[min(92vw,36rem)] overflow-hidden rounded-2xl border border-seam bg-[#ffffff06] py-2.5 backdrop-blur-md">
+    <div className="relative w-[min(92vw,36rem)] overflow-hidden rounded-[20px] border border-seam bg-pelt/70 py-2.5 shadow-soft backdrop-blur-xl">
       <motion.ul
         className="flex w-max gap-8 px-4"
         animate={moving ? { x: ["0%", "-50%"] } : undefined}
         transition={{ duration: 18, ease: "linear", repeat: Infinity }}
       >
         {list.map((t, i) => (
-          <li key={i} className="flex items-baseline gap-1.5 opacity-70">
-            <span className="font-mono text-[0.8rem] text-bone">{t}</span>
+          <li key={i} className="flex items-baseline gap-1.5">
+            <span className="font-mono text-[0.8rem] font-medium text-bone">{t}</span>
             <span className="text-[0.62rem] text-frost">{copy.intro.tickerSub}</span>
           </li>
         ))}
@@ -447,7 +451,7 @@ const EnterButton = ({
         disabled={disabled}
         style={{ x: sx, y: sy, animation: "seam-pulse 2.2s ease-out infinite" }}
         whileTap={{ scale: 0.95 }}
-        className="relative grid h-14 min-w-36 place-items-center rounded-full border border-[#e3b45f80] bg-sable/80 px-8 text-[1.02rem] font-medium tracking-[0.06em] text-bone backdrop-blur focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gild"
+        className="relative grid h-14 min-w-40 place-items-center rounded-full bg-pelt px-9 text-[1.02rem] font-semibold tracking-[0.04em] text-bone shadow-float focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gild"
         aria-describedby="intro-enter-hint"
       >
         <motion.span style={{ x: innerX, y: innerY }} className="flex items-center gap-2">

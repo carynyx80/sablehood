@@ -63,8 +63,8 @@ export function KeyMeter({
         aria-label={summary}
         className="block h-auto w-full"
       >
-        <path d={paths.free} fill="#26262e" />
-        <path d={paths.burned} fill="var(--ember)" opacity="0.85" />
+        <path d={paths.free} fill="var(--color-stone)" />
+        <path d={paths.burned} fill="var(--color-ember)" opacity="0.8" />
         {recent != null && recent >= 0 && recent < total && (
           <motion.rect
             key={recent}
@@ -72,8 +72,8 @@ export function KeyMeter({
             y={Math.floor(recent / cols) * (cell + gap)}
             width={cell}
             height={cell}
-            initial={{ fill: "#e3b45f", scale: 1.8, opacity: 0 }}
-            animate={{ fill: used.has(recent) ? "#ff5d5d" : "#26262e", scale: 1, opacity: 1 }}
+            initial={{ fill: "var(--color-gild)", scale: 1.8, opacity: 0 }}
+            animate={{ fill: used.has(recent) ? "var(--color-ember)" : "var(--color-stone)", scale: 1, opacity: 1 }}
             transition={{ type: "spring", stiffness: 300, damping: 18 }}
             style={{ transformBox: "fill-box", transformOrigin: "center" }}
           />

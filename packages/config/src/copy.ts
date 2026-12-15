@@ -99,6 +99,30 @@ export const copy = {
   },
 
   landing: {
+    facts: [
+      { value: "1,024", label: "one-time hash keys in every vault tree" },
+      { value: "2", label: "signatures on every withdrawal: wallet and hash key" },
+      { value: "14 days", label: "of public waiting on a wallet-only exit" },
+    ],
+    how: {
+      eyebrow: "How it works",
+      title: "Three steps, each one you can check.",
+      steps: [
+        {
+          title: "Make a key tree",
+          body: "Your browser derives 1,024 one-time hash keys from 24 words. The encrypted key stays in this browser unless you download a backup.",
+        },
+        {
+          title: "Register the root",
+          body: "One transaction binds the tree's root to your wallet address. A root can be registered by one account, once.",
+        },
+        {
+          title: "Move with both",
+          body: "Withdrawals need your wallet signature and one unused hash key. Each key signs once, then it is burned for good.",
+        },
+      ],
+      cta: "Open the vault",
+    },
     hold: {
       eyebrow: "The hold",
       title: "A wallet key alone gets one slow, visible move.",

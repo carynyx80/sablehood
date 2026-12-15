@@ -209,7 +209,7 @@ function UtxoSection({ v, api }: { v: ReservesView; api: ApiResult<ReservesRespo
                 <th className="py-2 font-normal">{r.cols.check}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#ffffff12]">
+            <tbody className="divide-y divide-seam">
               {list.map((u) => {
                 const txid = u.txid.replace(/^0x/, "").toLowerCase();
                 const a = scriptAddress(u.script);
@@ -367,7 +367,7 @@ function History({ v }: { v: ReservesView }) {
                   <th className="py-2 font-normal">{r.historyCols.tx}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#ffffff12]">
+              <tbody className="divide-y divide-seam">
                 {[...h].reverse().map((a) => (
                   <tr key={String(a.id)}>
                     <td className="py-2 pr-3 text-bone tnum">{String(a.id)}</td>

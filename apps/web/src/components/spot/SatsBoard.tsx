@@ -68,8 +68,8 @@ export function SatsBoard({ compact = false }: { compact?: boolean }) {
         <div className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-3" aria-hidden>
           {[0, 1, 2].map((i) => (
             <div key={i} className="flex h-16 items-center justify-between rounded-xl border border-dashed border-seam px-4">
-              <span className="h-2 w-14 rounded bg-[#ffffff0d]" />
-              <span className="h-2 w-20 rounded bg-[#ffffff0d]" />
+              <span className="h-2 w-14 rounded bg-bone/5" />
+              <span className="h-2 w-20 rounded bg-bone/5" />
             </div>
           ))}
         </div>
@@ -88,7 +88,7 @@ export function SatsBoard({ compact = false }: { compact?: boolean }) {
   const now = Date.now() / 1000;
   return (
     <div className="card overflow-hidden">
-      <ul className="divide-y divide-[#ffffff12]">
+      <ul className="divide-y divide-seam">
         {state.value.rows.map((r) => (
           <li key={r.symbol} className="flex items-center justify-between gap-4 px-5 py-4">
             <div>

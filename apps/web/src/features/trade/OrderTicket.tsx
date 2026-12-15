@@ -94,7 +94,7 @@ export function OrderTicket({
             onClick={() => setLong(l)}
             className={cx(
               "h-11 rounded-xl border text-sm font-medium transition-colors",
-              isLong === l ? (l ? "border-[#5ed39a80] bg-[#5ed39a14] text-rise" : "border-[#ff5d5d80] bg-[#ff5d5d14] text-ember") : "border-seam bg-stone text-ash",
+              isLong === l ? (l ? "border-rise/50 bg-rise/8 text-rise" : "border-ember/50 bg-ember/8 text-ember") : "border-seam bg-stone text-ash",
             )}
           >
             {l ? c.long : c.short}
@@ -122,7 +122,7 @@ export function OrderTicket({
           step={1}
           value={lev}
           onChange={(e) => setLev(Number(e.target.value))}
-          className="mt-2 h-11 w-full accent-[#e3b45f]"
+          className="mt-2 h-11 w-full accent-gild"
         />
       </div>
 

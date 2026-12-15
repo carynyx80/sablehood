@@ -94,7 +94,7 @@ export function WithdrawPanel({
                       role="radio"
                       aria-checked={unit === u}
                       onClick={() => setUnit(u)}
-                      className={cx("min-h-11 rounded-lg px-3 text-xs sm:min-h-8", unit === u ? "bg-gild text-sable" : "bg-stone text-ash")}
+                      className={cx("min-h-11 rounded-lg px-3 text-xs sm:min-h-8", unit === u ? "bg-gild text-on-accent" : "bg-stone text-ash")}
                     >
                       {u === "sats" ? w.unitSats : w.unitBtc}
                     </button>

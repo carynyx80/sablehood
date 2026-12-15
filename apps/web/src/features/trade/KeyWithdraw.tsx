@@ -107,7 +107,7 @@ export function KeyWithdraw({
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-[#8fd8e833] bg-[#8fd8e80a] p-4" data-testid="key-withdraw">
+    <div className="flex flex-col gap-3 rounded-2xl border border-frost/20 bg-frost/4 p-4" data-testid="key-withdraw">
       <h3 className="font-medium text-bone">{c.keyTitle}</h3>
       <p className="text-sm text-ash">{c.keyHelp}</p>
       <label htmlFor="margin-phrase" className="text-xs text-ash">
@@ -124,7 +124,7 @@ export function KeyWithdraw({
         value={phrase}
         onChange={(e) => setPhrase(e.target.value)}
         aria-describedby="margin-phrase-help"
-        className="rounded-xl border border-seam bg-stone p-3 font-mono text-sm text-bone outline-none focus:border-[#8fd8e880]"
+        className="field h-auto p-3 font-mono text-sm"
       />
       <p id="margin-phrase-help" className="text-xs text-ash">
         {c.phraseHelp}

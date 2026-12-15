@@ -5,7 +5,7 @@
 import { useMemo, type ReactNode } from "react";
 import { useSwitchChain } from "wagmi";
 import { renderSVG } from "uqr";
-import { bridgeCopy } from "@/config";
+import { brand, bridgeCopy } from "@/config";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Callout } from "@/components/ui/Callout";
@@ -125,12 +125,12 @@ export function ExplorerLinks({ links }: { links: ExplorerLink[] }) {
 
 /** QR code rendered locally as SVG (no network). */
 export function QrCode({ value, label, size = 184 }: { value: string; label: string; size?: number }) {
-  const svg = useMemo(() => renderSVG(value, { border: 2, whiteColor: "#ece6da", blackColor: "#0a0a0c" }), [value]);
+  const svg = useMemo(() => renderSVG(value, { border: 2, whiteColor: brand.theme.pelt, blackColor: brand.theme.bone }), [value]);
   return (
     <div
       role="img"
       aria-label={label}
-      className="overflow-hidden rounded-xl bg-bone p-1 [&>svg]:h-full [&>svg]:w-full"
+      className="overflow-hidden rounded-2xl border border-seam bg-pelt p-2 shadow-soft [&>svg]:h-full [&>svg]:w-full"
       style={{ width: size, height: size }}
       dangerouslySetInnerHTML={{ __html: svg }}
     />

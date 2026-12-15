@@ -11,17 +11,19 @@ export interface DoorState {
 
 const VERT = `attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
 
-// The door: an arched slab with anisotropic fur-like noise on --pelt, a slow rim light, and a gold seam
-// broken by a keyhole. Each half slides outward as `open` rises. Output is premultiplied alpha so the
-// page behind shows through the gap.
+// The door, in the light style: an arched slab in the accent gradient (light at the top, deep at the foot) with
+// a faint pearlescent grain, a slow white rim light, and a light seam broken by a keyhole. Each half slides
+// outward as `open` rises. Colours arrive as uniforms read from the CSS tokens. Output is premultiplied
+// alpha so the page behind shows through the gap.
 const FRAG = `precision highp float;
 uniform vec2 u_res;uniform float u_time,u_rise,u_open,u_seam,u_lite,u_dpr;
+uniform vec3 u_top,u_mid,u_bot,u_light;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);
  return mix(mix(h(i),h(i+vec2(1.,0.)),u.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),u.x),u.y);}
 float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){if(u_lite>.5&&i>=3)break;v+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}
 float arch(vec2 p,float w,float s){if(p.y>s)return length(p-vec2(0.,s))-w;
- vec2 d=vec2(abs(p.x)-w,max(-p.y,p.y-s));return length(max(d,0.))+min(max(d.x,d.y),0.);}
+ vec2 d=vec2(abs(p.x)-w,-p.y);return length(max(d,0.))+min(max(d.x,d.y),0.);}
 void main(){
  vec2 fc=gl_FragCoord.xy;float W=u_res.x,H=u_res.y;
  float dh=H*.70;float hw=min(dh*.21,W*.34);float st=dh-hw;
@@ -33,33 +35,41 @@ void main(){
  vec2 q=p;q.x-=side*gap;
  float d=arch(q,hw,st);
  float half_=step(0.,q.x*side);
- float inside=step(d,0.)*half_;
  float aa=smoothstep(1.2*u_dpr,-1.2*u_dpr,d)*half_;
+ float t=clamp(q.y/dh,0.,1.);
+ vec3 col=mix(u_bot,u_mid,smoothstep(0.,.55,t));
+ col=mix(col,u_top,smoothstep(.45,1.,t));
  float sc=u_lite>.5?2.6:2.;
- vec2 fp=vec2(q.x*.9,q.y*.16)/(sc*u_dpr);
- float fur=fbm(fp+vec2(0.,u_time*.015));
- float fine=n(vec2(q.x*.7,q.y*.04)/u_dpr+u_time*.02);
- vec3 pelt=vec3(.075,.075,.09);
- vec3 col=pelt*(.62+.62*fur)+vec3(.018)*fine;
- float shade=.82+.18*smoothstep(-hw,hw,q.x*side*-1.);
+ float grain=fbm(vec2(q.x*.9,q.y*.16)/(sc*u_dpr)+vec2(0.,u_time*.015));
+ col*=.96+.06*grain;
+ float sheen=1.-smoothstep(0.,hw*1.1,abs(q.x+q.y*.35-hw*.2));
+ col=mix(col,u_light,sheen*.16);
+ float shade=.9+.1*smoothstep(-hw,hw,q.x*side*-1.);
  col*=shade;
- float edge=smoothstep(-10.*u_dpr,0.,d);
+ float edge=smoothstep(-8.*u_dpr,0.,d);
  float sweep=.5+.5*sin(u_time*.33+q.y/H*3.2-q.x/W*2.);
- vec3 gild=vec3(.89,.706,.373);
- col+=gild*edge*(.18+.32*sweep)*.55;
+ col=mix(col,u_light,edge*(.12+.28*sweep));
  float sd=abs(q.x);
  float ky=st*.62;float kd=abs(q.y-ky);
  float notch=1.-step(16.*u_dpr,kd);
- float seam=(1.-smoothstep(.6*u_dpr,1.9*u_dpr,sd))*(1.-notch);
- float kc=length(vec2(q.x,q.y-(ky+5.*u_dpr)))-3.4*u_dpr;
- float slot=max(abs(q.x)-(1.3*u_dpr+(ky+2.*u_dpr-q.y)*.08),max(q.y-(ky+2.*u_dpr),(ky-9.*u_dpr)-q.y));
+ float seam=(1.-smoothstep(1.*u_dpr,2.6*u_dpr,sd))*(1.-notch);
+ float kc=length(vec2(q.x,q.y-(ky+5.*u_dpr)))-4.2*u_dpr;
+ float slot=max(abs(q.x)-(1.8*u_dpr+(ky+2.*u_dpr-q.y)*.1),max(q.y-(ky+2.*u_dpr),(ky-10.*u_dpr)-q.y));
  float key=1.-smoothstep(-.8*u_dpr,.8*u_dpr,min(kc,slot));
- float glow=exp(-sd/(9.*u_dpr))*.22;
- col=mix(col,gild,clamp(seam+key,0.,1.)*u_seam);
- col+=gild*glow*u_seam*(1.-u_open);
+ float glow=exp(-sd/(10.*u_dpr))*.25;
+ col=mix(col,u_light,clamp(seam+key,0.,1.)*u_seam);
+ col=mix(col,u_light,glow*u_seam*(1.-u_open));
  float a=aa;
  gl_FragColor=vec4(col*a,a);
 }`;
+
+/** Reads a colour token (hex) from the stylesheet as linear-ish RGB in 0..1. */
+function token(name: string): [number, number, number] {
+  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim().replace("#", "");
+  const full = v.length === 3 ? v.split("").map((c) => c + c).join("") : v.slice(0, 6);
+  const n = parseInt(full || "000000", 16);
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+}
 
 function compile(gl: WebGLRenderingContext, type: number, src: string) {
   const s = gl.createShader(type)!;
@@ -112,6 +122,10 @@ export function DoorCanvas({ state, className, still }: { state: React.RefObject
         const u = (name: string) => gl.getUniformLocation(prog, name);
         const uRes = u("u_res"), uTime = u("u_time"), uRise = u("u_rise"), uOpen = u("u_open"), uSeam = u("u_seam");
         gl.uniform1f(u("u_lite"), lite);
+        gl.uniform3fv(u("u_top"), token("--color-gild-light"));
+        gl.uniform3fv(u("u_mid"), token("--color-gild"));
+        gl.uniform3fv(u("u_bot"), token("--color-gild-deep"));
+        gl.uniform3fv(u("u_light"), token("--color-on-accent"));
         gl.uniform1f(u("u_dpr"), dpr);
         draw = () => {
           resize();
@@ -168,7 +182,7 @@ export function DoorCanvas({ state, className, still }: { state: React.RefObject
   return <canvas ref={ref} className={className} aria-hidden data-testid="door-canvas" />;
 }
 
-/** Canvas 2D fallback: same geometry, a pre-rendered grain tile instead of the shader noise. */
+/** Canvas 2D fallback: same geometry and gradient, without the shader grain. */
 function draw2d(
   canvas: HTMLCanvasElement,
   state: React.RefObject<DoorState>,
@@ -177,22 +191,9 @@ function draw2d(
 ): () => void {
   const ctx = canvas.getContext("2d");
   if (!ctx) return () => {};
-  const tile = document.createElement("canvas");
-  tile.width = 96;
-  tile.height = 192;
-  const tctx = tile.getContext("2d")!;
-  const img = tctx.createImageData(tile.width, tile.height);
-  for (let y = 0; y < tile.height; y++)
-    for (let x = 0; x < tile.width; x++) {
-      const v = 16 + Math.random() * 14 + Math.sin(y * 0.15 + x * 0.02) * 3;
-      const i = (y * tile.width + x) * 4;
-      img.data[i] = v;
-      img.data[i + 1] = v;
-      img.data[i + 2] = v + 4;
-      img.data[i + 3] = 255;
-    }
-  tctx.putImageData(img, 0, 0);
-  const pattern = ctx.createPattern(tile, "repeat");
+  const css = getComputedStyle(document.documentElement);
+  const c = (n: string) => css.getPropertyValue(n).trim();
+  const [top, mid, bot, light] = [c("--color-gild-light"), c("--color-gild"), c("--color-gild-deep"), c("--color-on-accent")];
   return () => {
     resize();
     const s = state.current;
@@ -216,16 +217,19 @@ function draw2d(
       ctx.arc(cx, baseY - st, hw, Math.PI, 0);
       ctx.lineTo(cx + hw, baseY);
       ctx.closePath();
-      ctx.fillStyle = pattern ?? "#131317";
+      const grad = ctx.createLinearGradient(0, baseY - st - hw, 0, baseY);
+      grad.addColorStop(0, top);
+      grad.addColorStop(0.5, mid);
+      grad.addColorStop(1, bot);
+      ctx.fillStyle = grad;
       ctx.fill();
-      ctx.strokeStyle = `rgba(227,180,95,${0.25 * s.seam})`;
-      ctx.lineWidth = 2 * dpr;
-      ctx.stroke();
       ctx.restore();
       const ky = baseY - st * 0.62;
-      ctx.fillStyle = `rgba(227,180,95,${s.seam})`;
+      ctx.globalAlpha = s.seam;
+      ctx.fillStyle = light;
       ctx.fillRect(cx - 0.9 * dpr, baseY - st - hw, 1.8 * dpr, st + hw - (baseY - ky) - 16 * dpr);
       ctx.fillRect(cx - 0.9 * dpr, ky + 16 * dpr, 1.8 * dpr, baseY - ky - 16 * dpr);
+      ctx.globalAlpha = 1;
     }
   };
 }

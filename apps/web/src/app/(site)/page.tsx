@@ -20,14 +20,22 @@ export default function Home() {
     <>
       <Intro />
 
-      <section className="hero-reveal relative mx-auto grid max-w-[1280px] items-center gap-10 px-4 pt-14 pb-10 md:grid-cols-[1.2fr_1fr] md:px-8 md:pt-24 md:pb-20">
+      <section className="hero-reveal relative mx-auto grid max-w-[1280px] items-center gap-12 px-4 pt-12 pb-12 md:grid-cols-[1.15fr_1fr] md:gap-8 md:px-8 md:pt-20 md:pb-20">
         <div>
-          <p className="eyebrow mb-5">{copy.hero.kicker}</p>
-          <h1 className="font-display text-[2.9rem] leading-[1.02] text-bone xs:text-[3.3rem] md:text-[4.6rem]">{copy.hero.title}</h1>
-          <p className="mt-6 max-w-xl text-[1.08rem] leading-relaxed text-ash">{copy.hero.sub}</p>
+          <p className="eyebrow mb-6 inline-flex items-center gap-2 rounded-full border border-gild/15 bg-pelt/80 py-1.5 pr-3.5 pl-2 shadow-soft backdrop-blur">
+            <span className="grid size-5 place-items-center rounded-full bg-gild/10">
+              <span className="size-1.5 rounded-full bg-gild" aria-hidden />
+            </span>
+            {copy.hero.kicker}
+          </p>
+          <h1 className="font-display text-[2.75rem] leading-[1.02] text-bone xs:text-[3.2rem] md:text-[4.4rem] lg:text-[4.9rem]">
+            {copy.hero.title}
+          </h1>
+          <p className="mt-6 max-w-xl text-[1.1rem] leading-relaxed text-ash">{copy.hero.sub}</p>
           <div className="mt-9 flex flex-wrap gap-3">
             <LinkButton href="/vault" variant="primary" size="lg">
               {copy.hero.primary}
+              <span aria-hidden>→</span>
             </LinkButton>
             <LinkButton href="/docs/trust" size="lg">
               {copy.hero.secondary}
@@ -35,10 +43,44 @@ export default function Home() {
           </div>
           <LinkButtonLight href="/scan">{copy.hero.scan}</LinkButtonLight>
         </div>
-        <div className="relative mx-auto w-full max-w-sm md:max-w-none">
-          <HeroArt className="h-auto w-full" />
+        <div className="relative mx-auto w-full max-w-[420px] md:max-w-none">
+          <HeroArt />
         </div>
       </section>
+
+      <section aria-label={L.how.eyebrow} className="mx-auto max-w-[1280px] px-4 md:px-8">
+        <dl className="grid gap-3 rounded-[28px] border border-seam bg-pelt/80 p-3 shadow-soft backdrop-blur sm:grid-cols-3">
+          {L.facts.map((f, i) => (
+            <div
+              key={f.label}
+              className={`flex flex-col rounded-[20px] px-5 py-5 md:px-6 ${["bg-lilac/60", "bg-sky/60", "bg-peach/60"][i % 3]}`}
+            >
+              <dt className="order-2 mt-1 text-sm leading-snug text-ash">{f.label}</dt>
+              <dd className="order-1 font-display text-[2.2rem] leading-none text-bone md:text-[2.6rem]">{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <Section id="how" eyebrow={L.how.eyebrow} title={L.how.title}>
+        <ol className="grid gap-4 md:grid-cols-3">
+          {L.how.steps.map((st, i) => (
+            <li key={st.title} className="card relative overflow-hidden p-6 md:p-7">
+              <span
+                className={`grid size-12 place-items-center rounded-2xl font-display text-[1.4rem] text-gild ${["bg-lilac", "bg-sky", "bg-mint"][i % 3]}`}
+                aria-hidden
+              >
+                {i + 1}
+              </span>
+              <h3 className="mt-6 text-[1.15rem] font-semibold text-bone">{st.title}</h3>
+              <p className="mt-2 leading-relaxed text-ash">{st.body}</p>
+            </li>
+          ))}
+        </ol>
+        <LinkButton href="/vault" variant="ghost" className="mt-6 -ml-4">
+          {L.how.cta} →
+        </LinkButton>
+      </Section>
 
       <Section id="hold" eyebrow={L.hold.eyebrow} title={L.hold.title}>
         <div className="grid gap-10 md:grid-cols-2 md:gap-14">
@@ -56,21 +98,21 @@ export default function Home() {
 
       <Section id="locks" eyebrow={L.locks.eyebrow} title={L.locks.title}>
         <div className="grid gap-4 md:grid-cols-3">
-          <article className="card p-6">
+          <article className="card p-4 pb-6">
             <CurveArt />
-            <h3 className="mt-4 text-lg font-medium text-bone">{L.locks.curveTitle}</h3>
-            <p className="mt-2 text-ash">{L.locks.curveBody}</p>
+            <h3 className="mt-5 px-2 text-[1.1rem] font-semibold text-bone">{L.locks.curveTitle}</h3>
+            <p className="mt-2 px-2 leading-relaxed text-ash">{L.locks.curveBody}</p>
           </article>
-          <article className="card p-6">
+          <article className="card p-4 pb-6">
             <HashArt />
-            <h3 className="mt-4 text-lg font-medium text-frost">{L.locks.hashTitle}</h3>
-            <p className="mt-2 text-ash">{L.locks.hashBody}</p>
+            <h3 className="mt-5 px-2 text-[1.1rem] font-semibold text-frost">{L.locks.hashTitle}</h3>
+            <p className="mt-2 px-2 leading-relaxed text-ash">{L.locks.hashBody}</p>
           </article>
-          <article className="card flex flex-col justify-between p-6">
+          <article className="card wash flex flex-col justify-between p-7">
             <div>
               <Badge tone="neutral">{L.locks.label}</Badge>
-              <h3 className="mt-4 font-display text-3xl text-gild">{L.locks.bothTitle}</h3>
-              <p className="mt-2 text-ash">{L.locks.bothBody}</p>
+              <h3 className="mt-5 font-display text-[2.4rem] leading-tight text-gild">{L.locks.bothTitle}</h3>
+              <p className="mt-3 leading-relaxed text-ash">{L.locks.bothBody}</p>
             </div>
             <LinkButton href="/docs/signature" variant="ghost" className="mt-6 -ml-4 self-start">
               {L.locks.cta} →
@@ -89,7 +131,7 @@ export default function Home() {
 
       {gateOpen(2) && (
         <Section id="bridge" eyebrow={L.bridge.eyebrow} title={L.bridge.title}>
-          <p className="max-w-2xl text-[1.05rem] text-ash">{L.bridge.body}</p>
+          <p className="max-w-2xl text-[1.08rem] leading-relaxed text-ash">{L.bridge.body}</p>
           <LinkButton href="/docs/bridge" variant="ghost" className="mt-6 -ml-4">
             {L.bridge.cta} →
           </LinkButton>
@@ -98,7 +140,7 @@ export default function Home() {
 
       {gateOpen(3) && (
         <Section id="pool" eyebrow={L.pool.eyebrow} title={L.pool.title}>
-          <p className="max-w-2xl text-[1.05rem] text-ash">{L.pool.body}</p>
+          <p className="max-w-2xl text-[1.08rem] leading-relaxed text-ash">{L.pool.body}</p>
           <LinkButton href="/docs/perps-math" variant="ghost" className="mt-6 -ml-4">
             {L.pool.cta} →
           </LinkButton>
@@ -113,17 +155,22 @@ export default function Home() {
       </Section>
 
       <section className="mx-auto max-w-[1280px] px-4 md:px-8">
-        <div className="card relative overflow-hidden px-6 py-12 text-center md:px-12 md:py-16">
-          <span className="seam-line absolute top-0 left-1/2 h-8 w-px opacity-60 md:h-10" aria-hidden />
-          <span className="seam-line absolute bottom-0 left-1/2 h-8 w-px opacity-60 md:h-10" aria-hidden />
-          <h2 className="relative font-display text-[2.2rem] text-bone md:text-[3rem]">{L.cta.title}</h2>
-          <p className="relative mx-auto mt-3 max-w-xl text-ash">{L.cta.body}</p>
-          <div className="relative mt-8 flex flex-wrap justify-center gap-3">
-            <LinkButton href="/proof" variant="primary">
+        <div className="relative overflow-hidden rounded-[32px] border border-seam bg-pelt px-6 py-14 text-center shadow-lift md:px-12 md:py-20">
+          <div className="pointer-events-none absolute -top-24 -left-16 size-72 rounded-full bg-lilac blur-3xl" aria-hidden />
+          <div className="pointer-events-none absolute -right-10 -bottom-28 size-80 rounded-full bg-peach blur-3xl" aria-hidden />
+          <div className="pointer-events-none absolute top-10 right-1/4 size-40 rounded-full bg-sky blur-3xl" aria-hidden />
+          <h2 className="relative font-display text-[2.2rem] leading-tight text-bone md:text-[3.3rem]">{L.cta.title}</h2>
+          <p className="relative mx-auto mt-4 max-w-xl text-[1.05rem] leading-relaxed text-ash">{L.cta.body}</p>
+          <div className="relative mt-9 flex flex-wrap justify-center gap-3">
+            <LinkButton href="/proof" variant="primary" size="lg">
               {L.cta.proof}
             </LinkButton>
-            <LinkButton href="/scan">{L.cta.scan}</LinkButton>
-            <LinkButton href="/docs">{L.cta.docs}</LinkButton>
+            <LinkButton href="/scan" size="lg">
+              {L.cta.scan}
+            </LinkButton>
+            <LinkButton href="/docs" size="lg">
+              {L.cta.docs}
+            </LinkButton>
           </div>
         </div>
       </section>
@@ -133,7 +180,7 @@ export default function Home() {
 
 function LinkButtonLight({ href, children }: { href: string; children: string }) {
   return (
-    <Link href={href} className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm text-ash underline decoration-[#ffffff30] underline-offset-4 hover:text-bone">
+    <Link href={href} className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-ash underline decoration-seam-strong underline-offset-4 transition-colors hover:text-gild hover:decoration-gild/40">
       {children} →
     </Link>
   );

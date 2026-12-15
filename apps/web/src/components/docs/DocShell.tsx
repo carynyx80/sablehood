@@ -65,7 +65,7 @@ export function DocShell({
         <p className="mt-12 text-xs text-ash">{copy.docs.citeNote}</p>
         <nav className="mt-8 grid gap-3 border-t border-seam pt-6 sm:grid-cols-2" aria-label={`${copy.docs.previous} / ${copy.docs.next}`}>
           {prev ? (
-            <Link href={`${base}/${prev.slug}`} className="card block p-4 hover:border-[#ffffff26]">
+            <Link href={`${base}/${prev.slug}`} className="card block p-4 hover:border-bone/14">
               <span className="text-xs text-ash">{copy.docs.previous}</span>
               <span className="mt-1 block text-bone">{prev.title}</span>
             </Link>
@@ -73,7 +73,7 @@ export function DocShell({
             <span />
           )}
           {next && (
-            <Link href={`${base}/${next.slug}`} className="card block p-4 text-right hover:border-[#ffffff26]">
+            <Link href={`${base}/${next.slug}`} className="card block p-4 text-right hover:border-bone/14">
               <span className="text-xs text-ash">{copy.docs.next}</span>
               <span className="mt-1 block text-bone">{next.title}</span>
             </Link>
@@ -92,7 +92,7 @@ export function DocIndex({ base, title, lead, entries, stage }: { base: string; 
       <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {entries.map((e) => (
           <li key={e.slug}>
-            <Link href={`${base}/${e.slug}`} className="card group flex h-full flex-col p-5 transition-colors hover:border-[#e3b45f55]">
+            <Link href={`${base}/${e.slug}`} className="card group flex h-full flex-col p-5 transition-colors hover:border-gild/33">
               <span className="flex items-center justify-between gap-2">
                 <span className="font-display text-2xl text-bone group-hover:text-gild">{e.title}</span>
                 {e.stage > stage && <Badge>{copy.badges.notLive}</Badge>}

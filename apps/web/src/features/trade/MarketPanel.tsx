@@ -50,7 +50,7 @@ export function MarketList({
           onClick={() => onSelect(m.id)}
           className={cx(
             "flex min-h-11 shrink-0 items-center gap-2 rounded-xl border px-3 py-2 text-left transition-colors",
-            m.id === selected ? "border-[#e3b45f80] bg-stone" : "border-seam bg-pelt hover:bg-stone",
+            m.id === selected ? "border-gild/50 bg-stone" : "border-seam bg-pelt hover:bg-stone",
           )}
         >
           <span className="font-mono text-sm text-bone">{m.name}</span>

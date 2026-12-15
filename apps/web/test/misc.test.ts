@@ -29,11 +29,27 @@ describe("palette contrast (WCAG AA, 4.5:1 for body text)", () => {
     expect(hexToRgb("#abc")).toEqual([0xaa, 0xbb, 0xcc]);
   });
 
+  for (const bg of ["gild", "rise", "ember", "frost"] as const)
+    it(`on-accent text on ${bg} (filled buttons)`, () => {
+      expect(contrastRatio(t.onAccent, t[bg])).toBeGreaterThanOrEqual(4.5);
+    });
+  for (const [name, wash] of Object.entries(t.pastel))
+    it(`ink and accent text stay readable on the ${name} wash`, () => {
+      expect(contrastRatio(t.bone, wash)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(t.ash, wash)).toBeGreaterThanOrEqual(4.5);
+    });
+
   it("globals.css mirrors the palette in brand.ts", () => {
     const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
-    for (const name of [...texts, ...surfaces]) {
+    const tokens: [string, string][] = [
+      ...[...texts, ...surfaces].map((n) => [n, t[n]] as [string, string]),
+      ["on-accent", t.onAccent],
+      ["sun", t.sun],
+      ...Object.entries(t.pastel),
+    ];
+    for (const [name, hex] of tokens) {
       const m = css.match(new RegExp(`--color-${name}:\\s*(#[0-9a-fA-F]{6})`));
-      expect(m?.[1]?.toLowerCase(), name).toBe(t[name].toLowerCase());
+      expect(m?.[1]?.toLowerCase(), name).toBe(hex.toLowerCase());
     }
   });
 });

@@ -24,7 +24,7 @@ export function ConfirmationNotches({ count, of = 6, sound = true }: { count: nu
       className="inline-flex items-end gap-1.5"
     >
       {Array.from({ length: of }, (_, i) => (
-        <span key={i} className="relative h-5 w-2.5 overflow-hidden rounded-[3px] border border-seam bg-stone">
+        <span key={i} className="relative h-5 w-2.5 overflow-hidden rounded-full bg-stone ring-1 ring-seam ring-inset">
           <motion.span
             className="absolute inset-x-0 bottom-0 bg-gild"
             initial={false}

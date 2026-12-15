@@ -47,7 +47,7 @@ export function MoreSheet({ items, open, onClose }: { items: NavItem[]; open: bo
             type="button"
             aria-label={copy.shell.close}
             tabIndex={-1}
-            className="absolute inset-0 bg-black/60"
+            className="absolute inset-0 bg-bone/25 backdrop-blur-sm"
             onClick={onClose}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -69,7 +69,7 @@ export function MoreSheet({ items, open, onClose }: { items: NavItem[]; open: bo
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
             transition={{ type: "spring", stiffness: 420, damping: 40 }}
-            className="absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-[24px] border-t border-seam bg-pelt pb-[calc(var(--safe-bottom)+16px)] outline-none"
+            className="absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-[30px] border-t border-seam bg-pelt pb-[calc(var(--safe-bottom)+16px)] shadow-float outline-none"
           >
             <div
               className="sticky top-0 z-10 flex cursor-grab touch-none justify-center bg-pelt pt-3 pb-2 active:cursor-grabbing"
@@ -77,7 +77,7 @@ export function MoreSheet({ items, open, onClose }: { items: NavItem[]; open: bo
               data-testid="sheet-handle"
               aria-hidden
             >
-              <span className="h-1.5 w-11 rounded-full bg-[#ffffff2e]" />
+              <span className="h-1.5 w-11 rounded-full bg-seam-strong" />
             </div>
             <p className="sr-only">{copy.shell.dragToClose}</p>
             <nav className="px-4" aria-label={copy.nav.more}>
@@ -92,11 +92,11 @@ export function MoreSheet({ items, open, onClose }: { items: NavItem[]; open: bo
                         onClick={onClose}
                         aria-current={active ? "page" : undefined}
                         className={cx(
-                          "flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-2xl border text-[0.82rem]",
-                          active ? "border-[#e3b45f55] bg-[#e3b45f10] text-bone" : "border-seam bg-stone text-ash",
+                          "flex min-h-[80px] flex-col items-center justify-center gap-1.5 rounded-[20px] border text-[0.82rem] font-medium",
+                          active ? "border-gild/20 bg-gild/8 text-gild" : "border-transparent bg-stone/70 text-bone",
                         )}
                       >
-                        <Icon className={active ? "text-gild" : undefined} />
+                        <Icon className={active ? "text-gild" : "text-ash"} />
                         {item.label}
                       </Link>
                     </li>
@@ -109,7 +109,7 @@ export function MoreSheet({ items, open, onClose }: { items: NavItem[]; open: bo
                     <Link
                       href={x.href}
                       onClick={onClose}
-                      className="flex min-h-12 items-center border-b border-seam px-1 text-[0.95rem] text-bone"
+                      className="flex min-h-12 items-center border-b border-seam px-1 text-[0.95rem] font-medium text-bone"
                     >
                       {x.label}
                     </Link>

@@ -126,3 +126,20 @@ describe("multisig signatures", () => {
     expect(signingDeadline(start) - (start + day - 1n)).toBeGreaterThanOrEqual(2n * day);
   });
 });
+
+describe("mainnet deployment record", () => {
+  it("surfaces cbBTC collateral and the two BTC-USD launch calls", async () => {
+    const { getDeployment } = await import("@/lib/deployments");
+    const { productLive } = await import("@/lib/products");
+    const d = getDeployment(4663)!;
+    expect(d.perps?.collateral?.toLowerCase()).toBe("0xcec185eb182c47d1ba1efc84e6959e18cd620be4");
+    expect(d.perps?.governorCalls.map((c) => describeCall(c.data))).toEqual([
+      { fn: "addMarket", args: "BTC-USD" },
+      { fn: "setGlobalParam", args: "MaxExecutionDelaySec = 3600" },
+    ]);
+    expect(d.contracts.SableSats).toBeUndefined();
+    expect(productLive("trade", { stage: 1 }, d)).toBe(true);
+    expect(productLive("pool", { stage: 1 }, d)).toBe(true);
+    expect(productLive("bridge", { stage: 3 }, d)).toBe(false);
+  });
+});

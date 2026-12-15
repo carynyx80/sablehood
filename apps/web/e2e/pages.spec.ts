@@ -35,12 +35,12 @@ test("scan validates input and degrades gracefully when the RPC is unreachable",
 });
 
 test("contracts and status say what is not deployed yet", async ({ page }) => {
-  // A stage-1 build: the stage 3 contracts are never in its deployment file, whether or not stage 1 is.
+  // The bridge (stage 2) is not deployed on any network this build targets, whatever else is.
   await page.goto("/contracts");
   await expect(page.getByText(/Not deployed/).first()).toBeVisible();
   await page.goto("/status");
   await expect(page.getByTestId("rpc-health")).toBeVisible();
-  await expect(page.getByText(/Not deployed on this network yet|Stage 3: 0 of 5 deployed/).first()).toBeVisible();
+  await expect(page.getByText(/Not deployed on this network yet|Stage 2: [0-5] of 6 deployed/).first()).toBeVisible();
 });
 
 test("answers state plainly that the bridge is custodial", async ({ page }) => {

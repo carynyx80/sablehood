@@ -43,3 +43,17 @@ OpenZeppelin Contracts 5.1.0, forge-std 1.9.4, Node 22.23.5, pnpm 10.0.0, Python
 | V28 | Legal review for stock derivatives | deferred | Owner (Carynyx) action. Stock markets stay off. |
 | V29 | Corporate actions | deferred | |
 | V30 | Name / ticker collisions | deferred | |
+
+## Deploy-time checks (deploy pipeline, docs/deploy.md)
+
+The deploy workflow cannot reach the chain from the build environment either; it runs in GitHub Actions and
+records its evidence in each run's job summary:
+
+- **V1**: `eth_chainId` of the RPC in `deploy/robinhood-<network>.env` must equal 4663 / 46630, or nothing is
+  deployed. A passing run is evidence for the chain id of that RPC only; the RPC URLs stay `verified: false`
+  until checked against the official docs.
+- **V3**: an `eth_call` that creates code executing PUSH0, TLOAD and MCOPY must succeed, or nothing is deployed.
+  This shows the chain executes the cancun opcodes the build emits; it does not replace reading the official
+  EVM-version documentation.
+- **V11**: not checked; the pipeline deploys `SableMultisig` as the governor's multisig (owner decision).
+- **V16 / V26**: stage 3 refuses until `SEQUENCER_FEED` and `MIN_EXECUTION_FEE` are filled in the env file.

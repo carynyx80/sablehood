@@ -3,7 +3,7 @@
 // artifacts, masking immutable references, and writes a JSON record.
 //
 //   node scripts/build-hashes.mjs --rpc <url> --deployment deployments/<chainId>.json \
-//        [--block <n>] [--broadcast <run-latest.json>] [--out docs/build-hashes.json] [--update-deployment]
+//        [--block <n>] [--broadcast <run-latest.json>]... [--out docs/build-hashes.json] [--update-deployment]
 //
 // - Code is read with eth_getCode at one recorded block: --block, else the highest deploy-receipt block from the
 //   forge broadcast file, else the chain head at the time of the run (the chosen block is written out).
@@ -12,8 +12,14 @@
 //   The immutable values read from chain are recorded too.
 // - The artifact's compiler settings (solc version, optimizer, runs, evmVersion, viaIR) are recorded and checked
 //   against the deployment file's `compiler` block.
-// - --broadcast defaults to packages/contracts/broadcast/DeployStage1.s.sol/<chainId>/run-latest.json when it
-//   exists; --update-deployment writes each contract's deploy tx hash and block into the deployment file.
+// - --broadcast may be given several times. Default: every packages/contracts/broadcast/<Script>/<chainId>/
+//   run-latest.json that exists for DeployGovernance, DeployStage1, DeployStage2 and DeployStage3.
+//   --update-deployment writes each contract's deploy tx hash and block into the deployment file.
+// - The deployment file's `contracts` may map a name to an address (stage-file shape) or to
+//   { address, deployTx?, block?, artifact? } (the canonical shape the services read, written by
+//   scripts/deploy/assemble-deployments.mjs). `artifact` names the forge artifact when it differs from the key
+//   (BtcHeaderRelay deployed as BtcHeaderRelayMainnet). In the canonical shape, --update-deployment fills
+//   deployTx/block per entry and keeps values already recorded for contracts not in this run's broadcasts.
 // Run `forge build --offline` (default profile) in packages/contracts first. Exit code 1 on any mismatch.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -24,7 +30,7 @@ const ROOT = resolve(dirname(new URL(import.meta.url).pathname), "..");
 const OUT_DIR = join(ROOT, "packages/contracts/out");
 
 function parseArgs(argv) {
-  const a = { updateDeployment: false };
+  const a = { updateDeployment: false, broadcast: [] };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
     const next = () => {
@@ -34,7 +40,7 @@ function parseArgs(argv) {
     if (k === "--rpc") a.rpc = next();
     else if (k === "--deployment") a.deployment = next();
     else if (k === "--block") a.block = BigInt(next());
-    else if (k === "--broadcast") a.broadcast = next();
+    else if (k === "--broadcast") a.broadcast.push(next());
     else if (k === "--out") a.out = next();
     else if (k === "--update-deployment") a.updateDeployment = true;
     else throw new Error(`unknown argument ${k}`);
@@ -46,9 +52,23 @@ function parseArgs(argv) {
 }
 
 function artifact(name) {
-  const p = join(OUT_DIR, `${name}.sol`, `${name}.json`);
-  if (!existsSync(p)) throw new Error(`artifact not found: ${p} (run forge build --offline)`);
+  let p = join(OUT_DIR, `${name}.sol`, `${name}.json`);
+  if (!existsSync(p)) {
+    // contracts declared in another source file (e.g. BtcHeaderRelayMainnet in BtcHeaderRelay.sol)
+    const hits = existsSync(OUT_DIR)
+      ? readdirSync(OUT_DIR).filter((d) => existsSync(join(OUT_DIR, d, `${name}.json`))).map((d) => join(OUT_DIR, d, `${name}.json`))
+      : [];
+    if (hits.length !== 1) throw new Error(`artifact not found (or ambiguous) for ${name} under ${OUT_DIR} (run forge build --offline)`);
+    p = hits[0];
+  }
   return JSON.parse(readFileSync(p, "utf8"));
+}
+
+const DEPLOY_SCRIPTS = ["DeployGovernance", "DeployStage1", "DeployStage2", "DeployStage3"];
+
+/** Address of a `contracts` entry in either shape. */
+function entryAddress(v) {
+  return typeof v === "string" ? v : v?.address;
 }
 
 function hexToBytes(hex) {
@@ -124,11 +144,16 @@ async function main() {
     throw new Error(`deployment file is for chain ${dep.chainId}, RPC is chain ${chainId}`);
   }
 
-  // Deploy receipts from the forge broadcast file (if any).
-  const bPath =
-    args.broadcast ?? join(ROOT, `packages/contracts/broadcast/DeployStage1.s.sol/${chainId}/run-latest.json`);
+  // Deploy receipts from the forge broadcast files (if any).
+  const bPaths = args.broadcast.length
+    ? args.broadcast
+    : DEPLOY_SCRIPTS.map((s) => join(ROOT, `packages/contracts/broadcast/${s}.s.sol/${chainId}/run-latest.json`));
   const deployTx = {};
-  if (existsSync(bPath)) {
+  for (const bPath of bPaths) {
+    if (!existsSync(bPath)) {
+      if (args.broadcast.length) throw new Error(`broadcast file not found: ${bPath}`);
+      continue;
+    }
     const b = JSON.parse(readFileSync(bPath, "utf8"));
     for (const tx of b.transactions ?? []) {
       if (tx.transactionType !== "CREATE" || !tx.contractAddress) continue;
@@ -158,9 +183,9 @@ async function main() {
   const results = {};
   let mismatches = 0;
   const artifactCompiler = {};
-  for (const [name, addrRaw] of Object.entries(dep.contracts)) {
-    const address = getAddress(addrRaw);
-    const art = artifact(name);
+  for (const [name, entry] of Object.entries(dep.contracts)) {
+    const address = getAddress(entryAddress(entry));
+    const art = artifact((typeof entry === "object" && entry.artifact) || name);
     const code = await client.getCode({ address, blockNumber: block });
     if (!code || code === "0x") throw new Error(`${name}: no code at ${address} at block ${block}`);
     const chainCode = hexToBytes(code);
@@ -176,8 +201,8 @@ async function main() {
     artifactCompiler[name] = compilerOf(art);
     results[name] = {
       address,
-      deployTx: deployTx[address]?.txHash ?? dep.deployTx?.[name]?.txHash ?? null,
-      deployBlock: deployTx[address]?.block ?? dep.deployTx?.[name]?.block ?? null,
+      deployTx: deployTx[address]?.txHash ?? entry?.deployTx ?? dep.deployTx?.[name]?.txHash ?? null,
+      deployBlock: deployTx[address]?.block ?? entry?.block ?? dep.deployTx?.[name]?.block ?? null,
       codeBytes: chainCode.length,
       codeKeccak: keccak256(chainCode),
       maskedCodeKeccak: keccak256(onChain.masked),
@@ -200,9 +225,9 @@ async function main() {
   if (dep.compiler) {
     const want = dep.compiler;
     const same =
-      s0.solc.startsWith(`${want.solc}+`) &&
+      s0.solc.startsWith(`${want.solc ?? want.version}+`) &&
       s0.optimizer === want.optimizer &&
-      s0.optimizerRuns === Number(want.optimizerRuns) &&
+      s0.optimizerRuns === Number(want.optimizerRuns ?? want.runs) &&
       s0.evmVersion === want.evmVersion &&
       s0.viaIR === want.viaIR;
     if (!same) {
@@ -235,7 +260,24 @@ async function main() {
   writeFileSync(out, `${JSON.stringify(record, null, 2)}\n`);
   console.log(`written ${out}`);
 
-  if (args.updateDeployment && Object.keys(deployTx).length) {
+  const canonical = Object.values(dep.contracts).some((v) => typeof v === "object");
+  if (args.updateDeployment && canonical) {
+    const missing = [];
+    for (const [name, r] of Object.entries(results)) {
+      const e = dep.contracts[name];
+      if (r.deployTx) e.deployTx = r.deployTx;
+      if (r.deployBlock !== null && r.deployBlock !== undefined) e.block = r.deployBlock;
+      if (!e.deployTx || e.block === undefined) missing.push(name);
+    }
+    const from = Object.values(deployTx).find((t) => t.from)?.from;
+    if (from && !dep.deployer) dep.deployer = from;
+    writeFileSync(depPath, `${JSON.stringify(dep, null, 2)}\n`);
+    console.log(`deploy tx hashes and blocks written to ${depPath}`);
+    if (missing.length) {
+      console.error(`no deploy receipt for: ${missing.join(", ")} (pass the forge broadcast files with --broadcast)`);
+      mismatches++;
+    }
+  } else if (args.updateDeployment && Object.keys(deployTx).length) {
     dep.deployTx = {};
     for (const [name, r] of Object.entries(results)) dep.deployTx[name] = { txHash: r.deployTx, block: r.deployBlock };
     const from = Object.values(deployTx).find((t) => t.from)?.from;

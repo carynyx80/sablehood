@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
-import {Script, console2} from "forge-std/Script.sol";
+import {console2} from "forge-std/Script.sol";
+import {DeployPlan} from "./DeployPlan.sol";
+import {SableMultisig} from "../src/gov/SableMultisig.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {IWotsVerifier} from "../src/interfaces/IWotsVerifier.sol";
 import {SableRiskConfig} from "../src/perps/SableRiskConfig.sol";
@@ -47,8 +49,16 @@ import {IAggregatorV3} from "../src/perps/interfaces/IAggregatorV3.sol";
 /// markets itself. Otherwise it only validates them and records the exact governor calls
 /// (target + calldata) in the deployments file under "governorCalls", for a SableGovernor proposal.
 ///
-///   forge script script/DeployStage3.s.sol --offline --rpc-url $RPC --broadcast --private-key $KEY
-contract DeployStage3 is Script {
+/// Planned mode (GOVERNANCE_FILE set; the deploy pipeline, see DeployPlan and docs/deploy.md): GOVERNOR is the
+/// SableGovernor and WOTS_VERIFIER the WotsVerifier from the governance file, SATS the planned SableSats (stage 2
+/// must be deployed); SATS / WOTS_VERIFIER / GOVERNOR env, if set, must equal them. FEE_RECIPIENT must hold no
+/// admin role: it may not be the governor, the multisig, a multisig owner or the deployer. The deployer and its
+/// nonce must match the plan and every address must equal the planned one. Markets are never listed by the
+/// script in this mode (the governor is a contract): they are recorded as governor calls. Output:
+/// <DEPLOYMENTS_OUT_DIR>/<chainId>.stage3.json.
+///
+///   forge script script/DeployStage3.s.sol --rpc-url $RPC --private-key $KEY [--broadcast --slow]
+contract DeployStage3 is DeployPlan {
     struct Market {
         string name;
         ISableRiskConfig.MarketParams params;
@@ -88,8 +98,18 @@ contract DeployStage3 is Script {
     error ZeroInput(string what);
     error NoCode(string what, address at);
     error BadMarket(uint256 index, string why);
+    error OffPlanInput(string what, address given, address planned);
+    error FeeRecipientHasRole(string role);
 
     function run() external returns (Deployed memory d) {
+        string memory govFile = vm.envOr("GOVERNANCE_FILE", string(""));
+        if (bytes(govFile).length != 0) {
+            Plan memory p = readPlan(govFile);
+            Config memory pc = readConfigPlanned(p);
+            d = deployPlanned(p, pc);
+            _write(pc, d, stageFile(deploymentsOutDir(), "stage3"));
+            return d;
+        }
         Config memory cfg = readConfig();
         d = deploy(cfg);
         string memory path = vm.envOr(
@@ -108,8 +128,26 @@ contract DeployStage3 is Script {
     function readConfig() public view returns (Config memory cfg) {
         cfg.sats = vm.envAddress("SATS");
         cfg.wotsVerifier = vm.envAddress("WOTS_VERIFIER");
-        cfg.sequencerFeed = vm.envAddress("SEQUENCER_FEED");
         cfg.governor = vm.envAddress("GOVERNOR");
+        _readRest(cfg);
+    }
+
+    /// Planned config: SATS, WOTS_VERIFIER and GOVERNOR come from the plan (env values, if set, must match).
+    function readConfigPlanned(Plan memory p) public view returns (Config memory cfg) {
+        cfg.sats = _plannedInput("SATS", planned(p, SLOT_SATS));
+        cfg.wotsVerifier = _plannedInput("WOTS_VERIFIER", p.wotsVerifier);
+        cfg.governor = _plannedInput("GOVERNOR", p.governor);
+        _readRest(cfg);
+    }
+
+    function _plannedInput(string memory name, address want) internal view returns (address) {
+        address given = vm.envOr(name, address(0));
+        if (given != address(0) && given != want) revert OffPlanInput(name, given, want);
+        return want;
+    }
+
+    function _readRest(Config memory cfg) internal view {
+        cfg.sequencerFeed = vm.envAddress("SEQUENCER_FEED");
         cfg.feeRecipient = vm.envAddress("FEE_RECIPIENT");
         cfg.minExecutionFee = vm.envUint("MIN_EXECUTION_FEE");
         cfg.lpName = vm.envString("LP_NAME");
@@ -185,8 +223,47 @@ contract DeployStage3 is Script {
     /// Validates everything first (no broadcast happens if any input is refused), then deploys.
     function deploy(Config memory cfg) public returns (Deployed memory d) {
         _validate(cfg);
-
         vm.startBroadcast();
+        d = _deployContracts(cfg);
+        _check(cfg, d);
+    }
+
+    /// Planned stage 3: inputs checked against the plan, nonce checked before the first `new`, addresses after.
+    function deployPlanned(Plan memory p, Config memory cfg) public returns (Deployed memory d) {
+        _validate(cfg);
+        validatePlanned(p, cfg);
+        beginPlanned(p, SLOT_RISK);
+        d = _deployContracts(cfg);
+        requirePlanned(p, SLOT_RISK, d.riskConfig);
+        requirePlanned(p, SLOT_ORACLE, d.oracle);
+        requirePlanned(p, SLOT_POOL, d.pool);
+        requirePlanned(p, SLOT_FEE_COLLECTOR, d.feeCollector);
+        requirePlanned(p, SLOT_CALC, d.calc);
+        requirePlanned(p, SLOT_PERPS, d.perps);
+        requirePlanned(p, SLOT_VIEWS, d.views);
+        _check(cfg, d);
+        require(!d.marketsListed, "planned stage 3 never lists markets itself");
+        require(FeeCollector(d.feeCollector).recipient() == cfg.feeRecipient, "fee recipient");
+    }
+
+    /// The planned inputs, and FEE_RECIPIENT holding no admin role.
+    function validatePlanned(Plan memory p, Config memory cfg) public view {
+        if (cfg.governor != p.governor) revert OffPlanInput("GOVERNOR", cfg.governor, p.governor);
+        if (cfg.wotsVerifier != p.wotsVerifier) revert OffPlanInput("WOTS_VERIFIER", cfg.wotsVerifier, p.wotsVerifier);
+        address satsAt = planned(p, SLOT_SATS);
+        if (cfg.sats != satsAt) revert OffPlanInput("SATS", cfg.sats, satsAt);
+        if (planned(p, SLOT_BRIDGE).code.length == 0) {
+            revert NoCode("SableBridge (stage 2 not deployed)", planned(p, SLOT_BRIDGE));
+        }
+        address r = cfg.feeRecipient;
+        if (r == p.governor) revert FeeRecipientHasRole("governor");
+        if (r == p.multisig) revert FeeRecipientHasRole("multisig");
+        if (r == p.deployer) revert FeeRecipientHasRole("deployer");
+        if (SableMultisig(payable(p.multisig)).isOwner(r)) revert FeeRecipientHasRole("multisig owner");
+    }
+
+    /// Continues an open broadcast: deploys and wires everything, then stops broadcasting.
+    function _deployContracts(Config memory cfg) internal returns (Deployed memory d) {
         (, address broadcaster,) = vm.readCallers();
         SableRiskConfig rc = new SableRiskConfig(cfg.governor);
         SableOracle oracle = new SableOracle(rc, IAggregatorV3(cfg.sequencerFeed));
@@ -223,7 +300,6 @@ contract DeployStage3 is Script {
         d.calc = address(calc);
         d.perps = address(perps);
         d.views = address(views);
-        _check(cfg, d);
     }
 
     function _validate(Config memory cfg) internal view {
@@ -335,12 +411,7 @@ contract DeployStage3 is Script {
                 _call(d.riskConfig, abi.encodeCall(SableRiskConfig.addMarket, (_name(m.name), m.params, m.oracle)));
         }
 
-        string memory s = "compiler";
-        vm.serializeString(s, "solc", "0.8.26");
-        vm.serializeBool(s, "optimizer", true);
-        vm.serializeUint(s, "optimizerRuns", 10_000);
-        vm.serializeBool(s, "viaIR", false);
-        string memory compiler = vm.serializeString(s, "evmVersion", "cancun");
+        string memory compiler = serializeCompiler();
 
         string memory j = "deployment";
         vm.serializeUint(j, "chainId", block.chainid);

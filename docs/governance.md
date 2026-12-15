@@ -31,3 +31,8 @@ Either the multisig or the guardian can cancel any pending or queued proposal at
 The allowlist of `(target, selector)` pairs is fixed when the governor is deployed. Anything not on it —
 including anything touching SableVault, token balances or minting — cannot be proposed or executed.
 The governor can never move user balances.
+
+## Deployment wiring
+How these roles are assigned on Robinhood Chain (multisig owners, guardian root, the vault owner = the multisig,
+the router admin = the governor, the company fee recipient that holds no role) and the exact allowlist: see
+[deploy.md](deploy.md).

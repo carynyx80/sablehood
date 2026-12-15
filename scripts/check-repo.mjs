@@ -51,7 +51,8 @@ for (const f of prodSrc) {
 const appSrc = walk(join(ROOT, "apps")).filter((p) => rel(p).split(sep).includes("src") && !isTest(p));
 for (const f of appSrc) {
   const r = rel(f);
-  if (r.split(sep).includes("config") || r.endsWith(".mdx") || r.endsWith(".md")) continue;
+  // src/generated/* is bundled from deployments/*.json (on-chain records, e.g. the LP token's name), not copy.
+  if (r.split(sep).includes("config") || r.split(sep).includes("generated") || r.endsWith(".mdx") || r.endsWith(".md")) continue;
   const txt = readFileSync(f, "utf8").replace(/sablehood\/v1\/[a-z-]+/g, "").replace(/@sablehood\//g, "");
   if (/Sablehood|Sablehood|sbSATS/.test(txt)) errors.push(`brand literal outside config in ${r}`);
 }

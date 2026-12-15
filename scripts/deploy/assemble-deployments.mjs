@@ -66,8 +66,11 @@ function canonicalCompiler(c, where) {
 export function assemble(chainId, stages, existing = null) {
   const present = STAGES.filter((s) => stages[s]);
   if (present.length === 0) throw new AssembleError(`no stage files for chain ${chainId}`);
+  // Stage 3 on an existing BTC token (params.externalCollateral) does not need stage 2.
+  const external = Boolean(stages.stage3?.params?.externalCollateral) && !stages.stage2;
+  const order = external ? STAGES.filter((s) => s !== "stage2") : STAGES;
   for (let i = 0; i < present.length; i++) {
-    if (present[i] !== STAGES[i]) throw new AssembleError(`stage files out of order: ${present.join(", ")} (each stage needs the one before)`);
+    if (present[i] !== order[i]) throw new AssembleError(`stage files out of order: ${present.join(", ")} (each stage needs the one before)`);
   }
 
   // compiler: every stage must agree
@@ -147,6 +150,8 @@ export function assemble(chainId, stages, existing = null) {
   }
   if (stages.stage3) {
     out.perps = {
+      collateral: stages.stage3.params.sats,
+      externalCollateral: Boolean(stages.stage3.params.externalCollateral),
       sequencerFeed: stages.stage3.params.sequencerFeed,
       minExecutionFee: Number(stages.stage3.params.minExecutionFee),
       lpName: stages.stage3.params.lpName,

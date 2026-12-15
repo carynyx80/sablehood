@@ -75,8 +75,9 @@ describe("stage gating", () => {
   });
 
   it("builds the mobile tab bar from the first three live tabs, Launch first", () => {
-    expect(tabItems(s1).map((i) => i.key)).toEqual(["launch", "spot", "vault"]);
-    expect(tabItems(s3).map((i) => i.key)).toEqual(["launch", "spot", "vault"]);
+    const none = withContracts([]);
+    expect(tabItems(s1, none).map((i) => i.key)).toEqual(["launch", "spot", "vault"]);
+    expect(tabItems(s3, none).map((i) => i.key)).toEqual(["launch", "spot", "vault"]);
     expect(tabItems(s3, fullStack).map((i) => i.key)).toEqual(["launch", "trade", "spot"]);
   });
 

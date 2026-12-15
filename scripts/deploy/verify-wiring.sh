@@ -117,6 +117,9 @@ if [[ -n "$(addr FeeCollector)" ]]; then
   eq_addr "FeeCollector.recipient" "$RECIPIENT" "$(j .roles.feeRecipient)"
   if [[ -n "${EXPECTED_FEE_RECIPIENT:-}" ]]; then eq_addr "FeeCollector.recipient (env file)" "$RECIPIENT" "$EXPECTED_FEE_RECIPIENT"; fi
   eq_addr "SablePool.perps" "$(call "$(addr SablePool)" "perps()(address)")" "$(addr SablePerps)"
+  eq_addr "SablePerps.sats" "$(call "$(addr SablePerps)" "sats()(address)")" "$(j .perps.collateral)"
+  eq_addr "SablePool.asset" "$(call "$(addr SablePool)" "asset()(address)")" "$(j .perps.collateral)"
+  if [[ -n "$(addr SableSats)" ]]; then eq_addr "perps collateral is SableSats" "$(j .perps.collateral)" "$(addr SableSats)"; fi
   r="$(lower "$RECIPIENT")"
   before=$ERRORS
   for role in deployer multisig governor routerAdmin vaultOwner bridgeOperator reservesAttester; do

@@ -9,8 +9,6 @@ export type StageTag = 1 | 2 | 3;
 
 export const copy = {
   badges: {
-    unaudited: "Unaudited",
-    unauditedTitle: "No independent audit has been published. Treat every contract as experimental.",
     audited: "Audit report",
     custodialBridge: "Custodial bridge",
     custodialBridgeTitle: "Deposited BTC is held by a 2-of-3 custodian signer set. The contracts limit and expose that trust; they do not remove it.",
@@ -68,7 +66,7 @@ export const copy = {
     chainLabel: "Network",
     chainConfigUnverified: "Network settings not yet verified",
     chainConfigVerified: "Network settings verified",
-    footerNote: `${N} is unaudited software. Nothing here is investment advice.`,
+    footerNote: "Nothing here is investment advice.",
     homeLink: `${N} home`,
   },
 
@@ -480,7 +478,7 @@ export const copy = {
 } as const;
 
 function copyDescription() {
-  return `A token launchpad on ${brand.chain.name} where every launch is paired with BTC, run on the Pons launch protocol. Also a BTC vault whose withdrawals need a wallet key and a one-time hash key. Unaudited.`;
+  return `A token launchpad on ${brand.chain.name} where every launch is paired with BTC, run on the Pons launch protocol. Also a BTC vault whose withdrawals need a wallet key and a one-time hash key.`;
 }
 
 export interface DocEntry {
@@ -577,13 +575,6 @@ export const ANSWERS: Answer[] = [
     a: "A signature reveals part of each hash chain. One signature is safe; two different signatures from the same key reveal enough for someone to forge a third. The app keeps a local ledger and refuses to sign twice.",
     href: "/docs/signature",
     link: "Why one-time",
-  },
-  {
-    id: "audit",
-    q: `Is ${N} audited?`,
-    a: "Not yet. Every vault, bridge, pool and trade screen carries an Unaudited badge until a report is published. Treat the contracts as experimental and keep amounts small.",
-    href: "/docs/threat-model",
-    link: "Threat model",
   },
   {
     id: "stock-tokens",

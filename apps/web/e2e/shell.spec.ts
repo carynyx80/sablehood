@@ -89,9 +89,8 @@ test("mobile: tab bar and the More sheet", async ({ page }) => {
   await expect(page.getByTestId("more-sheet")).toHaveCount(0);
 });
 
-test("top bar shows the Unaudited badge and the wallet button", async ({ page }) => {
+test("top bar shows the wallet button and no custodial badge off the bridge", async ({ page }) => {
   await page.goto("/portfolio");
-  await expect(page.getByTestId("badge-unaudited").first()).toBeVisible();
   await expect(page.getByRole("banner").getByTestId("wallet-connect")).toBeVisible();
   await expect(page.getByTestId("badge-custodial")).toHaveCount(0);
 });

@@ -40,7 +40,6 @@ test("honest framing, badges and live bridge state", async ({ page }) => {
   await expect(page.getByTestId("bridge-framing")).toContainText("can be stolen");
   await expect(page.getByTestId("bridge-framing")).toContainText("What the contracts enforce");
   await expect(page.getByTestId("badge-custodial")).toBeVisible();
-  await expect(page.getByTestId("badge-unaudited")).toBeVisible();
   await expect(page.getByTestId("relay-tip")).toContainText(/\d/);
   // no attestation yet: reserves are not healthy, so a deposit would queue
   await expect(page.getByTestId("bridge-unhealthy")).toBeVisible();

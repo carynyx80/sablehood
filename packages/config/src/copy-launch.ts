@@ -64,7 +64,6 @@ export const launchCopy = {
       "Launch tokens are volatile and can lose all of their value.",
       "Every launch here is priced in a wrapped BTC token issued by a third party. A launch carries that token's risk on top of its own: if BTC or the wrapped token falls or becomes hard to trade, so does the launch.",
       `${P} is a third-party protocol. ${N} does not run, control or audit its contracts, and cannot reverse or refund anything done on them.`,
-      `${P} states that its v2 contracts are still under audit. Treat them as unaudited.`,
       "Anyone can launch any name, ticker or image, including copies of other projects. The token address is the only identifier that cannot be copied.",
       "Being listed here only means the creator launched through this page. It is not a review or an endorsement.",
       "Transactions are signed by your wallet and cannot be undone.",

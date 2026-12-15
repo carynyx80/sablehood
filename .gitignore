@@ -20,3 +20,8 @@ test-results/
 
 # local anvil deployment written by the vault e2e stack
 deployments/e2e/
+
+# deploy pipeline scratch output (simulation pass) and forge test output
+/deployments/.sim/
+/deployments/.test/
+/deployments/.rehearsal/

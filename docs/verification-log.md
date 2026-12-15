@@ -71,3 +71,17 @@ until L1 and L2 are verified and a LaunchRegistry is deployed.
 | L4 | Pons testnet (46630) deployment | deferred | Pons publishes no test-network addresses (its docs offer early access on request). `PONS[46630] = null`. |
 | L5 | Pons v2 audit status | deferred | Pons' docs (capture of 2026-09-02) say three reviews are in progress and none has closed. The risk note says to treat Pons v2 as unaudited. Re-read the docs' Audits section before changing that sentence. |
 | L6 | Launch fee, trade fee, graduation threshold, creator-tax cap | not in config | Third-party sources disagree on fees, so the app hard-codes none of them: `launchFee()`, `getLaunchConfig(id)`, `maxCreatorTaxBps()` and the curve's `feeBps()` / `creatorTaxBps()` are read live and the launch pins them with `previewLaunchEconomics`. Archive reads of 2026-09-02, for reference only: 0.0005 ETH, 1.00%, 4.2 ETH, 10%. |
+
+## Deploy-time checks (deploy pipeline, docs/deploy.md)
+
+The deploy workflow cannot reach the chain from the build environment either; it runs in GitHub Actions and
+records its evidence in each run's job summary:
+
+- **V1**: `eth_chainId` of the RPC in `deploy/robinhood-<network>.env` must equal 4663 / 46630, or nothing is
+  deployed. A passing run is evidence for the chain id of that RPC only; the RPC URLs stay `verified: false`
+  until checked against the official docs.
+- **V3**: an `eth_call` that creates code executing PUSH0, TLOAD and MCOPY must succeed, or nothing is deployed.
+  This shows the chain executes the cancun opcodes the build emits; it does not replace reading the official
+  EVM-version documentation.
+- **V11**: not checked; the pipeline deploys `SableMultisig` as the governor's multisig (owner decision).
+- **V16 / V26**: stage 3 refuses until `SEQUENCER_FEED` and `MIN_EXECUTION_FEE` are filled in the env file.

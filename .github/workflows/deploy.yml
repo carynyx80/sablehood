@@ -1,0 +1,150 @@
+name: deploy
+
+# One-click deployment of the contracts to Robinhood Chain (docs/deploy.md). Run it from the Actions tab:
+# "deploy" -> "Run workflow" -> pick the branch, network and step. Nothing runs on the owner's computer.
+#
+# Order: governance -> stage1 -> stage2 -> stage3 (stage 3 needs the SableSats token from stage 2). Each run
+# records what it deployed on a new branch deploy/<network>-<run id>; run the next step from that branch (or
+# after merging it), so the workflow sees the earlier stage files.
+on:
+  workflow_dispatch:
+    inputs:
+      network:
+        description: "Robinhood Chain network"
+        type: choice
+        options: [testnet, mainnet]
+        required: true
+        default: testnet
+      steps:
+        description: "What to deploy (all = every stage not yet recorded, in order; stops at the first one whose inputs are missing)"
+        type: choice
+        options: [governance, stage1, stage2, stage3, all]
+        required: true
+        default: governance
+      confirm:
+        description: "Mainnet only: type mainnet to confirm"
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+# Never two deploys to the same network at once: the deployer's nonces are planned.
+concurrency:
+  group: deploy-${{ inputs.network }}
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    name: check inputs
+    runs-on: ubuntu-24.04
+    steps:
+      - name: confirm mainnet
+        env:
+          NETWORK: ${{ inputs.network }}
+          CONFIRM: ${{ inputs.confirm }}
+          STEPS: ${{ inputs.steps }}
+        run: |
+          if [[ "$NETWORK" == mainnet && "$CONFIRM" != mainnet ]]; then
+            echo "::error::mainnet deploy refused: the confirm input must be exactly 'mainnet'"
+            exit 1
+          fi
+          echo "deploying $STEPS to $NETWORK"
+
+  deploy:
+    name: deploy ${{ inputs.steps }} to ${{ inputs.network }}
+    needs: guard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    # GitHub environment "mainnet" (or "testnet"): its protection rules (required reviewers) gate this job, and
+    # its secrets/variables are the ones used. Create both environments in the repository settings.
+    environment: ${{ inputs.network }}
+    permissions:
+      contents: write # push the deploy/<network>-<run id> branch with the deployment record
+    env:
+      NETWORK: ${{ inputs.network }}
+      STEPS: ${{ inputs.steps }}
+      CONFIRM: ${{ inputs.confirm }}
+      FOUNDRY_VERSION: v1.5.1
+      # sha256 of foundry_v1.5.1_linux_amd64.tar.gz from github.com/foundry-rs/foundry/releases (forge b0a9dd9c)
+      FOUNDRY_SHA256: 73640b01bd9ed29fdb4965085099371f8cf0dbbec3e2086cf54564efc4dcfe88
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          submodules: true
+
+      - name: install Foundry ${{ env.FOUNDRY_VERSION }} from GitHub releases
+        run: |
+          tgz="$RUNNER_TEMP/foundry.tar.gz"
+          curl -fsSL -o "$tgz" "https://github.com/foundry-rs/foundry/releases/download/${FOUNDRY_VERSION}/foundry_${FOUNDRY_VERSION}_linux_amd64.tar.gz"
+          echo "${FOUNDRY_SHA256}  $tgz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/foundry"
+          tar -xzf "$tgz" -C "$RUNNER_TEMP/foundry"
+          echo "$RUNNER_TEMP/foundry" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/foundry/forge" --version
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - run: pnpm install --frozen-lockfile
+
+      - name: build and test the deploy scripts
+        working-directory: packages/contracts
+        run: |
+          forge build
+          forge test --match-path 'test/deploy/*'
+      - name: test the deploy configuration
+        run: node --test scripts/deploy/test/*.test.mjs
+
+      - name: deploy
+        env:
+          DEPLOYER_PRIVATE_KEY: ${{ secrets.DEPLOYER_PRIVATE_KEY }}
+          RPC_URL: ${{ secrets.RPC_URL }}
+          GIT_COMMIT: ${{ github.sha }}
+          MULTISIG_OWNERS: ${{ vars.MULTISIG_OWNERS }}
+          MULTISIG_THRESHOLD: ${{ vars.MULTISIG_THRESHOLD }}
+          GUARDIAN_ROOT: ${{ vars.GUARDIAN_ROOT }}
+          BTC_NETWORK: ${{ vars.BTC_NETWORK }}
+          BTC_CHECKPOINT_HEADER: ${{ vars.BTC_CHECKPOINT_HEADER }}
+          BTC_CHECKPOINT_HEIGHT: ${{ vars.BTC_CHECKPOINT_HEIGHT }}
+          BTC_CHECKPOINT_CHAINWORK: ${{ vars.BTC_CHECKPOINT_CHAINWORK }}
+          BTC_PRIOR_TIMESTAMPS: ${{ vars.BTC_PRIOR_TIMESTAMPS }}
+          CUSTODY_XPUBS: ${{ vars.CUSTODY_XPUBS }}
+          BRIDGE_OPERATOR: ${{ vars.BRIDGE_OPERATOR }}
+          RESERVES_ATTESTER: ${{ vars.RESERVES_ATTESTER }}
+          PAUSE_GUARDIANS: ${{ vars.PAUSE_GUARDIANS }}
+        run: scripts/deploy/deploy.sh
+
+      - name: upload deployment record and broadcast logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: deploy-${{ inputs.network }}-${{ github.run_id }}
+          # broadcast/ holds the signed transactions and receipts (no keys; forge keeps RPC URLs in cache/, which is
+          # not uploaded)
+          path: |
+            deployments/*.json
+            docs/build-hashes/
+            packages/contracts/broadcast/
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: commit the deployment record to deploy/${{ inputs.network }}-${{ github.run_id }}
+        if: always()
+        run: |
+          case "$NETWORK" in mainnet) chain=4663 ;; testnet) chain=46630 ;; esac
+          shopt -s nullglob
+          files=(deployments/"$chain".json deployments/"$chain".*.json)
+          [[ -f "docs/build-hashes/$chain.json" ]] && files+=("docs/build-hashes/$chain.json")
+          if [[ ${#files[@]} -eq 0 ]]; then echo "no deployment record for chain $chain"; exit 0; fi
+          git add -- "${files[@]}"
+          if git diff --cached --quiet; then echo "deployment record unchanged"; exit 0; fi
+          branch="deploy/${NETWORK}-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -m "deploy(${NETWORK}): ${STEPS} (run ${GITHUB_RUN_ID})" -m "Deployment record written by .github/workflows/deploy.yml at ${GITHUB_SHA}."
+          git push origin "$branch"
+          echo "- deployment record committed on branch \`$branch\`: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/${GITHUB_REF_NAME}...${branch}" >> "$GITHUB_STEP_SUMMARY"

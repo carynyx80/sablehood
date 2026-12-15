@@ -1,0 +1,31 @@
+Every perps price comes from on-chain oracles with checks around them. When the checks fail, markets become close-only or freeze rather than trade on doubtful prices (spec §7.3).
+
+## Two sources
+
+Each market has a primary feed and a second source. The primary is used only when the two agree within a deviation bound (1% for BTC, 1.5% for stocks by default). Otherwise the market goes close-only. A market with a single source runs at half its open-interest cap and says so.
+
+## Staleness
+
+A primary feed older than its heartbeat plus a grace period is stale, and the market goes close-only. Closes and liquidations may use the last good price for a limited time; beyond that the market freezes. A frozen market is safer than a wrong price.
+
+## Market hours
+
+Stock feeds may stop outside exchange sessions. Outside sessions, stock markets are close-only. After a session opens, a price that gapped beyond a band executes only after two fresh rounds.
+
+## Sequencer
+
+If the chain's sequencer was down, markets stay close-only for a grace period after it returns.
+
+## Circuit breakers
+
+A single update that moves more than 10% (BTC) or 20% (stocks) by default makes the market close-only. So does a corporate action that changes a Stock Token's multiplier.
+
+## Two-step orders
+
+Orders are requested first and executed by a keeper only with an oracle round newer than the request, within two minutes by default. This removes the advantage of seeing a price before it lands on chain.
+
+## What this does not protect against
+
+- Both sources being wrong in the same way.
+- Losses while a market is close-only or frozen and you cannot add to a position.
+- Gaps between sessions, which can move a stock past your liquidation price at once.

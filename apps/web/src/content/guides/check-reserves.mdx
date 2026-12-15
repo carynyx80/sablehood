@@ -1,0 +1,13 @@
+This guide checks that sats in circulation are backed. See [Proof of reserves](/docs/reserves) for what an attestation can and cannot prove.
+
+## Steps
+
+1. **Open the reserves screen.** Note total supply, pending withdrawals and the latest attested reserves with its Bitcoin height and age.
+2. **Download the output list.** Recompute the total, and the Merkle root of the sorted list, and compare both with the on-chain attestation.
+3. **Spot-check outputs.** Open several outputs in two independent explorers and confirm they exist, are unspent and pay a listed reserve script.
+4. **Check the descriptor.** Compare the published descriptor, keys and fingerprints with what the custodians announced.
+
+## What this does not protect against
+
+- Outputs the custodians list but do not control. Your spot checks are the defence.
+- Movements between attestations.

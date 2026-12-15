@@ -1,0 +1,27 @@
+Perpetuals are margined in sats. All maths is integer, and every rounding goes against the trader, toward the pool (spec §7.2).
+
+## Units
+
+Stock prices are in sats × 10¹⁸ per token unit. BTC prices are in USD × 10¹⁸ per BTC. Sizes use 18 decimals. Collateral is an integer number of sats.
+
+## Stock markets (linear)
+
+A STOCK-BTC position's price is the stock's USD price divided by BTC's USD price, in sats. Profit for a long is size × (exit − entry) / 10³⁶ sats, sign-flipped for a short. A long gains when the stock rises **against Bitcoin**, not against the dollar.
+
+## BTC-USD (inverse)
+
+Size is a USD notional. Profit for a long is size × 10⁸ × (exit − entry) / (entry × exit) sats. With sats as collateral, a BTC-USD long has double exposure to BTC: both the collateral and the position rise and fall with it. The order ticket says so.
+
+## Fees and caps
+
+Opening and closing cost a fee on notional, 6 bps for BTC and 10 bps for stocks by default, plus a skew fee when a trade widens the long-short imbalance. A position's payout is capped at a multiple of its collateral (9× profit by default), and that amount is reserved from the pool when the position opens.
+
+## Equity and liquidation
+
+Equity is collateral plus profit, minus fees, funding and borrow owed. A position is liquidatable when equity falls below notional times the maintenance margin ratio. See [Liquidations](/docs/liquidations).
+
+## What this does not protect against
+
+- Losing all collateral. Leverage magnifies both directions.
+- Prices that are wrong at the source. See [Oracle and circuit breakers](/docs/oracle-and-circuit-breakers).
+- Rounding: every rounding step is against you by design, by at most one unit.

@@ -1,0 +1,23 @@
+Every claim the app makes about its contracts should be checkable without trusting the app. This page lists what you can verify and how (spec §5.3, Appendix Q10).
+
+## Signature vectors
+
+The proof screen runs 28 fixed WOTS+ vectors against the deployed verifier with `eth_call`: 14 valid signatures and 14 copies with one byte changed in a different place. A correct verifier accepts exactly the first 14. A result that cannot be fetched is shown as unavailable, never as a pass.
+
+## Code hashes
+
+A build script reads each contract's deployed bytecode at a recorded block, hashes it, and compares it with the compiler output for the published commit. Immutable references are masked so the comparison is exact.
+
+## The offline file
+
+A single HTML file runs the same vectors with no network connection. Its SHA-256 is published next to it, so you can check that the file you hold is the one described.
+
+## Configuration values
+
+Every chain id, address and feed the app uses carries a source link, a date and a verified flag. The status screen lists them all. An unverified value is never used to sign.
+
+## What this does not protect against
+
+- A verifier that passes the vectors but fails on inputs they do not cover. Vectors are a check, not a proof.
+- A compromised machine that alters what you see while you check.
+- Values that were correct when verified and changed since. Re-check before large actions.

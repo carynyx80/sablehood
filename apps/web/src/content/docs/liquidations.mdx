@@ -1,0 +1,18 @@
+A liquidation closes a position whose equity no longer covers its maintenance margin (spec §7.2).
+
+## When
+
+A position is liquidatable when equity falls below notional times the maintenance margin ratio: 1% for BTC and 5% for stocks by default. The liquidation price shown on the ticket is solved from the same formulas.
+
+## Who and how
+
+Anyone can call liquidate. It closes the position at the oracle price and pays the liquidator a fee on notional (0.5% by default), never more than the remaining equity. The rest goes to the pool.
+
+## Bad debt
+
+If equity is negative, the shortfall is absorbed first by the pool's insurance tranche, funded from a share of fees, and then by pool assets. Every case is recorded on chain.
+
+## What this does not protect against
+
+- Fast moves or session gaps that jump past your liquidation price.
+- Liquidation while a market is close-only. Closing remains possible; adding margin may be your only defence.

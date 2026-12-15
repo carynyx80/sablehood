@@ -1,0 +1,165 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { brand } from "@/config";
+import { contrastRatio, hexToRgb } from "@/lib/contrast";
+import { formatHeaderTime, GENESIS_HASH, GENESIS_HEADER_HEX, parseHeader } from "@/lib/btcHeader";
+import { normalizeDeployment } from "@/lib/deployments";
+import { canSign, dualRead, stableKey, type ReadSource } from "@/lib/dualRead";
+import { isDelegationCode, normalizeScanInput, verdictFrom } from "@/lib/scan";
+
+const t = brand.theme;
+
+describe("palette contrast (WCAG AA, 4.5:1 for body text)", () => {
+  const texts = ["bone", "ash", "gild", "frost", "rise", "ember", "lamp"] as const;
+  const surfaces = ["sable", "pelt", "stone"] as const;
+  for (const fg of texts)
+    for (const bg of surfaces)
+      it(`${fg} on ${bg}`, () => {
+        expect(contrastRatio(t[fg], t[bg])).toBeGreaterThanOrEqual(4.5);
+      });
+  for (const bg of ["gild", "lamp", "bone"] as const)
+    it(`sable on ${bg} (filled buttons and badges)`, () => {
+      expect(contrastRatio(t.sable, t[bg])).toBeGreaterThanOrEqual(4.5);
+    });
+
+  it("computes known reference ratios", () => {
+    expect(contrastRatio("#000000", "#ffffff")).toBeCloseTo(21, 5);
+    expect(contrastRatio("#777777", "#ffffff")).toBeCloseTo(4.48, 2);
+    expect(hexToRgb("#abc")).toEqual([0xaa, 0xbb, 0xcc]);
+  });
+
+  for (const bg of ["gild", "rise", "ember", "frost"] as const)
+    it(`on-accent text on ${bg} (filled buttons)`, () => {
+      expect(contrastRatio(t.onAccent, t[bg])).toBeGreaterThanOrEqual(4.5);
+    });
+  for (const [name, wash] of Object.entries(t.pastel))
+    it(`ink and accent text stay readable on the ${name} wash`, () => {
+      expect(contrastRatio(t.bone, wash)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(t.ash, wash)).toBeGreaterThanOrEqual(4.5);
+    });
+
+  it("globals.css mirrors the palette in brand.ts", () => {
+    const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
+    const tokens: [string, string][] = [
+      ...[...texts, ...surfaces].map((n) => [n, t[n]] as [string, string]),
+      ["on-accent", t.onAccent],
+      ["sun", t.sun],
+      ...Object.entries(t.pastel),
+    ];
+    for (const [name, hex] of tokens) {
+      const m = css.match(new RegExp(`--color-${name}:\\s*(#[0-9a-fA-F]{6})`));
+      expect(m?.[1]?.toLowerCase(), name).toBe(hex.toLowerCase());
+    }
+  });
+});
+
+describe("Bitcoin header example", () => {
+  it("is the real genesis header: double SHA-256 matches the published hash", () => {
+    const bytes = Buffer.from(GENESIS_HEADER_HEX, "hex");
+    expect(bytes).toHaveLength(80);
+    const h1 = createHash("sha256").update(bytes).digest();
+    const h2 = createHash("sha256").update(h1).digest();
+    expect(Buffer.from(h2).reverse().toString("hex")).toBe(GENESIS_HASH);
+  });
+
+  it("parses fields in display order", () => {
+    const f = parseHeader(GENESIS_HEADER_HEX);
+    expect(f.version).toBe(1);
+    expect(f.prevHash).toBe("0".repeat(64));
+    expect(f.merkleRoot).toBe("4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b");
+    expect(f.time).toBe(1231006505);
+    expect(f.bits).toBe("1d00ffff");
+    expect(f.nonce).toBe(2083236893);
+    expect(formatHeaderTime(f.time)).toBe("2009-01-03 18:15:05 UTC");
+    expect(() => parseHeader("00")).toThrow();
+  });
+});
+
+describe("deployments", () => {
+  const a = "0x" + "12".repeat(20);
+  it("accepts both supported file shapes", () => {
+    expect(normalizeDeployment(4663, { addresses: { SableVault: a } })?.contracts.SableVault?.address).toBe(a);
+    const d = normalizeDeployment(4663, {
+      gitCommit: "abc",
+      contracts: { SableVault: { address: a, txHash: "0x01", block: 12 }, SableKeys: a },
+    });
+    expect(d?.commit).toBe("abc");
+    expect(d?.contracts.SableVault).toMatchObject({ address: a, txHash: "0x01", block: "12" });
+    expect(d?.contracts.SableKeys?.address).toBe(a);
+  });
+  it("treats empty or malformed files as not deployed", () => {
+    expect(normalizeDeployment(4663, {})).toBeNull();
+    expect(normalizeDeployment(4663, { addresses: { SableVault: "0x12" } })).toBeNull();
+    expect(normalizeDeployment(4663, "nope")).toBeNull();
+  });
+});
+
+describe("exposure scan", () => {
+  const delegation = "0xef0100" + "ab".repeat(20);
+  it("normalises addresses", () => {
+    expect(normalizeScanInput("  0x" + "ab".repeat(20))).toMatch(/^0x[0-9a-fA-F]{40}$/);
+    expect(normalizeScanInput("0x123")).toBeNull();
+    expect(normalizeScanInput("hello")).toBeNull();
+  });
+  it("gives categorical verdicts only", () => {
+    expect(verdictFrom({ nonce: 0n, code: undefined })).toEqual({ kind: "not-seen" });
+    expect(verdictFrom({ nonce: 0n, code: "0x" })).toEqual({ kind: "not-seen" });
+    expect(verdictFrom({ nonce: 3n, code: undefined })).toEqual({ kind: "exposed", txCount: 3n });
+    expect(verdictFrom({ nonce: 1n, code: "0x6080" })).toEqual({ kind: "contract" });
+    expect(verdictFrom({ nonce: 2n, code: delegation as `0x${string}` })).toEqual({ kind: "delegated", txCount: 2n });
+    expect(isDelegationCode(delegation)).toBe(true);
+    expect(isDelegationCode("0xef01")).toBe(false);
+  });
+});
+
+describe("dual RPC reads", () => {
+  const src = (label: string, head: bigint | Error, value: (block: bigint) => unknown): ReadSource & { value: typeof value } => ({
+    label,
+    url: `https://${label}.example`,
+    client: { getBlockNumber: async () => (head instanceof Error ? Promise.reject(head) : head) },
+    value,
+  });
+  const read = async (s: ReturnType<typeof src>, block: bigint) => {
+    const v = s.value(block);
+    if (v instanceof Error) throw v;
+    return v;
+  };
+
+  it("reads both sources at the lower head and agrees", async () => {
+    const seen: bigint[] = [];
+    const r = await dualRead(
+      async (s, b) => {
+        seen.push(b);
+        return read(s, b);
+      },
+      [src("a", 105n, () => ({ n: 1n, h: "0xAB" })), src("b", 100n, () => ({ h: "0xab", n: 1n }))],
+    );
+    expect(seen).toEqual([100n, 100n]);
+    expect(r.status).toBe("agree");
+    expect(canSign(r)).toBe(true);
+  });
+
+  it("reports disagreement and blocks signing", async () => {
+    const r = await dualRead(read, [src("a", 1n, () => 1n), src("b", 1n, () => 2n)]);
+    expect(r.status).toBe("disagree");
+    expect(canSign(r)).toBe(false);
+  });
+
+  it("falls back to a single source, never treated as verified", async () => {
+    const r = await dualRead(read, [src("a", 1n, () => 1n), src("b", new Error("down"), () => 1n)]);
+    expect(r.status).toBe("single");
+    expect(canSign(r)).toBe(false);
+    if (r.status === "single") expect(r.failed).toEqual([{ label: "b", error: "down" }]);
+  });
+
+  it("is unavailable when nothing answers", async () => {
+    const r = await dualRead(read, [src("a", new Error("x"), () => 1n), src("b", 1n, () => new Error("y"))]);
+    expect(r.status).toBe("unavailable");
+  });
+
+  it("compares values stably", () => {
+    expect(stableKey({ b: 1n, a: "0xAB" })).toBe(stableKey({ a: "0xab", b: 1n }));
+    expect(stableKey([1n, 2n])).not.toBe(stableKey([2n, 1n]));
+  });
+});

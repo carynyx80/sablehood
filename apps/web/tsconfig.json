@@ -1,0 +1,41 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "declaration": false,
+    "jsx": "preserve",
+    "allowJs": false,
+    "incremental": true,
+    "types": [
+      "node",
+      "mdx"
+    ],
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "baseUrl": ".",
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ]
+    }
+  },
+  "include": [
+    "*.ts",
+    ".next/types/**/*.ts",
+    "e2e",
+    "e2e-perps",
+    "e2e-vault",
+    "next-env.d.ts",
+    "src",
+    "test",
+    ".next-perps/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    ".next",
+    ".next-perps"
+  ]
+}

@@ -1,0 +1,25 @@
+The vault's second key is a WOTS+ one-time signature: a Winternitz scheme built entirely from Keccak-256 hash chains. Its parameters are fixed: n = 32 bytes, w = 16, 67 chains of 15 steps, and a Merkle tree of height 10 that holds 1,024 one-time keys under a single root (spec Appendix Q5.1).
+
+## How a signature works
+
+A message digest is split into 64 four-bit digits, followed by three checksum digits. For each digit, the signer reveals the value found that many steps along a secret hash chain. The verifier finishes each chain to its end, compresses the 67 ends into a leaf, walks the Merkle path to the root, and compares with the root stored on chain (spec Appendix Q5.6, Q5.7).
+
+## Why a key signs only once
+
+Revealing step *d* of a chain lets anyone compute every later step. A single signature is safe because raising any message digit lowers the checksum, which would need an earlier step that was never revealed.
+
+Two signatures of different digests under the same key change that. Each chain is then exposed at the lower of the two digits, which can be enough to forge a third digest an attacker grinds for. So a key must never sign two different digests, on chain or off (spec Appendix Q5.8).
+
+## How the app enforces it
+
+Before returning a signature, the app writes an entry to a local ledger. If a key has already signed a different digest, it refuses. If a signature left the device but never landed, the only allowed action is to resend the identical transaction. After a restore on a new device, keys up to sixteen past the highest used on chain are retired, and you are asked to rotate (spec Appendix Q5.9).
+
+## Why hash-based
+
+Elliptic-curve keys can be broken by a sufficiently large quantum computer. Hash functions are not known to fall the same way; the best known quantum attack on preimages gives a square-root speed-up, which 256-bit outputs absorb. Pairing a curve key with a hash key means one break is not enough.
+
+## What this does not protect against
+
+- Reusing a key by restoring an old backup on a second device without its ledger. The restore rule reduces this; it cannot detect signatures it never saw.
+- A weakness discovered in Keccak-256 itself.
+- An attacker who has your recovery phrase. They can derive every one-time key.

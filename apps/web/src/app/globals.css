@@ -1,0 +1,463 @@
+@import "tailwindcss";
+
+/*
+  Design tokens: the single source of style. Mirrored from brand.theme (packages/config/src/brand.ts);
+  test/misc.test.ts fails if the named colours drift or lose AA contrast.
+
+  Light and airy. Token names are the brand's own; their roles:
+    sable  canvas (page ground)          pelt   surface (cards, sheets)      stone  inset (fields, wells, chips)
+    seam   hairline                      bone   ink (primary text)           ash    muted text
+    gild   primary accent (CTAs, sats)   frost  verified / post-quantum      rise   gains, long, healthy
+    ember  losses, short, burned keys    lamp   warnings, countdowns
+    lilac · mint · peach · sky · butter  pastel washes for illustration and tinted panels (never text)
+  Use opacity modifiers for tints (bg-gild/10, border-ember/30). No raw hex outside this file.
+*/
+@theme {
+  --color-sable: #f6f7fb;
+  --color-pelt: #ffffff;
+  --color-stone: #eef0f6;
+  --color-seam: #12152b14;
+  --color-seam-strong: #12152b26;
+  --color-bone: #12152b;
+  --color-ash: #596079;
+  --color-gild: #5747e6;
+  --color-gild-light: #8f84ff;
+  --color-gild-deep: #3a2cc4;
+  --color-gild-soft: #efedff;
+  --color-frost: #0a7186;
+  --color-rise: #06774f;
+  --color-ember: #c92646;
+  --color-lamp: #9c5800;
+  --color-on-accent: #ffffff;
+
+  --color-lilac: #ebe8ff;
+  --color-mint: #dcf5ea;
+  --color-peach: #ffe9de;
+  --color-sky: #e0efff;
+  --color-butter: #fff3d4;
+  --color-sun: #ffc8ae;
+
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --radius-card: 24px;
+  --radius-field: 14px;
+  --shadow-soft: 0 1px 2px 0 #12152b0a, 0 4px 14px -6px #12152b14;
+  --shadow-lift: 0 1px 2px 0 #12152b0a, 0 12px 32px -14px #12152b26;
+  --shadow-float: 0 2px 6px -2px #12152b14, 0 24px 60px -24px #2b237a40;
+  --shadow-glow: 0 10px 28px -10px #5747e68c;
+  --ease-hold: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+  --breakpoint-xs: 22rem;
+}
+
+:root {
+  color-scheme: light;
+  --sable: var(--color-sable);
+  --pelt: var(--color-pelt);
+  --stone: var(--color-stone);
+  --seam: var(--color-seam);
+  --bone: var(--color-bone);
+  --ash: var(--color-ash);
+  --gild: var(--color-gild);
+  --frost: var(--color-frost);
+  --rise: var(--color-rise);
+  --ember: var(--color-ember);
+  --lamp: var(--color-lamp);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --tabbar-h: 68px;
+}
+
+html {
+  background: var(--sable);
+  color: var(--bone);
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+  scrollbar-color: var(--color-seam-strong) transparent;
+}
+
+body {
+  min-height: 100dvh;
+  font-family: var(--font-sans);
+  font-size: 0.98rem;
+  font-variant-numeric: tabular-nums;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* A quiet pastel wash at the top of every page: lilac, sky and peach light, no image file. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 560px;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(40rem 22rem at 12% -6%, color-mix(in oklab, var(--color-lilac) 85%, transparent), transparent 70%),
+    radial-gradient(34rem 20rem at 88% -10%, color-mix(in oklab, var(--color-sky) 90%, transparent), transparent 70%),
+    radial-gradient(30rem 16rem at 55% -12%, color-mix(in oklab, var(--color-peach) 60%, transparent), transparent 70%);
+}
+
+::selection {
+  background: color-mix(in oklab, var(--color-gild) 22%, transparent);
+  color: var(--bone);
+}
+
+:focus-visible {
+  outline: 2px solid var(--gild);
+  outline-offset: 3px;
+}
+
+.tnum,
+table,
+input,
+output {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Type scale: display serif for headlines and hero figures, sans for everything else. */
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 420;
+  font-optical-sizing: auto;
+  letter-spacing: -0.022em;
+}
+.font-display em,
+.font-display i {
+  font-style: italic;
+  font-weight: 380;
+  color: var(--gild);
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+
+.hairline {
+  border-color: var(--seam);
+}
+
+@layer components {
+/* Surfaces */
+.card {
+  background: var(--pelt);
+  border: 1px solid var(--seam);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-soft);
+}
+a.card,
+button.card {
+  transition:
+    box-shadow 0.25s var(--ease-out-soft),
+    transform 0.25s var(--ease-out-soft),
+    border-color 0.2s;
+}
+a.card:hover,
+button.card:hover {
+  box-shadow: var(--shadow-lift);
+  transform: translateY(-2px);
+}
+
+.raised {
+  background: var(--stone);
+  border: 1px solid var(--seam);
+}
+
+/* Tinted panel: a pastel wash with a soft edge, for hero cards and highlights. */
+.wash {
+  background:
+    radial-gradient(120% 120% at 0% 0%, var(--color-lilac), transparent 55%),
+    radial-gradient(120% 120% at 100% 100%, var(--color-sky), transparent 55%),
+    var(--pelt);
+}
+
+.seam-line {
+  background: linear-gradient(180deg, transparent, var(--gild) 20%, var(--gild) 80%, transparent);
+}
+
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gild);
+}
+
+/* Form fields share one look. */
+.field {
+  height: 3rem;
+  width: 100%;
+  min-width: 0;
+  border-radius: var(--radius-field);
+  border: 1px solid var(--seam);
+  background: var(--pelt);
+  padding: 0 1rem;
+  color: var(--bone);
+  outline: none;
+  box-shadow: inset 0 1px 2px #12152b08;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.field::placeholder {
+  color: color-mix(in oklab, var(--ash) 70%, transparent);
+}
+.field:focus,
+.field:focus-within {
+  border-color: color-mix(in oklab, var(--gild) 55%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--gild) 12%, transparent);
+}
+}
+
+.prose-hold {
+  color: var(--bone);
+  line-height: 1.75;
+  font-size: 1.02rem;
+}
+.prose-hold > * + * {
+  margin-top: 1.1em;
+}
+.prose-hold h2 {
+  font-family: var(--font-display);
+  font-weight: 450;
+  letter-spacing: -0.02em;
+  font-size: 1.85rem;
+  line-height: 1.18;
+  margin-top: 2.2em;
+  scroll-margin-top: 6rem;
+}
+.prose-hold h3 {
+  font-weight: 650;
+  font-size: 1.06rem;
+  margin-top: 1.8em;
+  scroll-margin-top: 6rem;
+}
+.prose-hold p,
+.prose-hold li {
+  color: color-mix(in oklab, var(--bone) 82%, var(--ash));
+}
+.prose-hold a {
+  color: var(--gild);
+  font-weight: 550;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--gild) 35%, transparent);
+  text-underline-offset: 3px;
+}
+.prose-hold a:hover {
+  text-decoration-color: var(--gild);
+}
+.prose-hold ul {
+  list-style: none;
+  padding-left: 0;
+}
+.prose-hold ul > li {
+  position: relative;
+  padding-left: 1.3em;
+}
+.prose-hold ul > li::before {
+  content: "";
+  position: absolute;
+  left: 0.15em;
+  top: 0.7em;
+  width: 0.42em;
+  height: 0.42em;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--gild) 70%, var(--color-lilac));
+}
+.prose-hold ol {
+  list-style: decimal;
+  padding-left: 1.4em;
+}
+.prose-hold ol > li::marker {
+  color: var(--gild);
+  font-weight: 650;
+  font-size: 0.9em;
+}
+.prose-hold li + li {
+  margin-top: 0.45em;
+}
+.prose-hold code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--stone);
+  border: 1px solid var(--seam);
+  border-radius: 7px;
+  padding: 0.08em 0.36em;
+  overflow-wrap: anywhere;
+}
+.prose-hold pre {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  background: var(--stone);
+  border: 1px solid var(--seam);
+  border-radius: 16px;
+  padding: 1rem 1.1rem;
+  overflow-x: auto;
+  line-height: 1.6;
+}
+.prose-hold pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.prose-hold table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.93rem;
+}
+.prose-hold .table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--seam);
+  border-radius: 16px;
+  background: var(--pelt);
+}
+.prose-hold tbody th {
+  text-align: left;
+  font-family: var(--font-sans);
+  font-weight: 650;
+  font-size: 0.93rem;
+  color: var(--bone);
+  padding: 0.75rem 0.95rem;
+  border-bottom: 1px solid var(--seam);
+  vertical-align: top;
+}
+.prose-hold thead th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--ash);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  padding: 0.75rem 0.95rem;
+  background: var(--stone);
+  border-bottom: 1px solid var(--seam);
+}
+.prose-hold td {
+  padding: 0.75rem 0.95rem;
+  border-bottom: 1px solid var(--seam);
+  vertical-align: top;
+}
+.prose-hold tr:last-child td,
+.prose-hold tr:last-child th {
+  border-bottom: 0;
+}
+.prose-hold blockquote {
+  border-left: 3px solid color-mix(in oklab, var(--gild) 40%, transparent);
+  background: var(--color-gild-soft);
+  border-radius: 0 14px 14px 0;
+  padding: 0.8rem 1rem;
+  color: var(--ash);
+}
+.prose-hold strong {
+  color: var(--bone);
+  font-weight: 650;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--stone) 0%, color-mix(in oklab, var(--stone) 40%, var(--pelt)) 50%, var(--stone) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+  border-radius: 10px;
+}
+
+@keyframes seam-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--gild) 40%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 14px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes float-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+.float-soft {
+  animation: float-soft 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Sidebar widths before hydration come from html[data-sidebar] (set by an inline script), so the persisted
+   state renders without a flash. After hydration motion animates the width with a spring. */
+.sb-label {
+  transition: opacity 0.18s var(--ease-hold);
+}
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .sidebar {
+    width: 76px;
+  }
+  .sidebar .sb-label {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+@media (min-width: 1024px) {
+  .sidebar {
+    width: 264px;
+  }
+  html[data-sidebar="collapsed"] .sidebar {
+    width: 76px;
+  }
+  html[data-sidebar="collapsed"] .sidebar .sb-label {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* Landing hero rises in when the intro lifts. */
+.hero-reveal {
+  transition:
+    transform 0.9s var(--ease-hold),
+    opacity 0.9s var(--ease-hold);
+}
+html[data-intro="on"] .hero-reveal {
+  transform: translateY(28px) scale(0.985);
+  opacity: 0;
+}

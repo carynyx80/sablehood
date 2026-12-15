@@ -1,0 +1,27 @@
+node_modules/
+dist/
+.next/
+.turbo/
+out/
+cache/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+__pycache__/
+.venv/
+.pytest_cache/
+broadcast/
+playwright-report/
+test-results/
+.claude/
+/deployments/*.local.json
+
+# local anvil deployment written by the vault e2e stack
+deployments/e2e/
+
+# deploy pipeline scratch output (simulation pass) and forge test output
+/deployments/.sim/
+/deployments/.test/
+/deployments/.rehearsal/

@@ -1,0 +1,45 @@
+{
+  "name": "@sablehood/wots",
+  "version": "0.1.0",
+  "private": true,
+  "description": "WOTS+ one-time signatures for Sablehood (keygen, sign, verify, signer ledger, digests, encrypted backup)",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./worker": {
+      "types": "./dist/worker.d.ts",
+      "import": "./dist/worker.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "sablehood-wots-sign": "./bin/sign.mjs"
+  },
+  "files": [
+    "dist",
+    "bin",
+    "src"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "tsc -p tsconfig.build.json && vitest run"
+  },
+  "dependencies": {
+    "@noble/hashes": "^2.5.0",
+    "@scure/bip39": "^2.5.0",
+    "viem": "^2.58.13"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "fake-indexeddb": "^6.2.9",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

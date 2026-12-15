@@ -1,0 +1,8 @@
+packages:
+  - "apps/*"
+  - "custody"
+  - "packages/*"
+  - "!packages/contracts"
+  - "!packages/wots-ref"
+  - "!packages/btc-ref"
+  - "!packages/perps-ref"

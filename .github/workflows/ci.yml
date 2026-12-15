@@ -1,0 +1,76 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/check-repo.mjs
+      - name: deploy configuration and deployments assembler
+        run: node --test scripts/deploy/test/*.test.mjs
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { submodules: true }
+      - uses: foundry-rs/foundry-toolchain@v1
+        with: { version: v1.5.1 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @sablehood/wots build
+      - name: forge fmt
+        working-directory: packages/contracts
+        run: forge fmt --check
+      - name: forge test (ci profile)
+        working-directory: packages/contracts
+        env: { FOUNDRY_PROFILE: ci }
+        run: forge test
+      - run: node scripts/check-opcodes.mjs
+
+  typescript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -r --if-present build
+      - run: pnpm -r --if-present typecheck
+      - run: pnpm -r --if-present test
+
+  kat-consistency:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - name: regenerate KATs
+        run: |
+          for pkg in wots-ref btc-ref perps-ref; do
+            if [ -f packages/$pkg/requirements.txt ]; then pip install -r packages/$pkg/requirements.txt; fi
+          done
+          for pkg in wots-ref btc-ref perps-ref; do
+            if [ -f packages/$pkg/gen_kat.py ]; then python packages/$pkg/gen_kat.py; fi
+          done
+      - run: git diff --exit-code kat/
+      - run: |
+          for pkg in wots-ref btc-ref perps-ref; do
+            if [ -d packages/$pkg ]; then (cd packages/$pkg && python -m pytest -q); fi
+          done

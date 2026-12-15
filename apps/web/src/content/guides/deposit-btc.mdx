@@ -1,0 +1,16 @@
+This guide deposits BTC and receives sats. The bridge is **custodial**: read [The bridge](/docs/bridge) first.
+
+## Steps
+
+1. **Open the bridge and connect.** Note the current per-deposit cap and mint headroom shown before you send.
+2. **Request your deposit address.** One transaction assigns your account an index. The operator then registers the matching script on chain.
+3. **Wait for the check.** Your browser derives the address from the three published keys and compares it with the registered script. If they differ, the app shows a red warning: do not send.
+4. **Send BTC** to the verified address, within the cap.
+5. **Watch confirmations.** Six gold notches fill as confirmations arrive.
+6. **Minting.** After the proof lands on chain, sats appear in your account.
+
+## What this does not protect against
+
+- Custodian theft.
+- Sending more than the cap: the excess is not minted and waits for a refund.
+- Sending from an exchange that batches or delays withdrawals.

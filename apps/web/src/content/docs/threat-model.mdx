@@ -1,0 +1,30 @@
+Sablehood is a set of contracts and a web app that hold value on Robinhood Chain. This page names the attackers we design against, the ones we do not, and where each assumption is written down. The design reference is the build specification (spec §0, §1, Appendix Q).
+
+## Status
+
+The contracts are **unaudited**. Every vault, bridge, pool and trade screen carries an Unaudited badge until a published audit report exists. Keep amounts small.
+
+## Who we design against
+
+- **A thief with your wallet key.** They can start a wallet-only exit from the vault. It is public, waits 14 days, and can be cancelled by anyone holding one of your unused one-time keys (spec Appendix Q7.3).
+- **A future quantum computer.** It could recover a wallet's private key from its public key. Vault withdrawals also need a WOTS+ signature, which rests only on Keccak-256 (see [One-time signatures](/docs/signature)).
+- **A compromised front end.** Security-relevant values are read directly from the chain through two RPC endpoints, and signing is blocked when they disagree (spec §12).
+- **A careless operator.** The vault has no admin, no pause and no fee. The governor can change only bounded parameters, behind a multisig, a guardian hash signature and a timelock (see [Governance](/docs/governance)).
+
+## Who we do not design against
+
+- **The bridge custodians.** BTC deposited through the bridge is held by a 2-of-3 signer set. If two signers collude, deposited BTC can be taken. The contracts limit how much can be minted and publish reserves, but cannot stop theft on Bitcoin (see [The bridge](/docs/bridge)).
+- **Robinhood Chain itself.** A sequencer that censors, reorders or halts can delay any action, including the cancellation of an exit. The 14-day window exists to absorb long outages, not to remove them.
+- **Oracle providers.** Perps depend on price feeds. Checks reduce the damage of bad data; they cannot make bad data good.
+- **Your own device.** Malware that reads your recovery phrase while you type it holds both keys.
+
+## How to read the rest of the docs
+
+Each page states what a part does, which values are defaults rather than facts, and ends with what it does not protect against. Where a page cites a section of the specification, that is the reference until contract line citations are generated.
+
+## What this does not protect against
+
+- Bugs in unaudited contracts, including in the parts described here as safe.
+- Losing both your wallet key and your one-time key backup at once. The vault cannot tell you apart from a thief.
+- Social engineering: anyone you give a one-time signature to can use it for the one action it signs.
+- Censorship or downtime of Robinhood Chain longer than the exit window.

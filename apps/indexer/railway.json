@@ -1,0 +1,30 @@
+{
+  "$schema": "https://railway.com/railway.schema.json",
+  "build": {
+    "builder": "DOCKERFILE",
+    "dockerfilePath": "apps/indexer/Dockerfile",
+    "watchPatterns": [
+      "apps/indexer/**",
+      "packages/abi/**",
+      "packages/btc/**",
+      "packages/config/**",
+      "packages/perps-math/**",
+      "apps/relayer/**",
+      "apps/btc-watcher/**",
+      "apps/reserves/**",
+      "pnpm-lock.yaml",
+      "pnpm-workspace.yaml",
+      "deployments/**"
+    ]
+  },
+  "deploy": {
+    "startCommand": "node apps/indexer/dist/main.js",
+    "healthcheckPath": "/healthz",
+    "healthcheckTimeout": 60,
+    "restartPolicyType": "ON_FAILURE",
+    "restartPolicyMaxRetries": 10,
+    "preDeployCommand": [
+      "node apps/indexer/dist/main.js migrate"
+    ]
+  }
+}

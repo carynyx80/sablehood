@@ -1,0 +1,20 @@
+{
+  "cancelExit": 131402,
+  "command": "PQ_WRITE_MEASUREMENTS=true GIT_COMMIT=<sha> FOUNDRY_PROFILE=ffi forge test --offline --match-test test_gas_measurements",
+  "commit": "22baf4c19815126aaaa99c7b62c1d3ee1c2ccc96",
+  "compiler": "solc 0.8.26, optimizer 10000 runs, via_ir false, evm cancun",
+  "deposit_erc20_first": 102849,
+  "excludes": "21,000 intrinsic gas, calldata bytes gas, and the Arbitrum L1 data component (V12; deferred to the fork run)",
+  "executeExit_2_tokens": 120864,
+  "label": "local execution gas (forge test, gasleft delta around one external call)",
+  "requestExit": 76379,
+  "rotateRoot": 313857,
+  "setRoot": 54651,
+  "verify_avg_32_random_digests": 98091,
+  "verify_best_allF": 31956,
+  "verify_max_32_random_digests": 111469,
+  "verify_min_32_random_digests": 89086,
+  "verify_worst_all0": 164966,
+  "withdraw_erc20": 167619,
+  "withdraw_native": 137160
+}

@@ -1,0 +1,15 @@
+Keepers execute orders, liquidate positions and poke funding. Anyone can run one.
+
+## What a keeper does
+
+- Watches for order requests, waits for a fresh oracle round, simulates, and executes.
+- Scans positions near their threshold every block and liquidates when allowed.
+- Pokes funding hourly per market.
+
+## Running one
+
+Configure an RPC endpoint and a hot key with a little ETH for gas. Set a maximum fee. The keeper earns execution fees and liquidation fees as defined on chain.
+
+## What this does not protect against
+
+- Losing the gas money in the keeper's hot key. A keeper key can never move user funds.

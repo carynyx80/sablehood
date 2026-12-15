@@ -126,15 +126,15 @@ export const previewCopy = {
     trade: {
       name: "Trade",
       headline: "Long or short, with your P&L in sats.",
-      lead: "Perpetuals on BTC and Stock Tokens, margined in sats. Profit and loss settle in sats, so you keep your BTC exposure while you trade.",
+      lead: "Perpetuals on BTC, margined in sats. Profit and loss settle in sats, so you keep your BTC exposure while you trade.",
       points: [
         {
           title: "Sats as margin",
           body: `Deposit ${SATS} as collateral. Every fee, profit and loss is counted in whole sats, and every rounding goes toward the pool.`,
         },
         {
-          title: "BTC and Stock Tokens",
-          body: "A BTC-USD market, and Stock Token markets priced against BTC, so a stock long gains when the stock rises against Bitcoin.",
+          title: "One market first: BTC-USD",
+          body: "Trading opens with a single BTC-USD market. More markets are added only by a governance proposal once their price feeds are verified.",
         },
         {
           title: "Two-step orders",
@@ -166,9 +166,7 @@ export const previewCopy = {
       ],
       params: [
         { label: "Max leverage, BTC", value: `${risk.perps.maxLeverageX.btc.value}×` },
-        { label: "Max leverage, stocks", value: `${risk.perps.maxLeverageX.stock.value}×` },
         { label: "Trading fee, BTC", value: pct(risk.perps.feeBps.btc.value) },
-        { label: "Trading fee, stocks", value: pct(risk.perps.feeBps.stock.value) },
         { label: "Maintenance margin, BTC", value: pct(risk.perps.mmrBps.btc.value) },
         { label: "Max profit", value: `${risk.perps.maxProfitMultiple.value}× collateral` },
       ],

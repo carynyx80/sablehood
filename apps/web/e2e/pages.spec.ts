@@ -6,13 +6,12 @@ test.beforeEach(async ({ page }) => {
 });
 onlyProjects(test, ["desktop-chromium", "pixel-7"], "content checks run on two projects");
 
-test("landing shows the honest price board and the labelled simulation", async ({ page }) => {
+test("landing leads with the launchpad and the product suite", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByTestId("sats-board-empty")).toBeVisible();
-  const toy = page.getByTestId("burn-toy");
-  await expect(toy).toContainText(/Simulation/);
-  await toy.getByRole("button", { name: /^Key 3\b/ }).click();
-  await expect(toy).toContainText(/1 of 16/);
+  await expect(page.getByTestId("home-launch-cta")).toBeVisible();
+  const suite = page.getByTestId("home-suite");
+  for (const key of ["launch", "vault", "bridge", "perps", "pool"]) await expect(suite.getByTestId(`suite-${key}`)).toBeVisible();
+  await expect(suite.getByTestId("suite-bridge")).toHaveAttribute("href", "/bridge");
 });
 
 test("spot desk refuses to quote without verified liquidity", async ({ page }) => {

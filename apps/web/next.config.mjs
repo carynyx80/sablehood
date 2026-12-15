@@ -4,8 +4,8 @@ import { fileURLToPath } from "node:url";
 
 const isDev = process.env.NODE_ENV !== "production";
 
-// The configured RPC endpoints are always reachable, whatever their scheme (a local node in e2e builds).
-const rpcOrigins = [process.env.NEXT_PUBLIC_RPC_PRIMARY, process.env.NEXT_PUBLIC_RPC_SECONDARY]
+// The configured RPC and api endpoints are always reachable, whatever their scheme (a local node in e2e builds).
+const rpcOrigins = [process.env.NEXT_PUBLIC_RPC_PRIMARY, process.env.NEXT_PUBLIC_RPC_SECONDARY, process.env.NEXT_PUBLIC_API_URL]
   .map((u) => {
     try {
       return u && u.trim() ? new URL(u.trim()).origin : null;
@@ -54,9 +54,9 @@ const nextConfig = {
   poweredByHeader: false,
   outputFileTracingRoot: fileURLToPath(new URL("../../", import.meta.url)),
   pageExtensions: ["ts", "tsx", "mdx"],
-  // NEXT_DIST_DIR lets the local perps e2e build live next to the regular one.
+  // NEXT_DIST_DIR lets the local perps and bridge e2e builds live next to the regular one.
   distDir: process.env.NEXT_DIST_DIR || ".next",
-  transpilePackages: ["@sablehood/config", "@sablehood/abi"],
+  transpilePackages: ["@sablehood/config", "@sablehood/abi", "@sablehood/reserves"],
   experimental: { optimizePackageImports: ["motion", "viem"] },
   webpack(config) {
     // Optional peer deps of wallet SDKs that are not used in the browser build.

@@ -7,7 +7,8 @@ import { TrustTable } from "@/components/landing/TrustTable";
 import { WalletProviders } from "@/components/providers/WalletProviders";
 import { LinkButton } from "@/components/ui/Button";
 import { LaunchWorkspace } from "@/features/launch/LaunchWorkspace";
-import { getDeployment } from "@/lib/deployments";
+import { contractAddress, getDeployment } from "@/lib/deployments";
+import { Badge } from "@/components/ui/Badge";
 import { pageMeta } from "@/lib/metadata";
 
 export const metadata = pageMeta("home", "/");
@@ -55,6 +56,35 @@ export default function Home() {
           ))}
         </dl>
       </section>
+
+      <Section id="suite" eyebrow={H.suiteEyebrow} title={H.suiteTitle}>
+        <p className="mb-8 max-w-2xl text-ash">{H.suiteBody}</p>
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5" data-testid="home-suite">
+          {H.suite.map((p, i) => {
+            const live = contractAddress(p.contract) !== null;
+            return (
+              <li key={p.key}>
+                <Link
+                  href={p.href}
+                  data-testid={`suite-${p.key}`}
+                  className={`card flex h-full flex-col gap-3 p-5 transition-colors hover:border-gild ${["bg-peach/40", "bg-lilac/40", "bg-sky/40", "bg-peach/40", "bg-lilac/40"][i % 5]}`}
+                >
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="font-display text-[1.6rem] leading-none text-bone">{p.name}</span>
+                    <Badge tone={live ? "rise" : "neutral"} dot={live}>
+                      {live ? H.live : H.notLive}
+                    </Badge>
+                  </span>
+                  <span className="text-sm leading-relaxed text-ash">{p.line}</span>
+                  <span className="mt-auto text-sm font-medium text-gild" aria-hidden>
+                    →
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </Section>
 
       <section id="launches" aria-label={H.listTitle} className="mx-auto mt-14 max-w-[1280px] scroll-mt-24 px-4 md:px-8">
         <WalletProviders>

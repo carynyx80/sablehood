@@ -455,7 +455,7 @@ export const copy = {
   },
 
   meta: {
-    home: { title: `${N}: launch tokens paired with BTC`, description: copyDescription() },
+    home: { title: `${N}: launch, hold and trade, all in BTC`, description: copyDescription() },
     vault: { title: "Vault", description: "A post-quantum vault: withdrawals need your wallet and a one-time hash-based key." },
     spot: { title: "Spot desk", description: "Swap Stock Tokens through existing on-chain liquidity, with exact approvals and minimum received always set." },
     scan: { title: "Exposure scan", description: "Check whether an address has revealed its public key on chain." },

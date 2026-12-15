@@ -3,12 +3,14 @@ import { PoolWorkspace } from "@/features/pool/PoolWorkspace";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { getDeployment } from "@/lib/deployments";
 import { pageMeta } from "@/lib/metadata";
-import { requireGate } from "@/lib/stage";
+import { productLive } from "@/lib/products";
+import { ProductPreview } from "@/features/preview/ProductPreview";
 
 export const metadata = pageMeta("pool", "/pool");
 
 export default function Page() {
-  requireGate(3);
+  // Not live on this network (stage off or contracts not deployed): the product preview, never a 404.
+  if (!productLive("pool")) return <ProductPreview product="pool" />;
   return (
     <>
       <PageHeader title={copy.seams.pool.title} lead={copy.seams.pool.lead} />

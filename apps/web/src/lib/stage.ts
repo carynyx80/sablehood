@@ -50,6 +50,17 @@ export function routeEnabled(pathname: string, ctx: StageContext = currentStage)
   return gateOpen(gateForPath(pathname), ctx);
 }
 
+/**
+ * Routes served at every stage. Above their gate, or while their contracts are not deployed on the active chain,
+ * they render a product preview with no figures instead of a 404 (see lib/products.ts).
+ */
+export const PREVIEW_ROUTES: readonly string[] = ["bridge", "trade", "pool"];
+
+export function routeServed(pathname: string, ctx: StageContext = currentStage): boolean {
+  const first = pathname.split("?")[0]!.split("/").filter(Boolean)[0];
+  return (first !== undefined && PREVIEW_ROUTES.includes(first)) || routeEnabled(pathname, ctx);
+}
+
 /** Call at the top of a gated page or layout. Renders the 404 page when the gate is closed. */
 export function requireGate(gate: Gate, ctx: StageContext = currentStage): void {
   if (!gateOpen(gate, ctx)) notFound();

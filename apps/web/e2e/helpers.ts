@@ -22,7 +22,7 @@ export const isTablet = (page: Page) => {
   return w >= 768 && w < 1024;
 };
 
-/** Every stage-1 route that should exist, plus the routes that are gated off at stage 1. */
+/** Every stage-1 route that should exist, the product previews, and the routes that are gated off at stage 1. */
 export const STAGE1_ROUTES = [
   "/",
   "/spot",
@@ -38,7 +38,9 @@ export const STAGE1_ROUTES = [
   "/answers",
   "/legal",
 ];
-export const GATED_ROUTES = ["/trade", "/pool", "/bridge", "/reserves", "/stake", "/guides/open-a-trade", "/guides/deposit-btc", "/docs/funding-nope"];
+/** Served at every stage: a product preview until the part is live on the network. */
+export const PREVIEW_ROUTES = ["/bridge", "/trade", "/pool"];
+export const GATED_ROUTES = ["/reserves", "/stake", "/guides/open-a-trade", "/guides/deposit-btc", "/docs/funding-nope"];
 
 /** Restrict the tests in the current file or describe block to some projects. */
 export function onlyProjects(t: typeof import("@playwright/test").test, names: string[], why: string) {

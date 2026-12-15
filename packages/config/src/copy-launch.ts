@@ -53,7 +53,6 @@ export const launchCopy = {
         name: "Launch",
         line: "Launch a token paired with BTC in one flow. Buyers pay in BTC, and the pool it graduates into holds BTC.",
         href: "/launch",
-        docsHref: "/docs",
         contract: "LaunchRegistry",
       },
       {
@@ -61,7 +60,6 @@ export const launchCopy = {
         name: "Hold",
         line: "Keep BTC in a vault where a withdrawal needs your wallet and a one-time hash key built to resist quantum computers.",
         href: "/vault",
-        docsHref: "/docs/vault",
         contract: "SableVault",
       },
       {
@@ -69,7 +67,6 @@ export const launchCopy = {
         name: "Bridge",
         line: "Send real Bitcoin and receive sats on-chain. Deposits are checked against Bitcoin block headers, and reserves are public.",
         href: "/bridge",
-        docsHref: "/docs/bridge",
         contract: "SableBridge",
       },
       {
@@ -77,7 +74,6 @@ export const launchCopy = {
         name: "Trade",
         line: "Go long or short on BTC with sats as margin, so your profit and loss stay in sats instead of dollars.",
         href: "/trade",
-        docsHref: "/docs/perps-math",
         contract: "SablePerps",
       },
       {
@@ -85,7 +81,6 @@ export const launchCopy = {
         name: "Provide",
         line: "Supply sats to the pool that takes the other side of trades, and earn its share of trading fees. It also takes the losses when traders win.",
         href: "/pool",
-        docsHref: "/docs/pool",
         contract: "SablePool",
       },
     ],

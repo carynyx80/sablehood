@@ -94,7 +94,7 @@ export default function Home() {
             return (
               <li key={p.key} className={suiteLayout[i]}>
                 <Link
-                  href={live ? p.href : p.docsHref}
+                  href={p.href}
                   data-testid={`suite-${p.key}`}
                   className={cx(
                     "card group relative flex h-full flex-col gap-4 overflow-hidden p-6",

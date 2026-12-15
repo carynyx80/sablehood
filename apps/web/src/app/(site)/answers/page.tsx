@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ANSWERS, copy } from "@/config";
 import { pageMeta } from "@/lib/metadata";
-import { routeEnabled } from "@/lib/stage";
+import { routeServed } from "@/lib/stage";
 
 export const metadata = pageMeta("answers", "/answers");
 
@@ -15,7 +15,7 @@ export default function AnswersPage() {
           <li key={a.id} id={a.id} className="card scroll-mt-24 p-5 md:p-6">
             <h2 className="font-display text-2xl text-bone">{a.q}</h2>
             <p className="mt-2 leading-relaxed text-bone/85">{a.a}</p>
-            {routeEnabled(a.href) && (
+            {routeServed(a.href) && (
               <Link href={a.href} className="mt-3 inline-flex min-h-11 items-center text-sm text-gild underline decoration-gild/33 underline-offset-4">
                 {a.link} →
               </Link>

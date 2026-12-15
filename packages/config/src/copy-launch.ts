@@ -22,7 +22,7 @@ export const launchCopy = {
   home: {
     eyebrow: `Launchpad · vault · bridge · perps · ${brand.chain.name}`,
     title: "Launch, hold and trade, all in BTC",
-    lead: `${N} is one home for BTC on ${brand.chain.name}. Launch a token paired with BTC, and keep BTC in a vault where every withdrawal needs your wallet and a one-time hash key. Next: a bridge that brings real Bitcoin over as sats, and perps where your margin and profit are in sats.`,
+    lead: `Building BTC-denominated capital markets on ${brand.chain.name}. Post-quantum vaults, BTC-paired liquidity & sats-margined derivatives.`,
     primary: "Launch a token",
     secondary: "Browse launches",
     facts: [

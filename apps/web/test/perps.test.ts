@@ -111,6 +111,7 @@ const market: MarketSnapshot = {
 };
 const globals: TradeGlobals = {
   sats: "0x00000000000000000000000000000000000000cc",
+  satsSymbol: "cbBTC",
   minExecutionFee: 1000n,
   skewFeeCapBps: 50n,
   maxProfitMultiple: 9n,

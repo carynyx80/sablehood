@@ -256,12 +256,12 @@ export const copy = {
     },
     trade: {
       title: "Trade",
-      lead: "Perpetuals on BTC and Stock Tokens, margined in sats, with two-step orders against fresh oracle rounds.",
+      lead: `Perpetuals on BTC, margined in ${brand.collateralToken.symbol} and counted in sats, with two-step orders against fresh oracle rounds.`,
       flows: ["Market status", "Order ticket", "Positions", "Order lifecycle"],
     },
     pool: {
       title: "Provide",
-      lead: "Fund the counterparty pool with sats. Realised history only, by period.",
+      lead: `Fund the counterparty pool with ${brand.collateralToken.symbol}, counted in sats. Realised history only, by period.`,
       flows: ["NAV per share", "Utilisation", "Deposit", "Withdrawal queue"],
     },
     stake: {
@@ -481,13 +481,14 @@ export const copy = {
     portfolio: { title: "Portfolio", description: "Balances for the connected wallet on this network." },
     bridge: { title: "Bridge", description: "BTC in, sats out. Custodial, SPV-checked, capped." },
     reserves: { title: "Reserves", description: "Supply, attested reserves and every reserve UTXO." },
-    trade: { title: "Trade", description: "Perpetuals margined in sats against an open pool." },
-    pool: { title: "Provide", description: "Supply sats to the counterparty pool, with realised history only." },
+    trade: { title: "Trade", description: `Perpetuals margined in ${brand.collateralToken.symbol}, counted in sats, against an open pool.` },
+    pool: { title: "Provide", description: `Supply ${brand.collateralToken.symbol} to the counterparty pool, with realised history only.` },
     stake: { title: "Stake", description: `Stake ${brand.ticker} for a share of realised protocol fees.` },
     docs: { title: "Docs", description: "How each part works and what it does not protect against." },
     guides: { title: "Guides", description: "Step-by-step guides with checks at every step." },
     answers: { title: "Answers", description: "Short answers to common questions." },
     legal: { title: "Legal", description: "Terms of use and risk notices." },
+    govern: { title: "Approve", description: "Owner and guardian approvals for the governor calls this deployment recorded." },
     notFound: { title: "Not found", description: "An empty hold." },
   },
 } as const;

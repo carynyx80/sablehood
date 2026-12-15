@@ -2,7 +2,7 @@
 // Written fresh. Calm, precise, short sentences. No profit talk, no forward-looking rates.
 import { brand } from "./brand";
 
-const SATS = brand.satsToken.symbol;
+const CB = brand.collateralToken.symbol;
 const LP = brand.lpToken.symbol;
 
 export const perpsCopy = {
@@ -30,7 +30,9 @@ export const perpsCopy = {
   },
   trade: {
     markets: "Markets",
-    noMarkets: "No market is listed on chain yet. Markets are added by the governor.",
+    noMarkets: "BTC-USD opens once governance lists it.",
+    noMarketsBody: "Listing goes through a governor proposal and its timelock. The pool already takes deposits in the meantime.",
+    noMarketsPool: "Go to Provide",
     marketLabel: (name: string) => `${name} market`,
     price: "Oracle price",
     priceSats: "Price in sats",
@@ -85,7 +87,7 @@ export const perpsCopy = {
       feedMismatch: "The feed the oracle reads on chain differs from the verified feed in this build. Opening is off.",
       kindMismatch: "The on-chain market type differs from this build's config. Opening is off.",
     },
-    doubleBtc: "A BTC-USD long margined in sats is double-BTC exposure: the collateral and the position both rise and fall with BTC.",
+    doubleBtc: `A BTC-USD long margined in ${CB} is double-BTC exposure: the collateral and the position both rise and fall with BTC.`,
     pricedAgainstBtc: (ticker: string) => `Priced against BTC: a long gains when ${ticker} rises against Bitcoin, not against the dollar.`,
     chartNote: "The price chart is drawn from indexer-recorded oracle rounds and appears when an indexer API is configured for this build.",
   },
@@ -122,7 +124,7 @@ export const perpsCopy = {
     connect: "Connect a wallet to trade.",
     needMargin: "Deposit margin first. Orders take collateral and the execution fee from free margin.",
     notEnoughMargin: "Not enough free margin for collateral plus execution fee.",
-    twoStep: "Two steps: your request is stored now; a keeper executes it against the next oracle round.",
+    twoStep: "Two steps: your request is stored now; a keeper executes it against the next price update, usually within the hour.",
     checks: {
       noPrice: "No price.",
       belowMinSize: "Size is below the market minimum.",
@@ -136,12 +138,14 @@ export const perpsCopy = {
   },
   margin: {
     title: "Margin account",
+    collateralMismatch: (onChain: string, recorded: string) =>
+      `The collateral token on chain (${onChain}) differs from the one in this build's deployment record (${recorded}). Signing is off.`,
     free: "Free margin",
-    wallet: (sym: string = SATS) => `Wallet ${sym}`,
+    wallet: (sym: string = CB) => `Wallet ${sym}`,
     deposit: "Deposit margin",
     withdraw: "Withdraw margin",
     amount: "Amount (sats)",
-    approve: "Approve sats",
+    approve: (sym: string = CB) => `Approve ${sym}`,
     max: "Max",
     to: "Send to",
     closed: "This margin account is closed. It cannot deposit, trade or set a key again.",
@@ -198,7 +202,7 @@ export const perpsCopy = {
     cancel: "Cancel",
     refunds: "Cancelling returns the escrowed collateral and the execution fee.",
     requested: "Requested",
-    waiting: "Waiting for a fresh price",
+    waiting: "Waiting for the next price update, usually within the hour",
     executed: "Executed",
     cancelled: "Cancelled",
     expiredHint: (sec: string) => `No round arrived within ${sec}; a keeper will cancel it as expired, or you can cancel it now.`,
@@ -237,7 +241,7 @@ export const perpsCopy = {
     supply: (sym: string = LP) => `${sym} supply`,
     yours: (sym: string = LP) => `Your ${sym}`,
     yourValue: "Worth now",
-    deposit: "Deposit sats",
+    deposit: (sym: string = CB) => `Deposit ${sym}`,
     depositHelp: (sym: string = LP) => `Shares are minted at the NAV of the deposit block, as ${sym}.`,
     withdraw: "Request withdrawal",
     withdrawHelp: (cooldown: string) => `Shares are escrowed now and claimable after ${cooldown}, at the NAV of the claim, up to the free assets.`,

@@ -1,7 +1,8 @@
 "use client";
 
-import { SablePerpsAbi, SableSatsAbi } from "@sablehood/abi";
+import { SablePerpsAbi } from "@sablehood/abi";
 import { useState } from "react";
+import { erc20Abi } from "viem";
 import { perpsCopy } from "@/config";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -20,12 +21,15 @@ const isAddress = (v: string): v is Address => /^0x[0-9a-fA-F]{40}$/.test(v.trim
 export function MarginPanel({
   a,
   sats,
+  symbol,
   account,
   owner,
   signOk,
 }: {
   a: PerpsAddresses;
   sats: Address;
+  /** The collateral token's symbol, read from chain (cbBTC on mainnet). */
+  symbol: string;
   account: AccountSnapshot;
   owner: Address;
   signOk: boolean;
@@ -53,7 +57,7 @@ export function MarginPanel({
       {account.closed && <Callout tone="danger">{c.closed}</Callout>}
       <div className="grid grid-cols-2 gap-4">
         <Stat label={c.free} value={formatSats(account.freeCollateral)} testId="free-margin" />
-        <Stat label={c.wallet()} value={formatSats(account.satsBalance)} testId="wallet-sats" />
+        <Stat label={c.wallet(symbol)} value={formatSats(account.satsBalance)} testId="wallet-sats" />
       </div>
       <p className="text-sm text-ash" data-testid="quantum-state">
         {quantum ? c.quantumOn(formatInteger(account.usedCount)) : c.quantumOff}
@@ -66,9 +70,9 @@ export function MarginPanel({
             <Button
               data-testid="margin-approve"
               disabled={!can}
-              onClick={() => dep && send(c.approve, { address: sats, abi: SableSatsAbi, functionName: "approve", args: [a.perps, dep] })}
+              onClick={() => dep && send(c.approve(symbol), { address: sats, abi: erc20Abi, functionName: "approve", args: [a.perps, dep] })}
             >
-              {c.approve}
+              {c.approve(symbol)}
             </Button>
           ) : (
             <Button

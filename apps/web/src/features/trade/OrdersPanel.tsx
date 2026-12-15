@@ -68,7 +68,7 @@ export function OrdersPanel({ a, t, account, signOk }: { a: PerpsAddresses; t: T
                   </span>
                 </div>
                 <Stepper steps={orderSteps(o, inverse)} label={c.lifecycle(o.id.toString())} orientation="horizontal" />
-                {expired && <p className="mt-2 text-xs text-lamp">{c.expiredHint(formatDuration(Number(t.globals.maxExecutionDelaySec)))}</p>}
+                {expired && <p className="mt-2 text-xs text-ash">{c.expiredHint(formatDuration(Number(t.globals.maxExecutionDelaySec)))}</p>}
                 {o.outcome.state === "pending" && (
                   <Button
                     className="mt-3"

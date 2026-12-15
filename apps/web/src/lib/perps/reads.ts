@@ -6,9 +6,8 @@ import {
   SablePerpsViewsAbi,
   SablePoolAbi,
   SableRiskConfigAbi,
-  SableSatsAbi,
 } from "@sablehood/abi";
-import { hexToString, type PublicClient } from "viem";
+import { erc20Abi, hexToString, type PublicClient } from "viem";
 import type { Address, PerpsAddresses, PoolAddresses } from "./addresses";
 
 type Client = Pick<PublicClient, "readContract" | "getLogs" | "getBlock">;
@@ -58,7 +57,10 @@ export interface MarketSnapshot {
 }
 
 export interface TradeGlobals {
+  /** Collateral token, read from SablePerps.sats() (cbBTC on mainnet). Amounts are its base units: 1 = 1 sat. */
   sats: Address;
+  /** The collateral token's own symbol(), as the chain reports it. */
+  satsSymbol: string;
   minExecutionFee: bigint;
   skewFeeCapBps: bigint;
   maxProfitMultiple: bigint;
@@ -98,11 +100,15 @@ export async function readTrade(c: Client, a: PerpsAddresses, blockNumber: bigin
       c.readContract({ address: a.pool, abi: SablePoolAbi, functionName: "reserved", ...at(blockNumber) }),
     ]);
   const ids = Array.from({ length: Number(count) }, (_, i) => i);
-  const markets = await Promise.all(ids.map((id) => readMarket(c, a, id, blockNumber)));
+  const [markets, satsSymbol] = await Promise.all([
+    Promise.all(ids.map((id) => readMarket(c, a, id, blockNumber))),
+    c.readContract({ address: sats as Address, abi: erc20Abi, functionName: "symbol", ...at(blockNumber) }),
+  ]);
   return {
     blockTimestamp: block.timestamp,
     globals: {
       sats: sats as Address,
+      satsSymbol,
       minExecutionFee,
       skewFeeCapBps,
       maxProfitMultiple,
@@ -214,8 +220,8 @@ export async function readAccount(
 ): Promise<AccountSnapshot> {
   const p = { address: a.perps, abi: SablePerpsAbi } as const;
   const [satsBalance, satsAllowance, freeCollateral, root, closed, pendingOrderCount] = await Promise.all([
-    c.readContract({ address: sats, abi: SableSatsAbi, functionName: "balanceOf", args: [account], ...at(blockNumber) }),
-    c.readContract({ address: sats, abi: SableSatsAbi, functionName: "allowance", args: [account, a.perps], ...at(blockNumber) }),
+    c.readContract({ address: sats, abi: erc20Abi, functionName: "balanceOf", args: [account], ...at(blockNumber) }),
+    c.readContract({ address: sats, abi: erc20Abi, functionName: "allowance", args: [account, a.perps], ...at(blockNumber) }),
     c.readContract({ ...p, functionName: "freeCollateral", args: [account], ...at(blockNumber) }),
     c.readContract({ ...p, functionName: "rootOf", args: [account], ...at(blockNumber) }),
     c.readContract({ ...p, functionName: "closed", args: [account], ...at(blockNumber) }),
@@ -309,7 +315,9 @@ async function readOrders(c: Client, a: PerpsAddresses, account: Address, blockN
 
 export interface PoolSnapshot {
   blockTimestamp: bigint;
+  /** The pool's asset(): the collateral token (cbBTC on mainnet). */
   sats: Address;
+  satsSymbol: string;
   totalAssets: bigint;
   insuranceAssets: bigint;
   reserved: bigint;
@@ -374,6 +382,7 @@ export async function readPool(c: Client, a: PoolAddresses, blockNumber: bigint)
     e.toInsurance += l.args.toInsurance;
     byKind.set(k, e);
   }
+  const satsSymbol = await c.readContract({ address: sats as Address, abi: erc20Abi, functionName: "symbol", ...at(blockNumber) });
   const badDebt = { requested: 0n, fromInsurance: 0n, fromLp: 0n, uncovered: 0n };
   for (const d of debts) {
     badDebt.requested += d.args.requested;
@@ -384,6 +393,7 @@ export async function readPool(c: Client, a: PoolAddresses, blockNumber: bigint)
   return {
     blockTimestamp: block.timestamp,
     sats: sats as Address,
+    satsSymbol,
     totalAssets,
     insuranceAssets,
     reserved,
@@ -413,8 +423,8 @@ export async function readPoolAccount(
 ): Promise<PoolAccountSnapshot> {
   const pl = { address: a.pool, abi: SablePoolAbi } as const;
   const [satsBalance, satsAllowance, shares, logs] = await Promise.all([
-    c.readContract({ address: sats, abi: SableSatsAbi, functionName: "balanceOf", args: [account], ...at(blockNumber) }),
-    c.readContract({ address: sats, abi: SableSatsAbi, functionName: "allowance", args: [account, a.pool], ...at(blockNumber) }),
+    c.readContract({ address: sats, abi: erc20Abi, functionName: "balanceOf", args: [account], ...at(blockNumber) }),
+    c.readContract({ address: sats, abi: erc20Abi, functionName: "allowance", args: [account, a.pool], ...at(blockNumber) }),
     c.readContract({ ...pl, functionName: "balanceOf", args: [account], ...at(blockNumber) }),
     c.getLogs({ address: a.pool, fromBlock: a.fromBlock, toBlock: blockNumber, event: wrEvent, args: { owner: account } } as never) as unknown as Promise<
       { args: { id: bigint } }[]

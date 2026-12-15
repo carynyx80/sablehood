@@ -12,6 +12,8 @@ export interface PerpsAddresses {
   oracle: Address;
   riskConfig: Address;
   pool: Address;
+  /** Collateral token recorded by the stage-3 deploy (`params.sats`), when the record is bundled. */
+  collateral?: Address;
   /** Deploy block recorded in the deployments file (event scans start here), else 0. */
   fromBlock: bigint;
 }
@@ -32,6 +34,7 @@ export function perpsAddresses(d: Deployment | null): PerpsAddresses | null {
     oracle: c.SableOracle!.address,
     riskConfig: c.SableRiskConfig!.address,
     pool: c.SablePool!.address,
+    ...(d.perps?.collateral ? { collateral: d.perps.collateral } : {}),
     fromBlock: blockOf(d, TRADE_CONTRACT_NAMES),
   };
 }
@@ -40,6 +43,7 @@ export interface PoolAddresses {
   pool: Address;
   perps: Address;
   riskConfig: Address;
+  collateral?: Address;
   fromBlock: bigint;
 }
 
@@ -51,6 +55,15 @@ export function poolAddresses(d: Deployment | null): PoolAddresses | null {
     pool: c.SablePool!.address,
     perps: c.SablePerps!.address,
     riskConfig: c.SableRiskConfig!.address,
+    ...(d.perps?.collateral ? { collateral: d.perps.collateral } : {}),
     fromBlock: blockOf(d, POOL_CONTRACT_NAMES),
   };
+}
+
+/**
+ * The collateral token read from chain is the one the deployment recorded. True while nothing is recorded (local
+ * stacks) or nothing has been read yet; signing is refused on a mismatch.
+ */
+export function collateralMatches(recorded: Address | undefined, onChain: Address | null | undefined): boolean {
+  return !recorded || !onChain || recorded.toLowerCase() === onChain.toLowerCase();
 }

@@ -5,7 +5,8 @@ import { VaultWorkspace } from "@/features/vault/VaultWorkspace";
 import { PerpsPortfolio } from "@/features/trade/PerpsPortfolio";
 import { getDeployment } from "@/lib/deployments";
 import { pageMeta } from "@/lib/metadata";
-import { gateOpen, requireGate } from "@/lib/stage";
+import { productLive } from "@/lib/products";
+import { requireGate } from "@/lib/stage";
 
 export const metadata = pageMeta("portfolio", "/portfolio");
 
@@ -26,7 +27,7 @@ export default function PortfolioPage() {
         </h2>
         <VaultWorkspace deployment={getDeployment()} />
       </section>
-      {gateOpen(3) && (
+      {productLive("trade") && (
         <section aria-labelledby="perps-title" className="mt-12">
           <h2 id="perps-title" className="mb-4 font-display text-3xl text-bone">
             {perpsCopy.portfolio.margin} · {perpsCopy.portfolio.lp}

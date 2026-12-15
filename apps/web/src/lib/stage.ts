@@ -26,6 +26,7 @@ export const ROUTE_GATES: Record<string, Gate> = {
   guides: 1,
   answers: 1,
   legal: 1,
+  govern: 1,
   bridge: 2,
   reserves: 2,
   trade: 3,

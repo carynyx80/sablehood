@@ -5,6 +5,12 @@ import { SIG_BYTES, toBytes, toHex, verify } from "@sablehood/wots";
 // when the page is left; the only persistent record is the one-time-key ledger (root, leaf, digest, time) in
 // IndexedDB, which holds no secret and exists so a leaf is never used for two digests.
 
+/**
+ * IndexedDB name of that ledger. Kept apart from the vault screen's ledger, and shared with the guardian step of
+ * /govern, so a guardian key used on either screen is never offered again on the other one in this browser.
+ */
+export const OFFLINE_LEDGER_DB = "offline-wots-ledger";
+
 /** A 32-byte digest from user input (0x-prefixed or bare hex, spaces ignored), or null. */
 export function parseDigest(input: string): Hex | null {
   const s = input.replace(/\s+/g, "");

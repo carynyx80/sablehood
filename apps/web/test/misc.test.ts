@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { brand } from "@/config";
 import { contrastRatio, hexToRgb } from "@/lib/contrast";
 import { formatHeaderTime, GENESIS_HASH, GENESIS_HEADER_HEX, parseHeader } from "@/lib/btcHeader";
-import { normalizeDeployment } from "@/lib/deployments";
+import { normalizeDeployment, withStage3 } from "@/lib/deployments";
 import { canSign, dualRead, stableKey, type ReadSource } from "@/lib/dualRead";
 import { isDelegationCode, normalizeScanInput, verdictFrom } from "@/lib/scan";
 
@@ -87,6 +87,39 @@ describe("deployments", () => {
     expect(d?.commit).toBe("abc");
     expect(d?.contracts.SableVault).toMatchObject({ address: a, txHash: "0x01", block: "12" });
     expect(d?.contracts.SableKeys?.address).toBe(a);
+  });
+  it("folds the stage-3 record in: perps contracts, cbBTC collateral and governor calls", () => {
+    const cb = "0xCEC185eB182c47d1bA1EFc84e6959e18cd620Be4";
+    const rc = "0x6800F991514BFF21947Bf7B519dE7E9b38F95D2B";
+    const base = normalizeDeployment(4663, { contracts: { SableGovernor: { address: a, block: 5 } } });
+    const stage3 = {
+      chainId: 4663,
+      scriptBlock: 900,
+      contracts: { SablePerps: "0x85aE939f384719E60467B70cd8Aa851f288a896A", SableRiskConfig: rc },
+      params: { sats: cb, externalCollateral: true },
+      marketsListed: false,
+      governorCalls: [{ target: rc, data: "0x91c25bbc00" }, JSON.stringify({ target: rc, data: "0x8344541b0000" })],
+    };
+    const d = withStage3(4663, base, {}, stage3)!;
+    expect(d.contracts.SableGovernor?.block).toBe("5");
+    expect(d.contracts.SablePerps).toMatchObject({ address: "0x85aE939f384719E60467B70cd8Aa851f288a896A", block: "900" });
+    expect(d.perps).toEqual({
+      collateral: cb,
+      marketsListed: false,
+      governorCalls: [
+        { target: rc, data: "0x91c25bbc00" },
+        { target: rc, data: "0x8344541b0000" },
+      ],
+    });
+    // the merged file wins for addresses it already has, and its calls win over the record's
+    const merged = { governorCalls: [{ target: rc, data: "0x8344541b0000" }] };
+    const d2 = withStage3(4663, normalizeDeployment(4663, { contracts: { SablePerps: { address: a, block: 7 } } }), merged, stage3)!;
+    expect(d2.contracts.SablePerps).toMatchObject({ address: a, block: "7" });
+    expect(d2.perps?.governorCalls).toHaveLength(1);
+    // no record: nothing added
+    expect(withStage3(4663, base, {}, undefined)).toEqual(base);
+    // a record for another chain is ignored
+    expect(withStage3(4663, base, {}, { ...stage3, chainId: 1 })).toEqual(base);
   });
   it("treats empty or malformed files as not deployed", () => {
     expect(normalizeDeployment(4663, {})).toBeNull();

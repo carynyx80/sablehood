@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { RAW_DEPLOYMENTS } from "@/generated/deployments";
+import { RAW_DEPLOYMENTS, RAW_STAGE3 } from "@/generated/deployments";
 import { env } from "./env";
 
 // deployments/<chainId>.json is written by the contracts deploy script (Appendix Q7.6) and bundled at build.
@@ -34,10 +34,27 @@ export interface DeployedContract {
   codeHash?: string;
 }
 
+/** A call the deploy recorded for a SableGovernor proposal (stage 3: market listings, calendars). */
+export interface GovernorCall {
+  target: `0x${string}`;
+  data: `0x${string}`;
+}
+
+/** Perps facts from the stage-3 record: the collateral token and the governor calls still to be proposed. */
+export interface PerpsRecord {
+  /** Collateral token the perps and pool were deployed with (`params.sats`), when recorded. */
+  collateral?: `0x${string}`;
+  governorCalls: GovernorCall[];
+  /** True when the deploy listed the markets itself (no governor calls left to make). */
+  marketsListed: boolean;
+}
+
 export interface Deployment {
   chainId: number;
   commit?: string;
   contracts: Record<string, DeployedContract>;
+  /** Present when a stage-3 record (or the merged file's perps section) is bundled. */
+  perps?: PerpsRecord;
 }
 
 export function normalizeDeployment(chainId: number, raw: unknown): Deployment | null {
@@ -60,9 +77,79 @@ export function normalizeDeployment(chainId: number, raw: unknown): Deployment |
   return { chainId, commit: r.data.gitCommit ?? r.data.commit, contracts: out };
 }
 
+const hex = z.string().regex(/^0x([0-9a-fA-F]{2})*$/);
+const callSchema = z.object({ target: addr, data: hex.min(10) });
+/** Foundry writes each call either as an object or as a JSON string of one. */
+const callEntry = z.union([
+  callSchema,
+  z.string().transform((v, ctx) => {
+    try {
+      return callSchema.parse(JSON.parse(v));
+    } catch {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "not a governor call" });
+      return z.NEVER;
+    }
+  }),
+]);
+const stage3Schema = z
+  .object({
+    chainId: z.union([z.number(), z.string()]).optional(),
+    scriptBlock: z.union([z.number(), z.string()]).optional(),
+    contracts: z.record(z.union([contractEntry, addr])).optional(),
+    params: z.object({ sats: addr.optional() }).passthrough().optional(),
+    marketsListed: z.boolean().optional(),
+    governorCalls: z.array(callEntry).optional(),
+  })
+  .passthrough();
+const mergedPerpsSchema = z
+  .object({
+    perps: z.object({ sats: addr.optional(), collateral: addr.optional(), marketsListed: z.boolean().optional() }).passthrough().optional(),
+    governorCalls: z.array(callEntry).optional(),
+  })
+  .passthrough();
+
+/**
+ * Folds the stage-3 record into the merged deployment: its contracts are added where the merged file does not
+ * have them yet (their block is the record's script block, a lower bound for event scans), and the collateral
+ * token and governor calls are taken from whichever of the two records carries them.
+ */
+export function withStage3(chainId: number, base: Deployment | null, rawMerged: unknown, rawStage3: unknown): Deployment | null {
+  const s3 = rawStage3 === undefined ? null : stage3Schema.safeParse(rawStage3);
+  const merged = mergedPerpsSchema.safeParse(rawMerged ?? {});
+  const stage = s3?.success && (s3.data.chainId === undefined || Number(s3.data.chainId) === chainId) ? s3.data : null;
+  let out = base;
+  if (stage) {
+    const extra = normalizeDeployment(chainId, { contracts: stage.contracts ?? {} });
+    if (extra) {
+      const contracts = { ...(out?.contracts ?? {}) };
+      const block = stage.scriptBlock === undefined ? undefined : String(stage.scriptBlock);
+      for (const [name, c] of Object.entries(extra.contracts)) {
+        if (!contracts[name]) contracts[name] = { ...c, block: c.block ?? block };
+      }
+      out = { chainId, ...(out ?? {}), contracts };
+    }
+  }
+  if (!out) return null;
+  const m = merged.success ? merged.data : null;
+  const collateral = (stage?.params?.sats ?? m?.perps?.collateral ?? m?.perps?.sats) as `0x${string}` | undefined;
+  const calls = (m?.governorCalls ?? stage?.governorCalls) as GovernorCall[] | undefined;
+  if (stage || m?.perps || m?.governorCalls) {
+    out = {
+      ...out,
+      perps: {
+        ...(collateral ? { collateral } : {}),
+        governorCalls: calls ?? [],
+        marketsListed: Boolean(m?.perps?.marketsListed ?? stage?.marketsListed),
+      },
+    };
+  }
+  return out;
+}
+
 export function getDeployment(chainId: number = env.NEXT_PUBLIC_CHAIN_ID): Deployment | null {
   const raw = RAW_DEPLOYMENTS[String(chainId)];
-  return raw === undefined ? null : normalizeDeployment(chainId, raw);
+  const base = raw === undefined ? null : normalizeDeployment(chainId, raw);
+  return withStage3(chainId, base, raw, RAW_STAGE3[String(chainId)]);
 }
 
 /** Address of a named contract on the active chain, or null when it is not deployed there. */

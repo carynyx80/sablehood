@@ -1,7 +1,8 @@
 "use client";
 
-import { SablePoolAbi, SableSatsAbi } from "@sablehood/abi";
+import { SablePoolAbi } from "@sablehood/abi";
 import { useMemo, useState } from "react";
+import { erc20Abi } from "viem";
 import { useAccount } from "wagmi";
 import { perpsCopy } from "@/config";
 import { WalletButton } from "@/components/shell/WalletButton";
@@ -11,7 +12,7 @@ import { NotDeployed } from "@/components/ui/NotDeployed";
 import { ReadStatus, Field, Stat, parseInteger } from "@/features/trade/parts";
 import type { Deployment } from "@/lib/deployments";
 import { formatDuration, formatInteger, formatSats, formatUnits } from "@/lib/format";
-import { poolAddresses, POOL_CONTRACT_NAMES, type Address, type PoolAddresses } from "@/lib/perps/addresses";
+import { collateralMatches, poolAddresses, POOL_CONTRACT_NAMES, type Address, type PoolAddresses } from "@/lib/perps/addresses";
 import { ratioPct, signedSats } from "@/lib/perps/format";
 import { canSign, useDualRead, useTx, valueOf } from "@/lib/perps/hooks";
 import { readPool, readPoolAccount, type PoolSnapshot, type PoolAccountSnapshot } from "@/lib/perps/reads";
@@ -48,14 +49,16 @@ function PoolLive({ a }: { a: PoolAddresses }) {
     !!address && !!p,
   );
   const me = valueOf(acct.data);
-  const signOk = canSign(pool.data) && canSign(acct.data);
+  const sameCollateral = collateralMatches(a.collateral, p?.sats);
+  const signOk = canSign(pool.data) && canSign(acct.data) && sameCollateral;
 
   return (
     <div className="flex flex-col gap-6" data-testid="pool-workspace">
-      <Callout tone="warn" title={c.counterparty}>
+      <Callout tone="info" title={c.counterparty}>
         {c.counterpartyBody}
       </Callout>
       <ReadStatus r={pool.data} testId="pool-read" />
+      {!sameCollateral && p && a.collateral && <Callout tone="danger">{perpsCopy.margin.collateralMismatch(p.sats, a.collateral)}</Callout>}
       {p && (
         <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
           <PoolStats p={p} />
@@ -122,17 +125,17 @@ function PoolActions({ a, p, me, owner, signOk }: { a: PoolAddresses; p: PoolSna
       <div className="grid grid-cols-2 gap-4">
         <Stat label={c.shares} value={formatUnits(me.shares, p.decimals, { maxFraction: 8 })} testId="pool-my-shares" />
         <Stat label={c.yourValue} value={formatSats(sharesToSats(p, me.shares))} />
-        <Stat label={perpsCopy.margin.wallet()} value={formatSats(me.satsBalance)} testId="pool-wallet-sats" />
+        <Stat label={perpsCopy.margin.wallet(p.satsSymbol)} value={formatSats(me.satsBalance)} testId="pool-wallet-sats" />
       </div>
       <div className="flex flex-col gap-2">
-        <Field id="pool-deposit" label={`${c.deposit} (${perpsCopy.units.sats})`} help={c.depositHelp()} value={depIn} onChange={setDep} testId="pool-deposit" />
+        <Field id="pool-deposit" label={`${c.deposit(p.satsSymbol)} (${perpsCopy.units.sats})`} help={c.depositHelp()} value={depIn} onChange={setDep} testId="pool-deposit" />
         {needsApproval ? (
           <Button
             data-testid="pool-approve"
             disabled={!can}
-            onClick={() => dep && send(perpsCopy.margin.approve, { address: p.sats, abi: SableSatsAbi, functionName: "approve", args: [a.pool, dep] })}
+            onClick={() => dep && send(perpsCopy.margin.approve(p.satsSymbol), { address: p.sats, abi: erc20Abi, functionName: "approve", args: [a.pool, dep] })}
           >
-            {perpsCopy.margin.approve}
+            {perpsCopy.margin.approve(p.satsSymbol)}
           </Button>
         ) : (
           <Button
@@ -141,11 +144,11 @@ function PoolActions({ a, p, me, owner, signOk }: { a: PoolAddresses; p: PoolSna
             disabled={!can || !dep || dep > me.satsBalance}
             onClick={async () => {
               if (!dep) return;
-              const r = await send(c.deposit, { address: a.pool, abi: SablePoolAbi, functionName: "deposit", args: [dep, owner] });
+              const r = await send(c.deposit(p.satsSymbol), { address: a.pool, abi: SablePoolAbi, functionName: "deposit", args: [dep, owner] });
               if (r.ok) setDep("");
             }}
           >
-            {c.deposit}
+            {c.deposit(p.satsSymbol)}
           </Button>
         )}
       </div>

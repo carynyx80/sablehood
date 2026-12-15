@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { GATED_ROUTES, PREVIEW_ROUTES, STAGE1_ROUTES, onlyProjects, skipIntro } from "./helpers";
+import { GATED_ROUTES, LIVE_PRODUCT_ROUTES, PREVIEW_ROUTES, STAGE1_ROUTES, onlyProjects, skipIntro } from "./helpers";
 
 const stage = process.env.NEXT_PUBLIC_STAGE ?? "1";
 
@@ -27,7 +27,7 @@ test.describe("stage gating", () => {
       await expect(page.getByText(/empty hold/i).first()).toBeVisible();
     });
   }
-  for (const route of PREVIEW_ROUTES) {
+  for (const route of PREVIEW_ROUTES.filter((r) => !LIVE_PRODUCT_ROUTES.includes(r))) {
     test(`${route} is a product preview at stage 1`, async ({ page }) => {
       await skipIntro(page);
       const res = await page.goto(route);
@@ -42,6 +42,22 @@ test.describe("stage gating", () => {
       expect(res?.status()).toBe(200);
     });
   }
+  for (const route of LIVE_PRODUCT_ROUTES) {
+    test(`${route} is live once the perps contracts are deployed`, async ({ page }) => {
+      await skipIntro(page);
+      const res = await page.goto(route);
+      expect(res?.status()).toBe(200);
+      await expect(page.getByTestId(`${route.slice(1)}-workspace`)).toBeVisible();
+    });
+  }
+  test("/govern is served but not linked from the navigation", async ({ page }) => {
+    await skipIntro(page);
+    await page.goto("/spot");
+    const hrefs = await page.locator("nav a[href^='/']").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+    expect(hrefs).not.toContain("/govern");
+    await page.goto("/govern");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  });
   test("navigation never links to gated routes", async ({ page }) => {
     await skipIntro(page);
     await page.goto("/spot");

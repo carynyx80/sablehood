@@ -1,5 +1,6 @@
 import { copy } from "@/config";
 import { BridgeWorkspace } from "@/features/bridge/BridgeWorkspace";
+import { BridgeFraming } from "@/features/bridge/Framing";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Callout } from "@/components/ui/Callout";
 import { getDeployment } from "@/lib/deployments";
@@ -13,6 +14,7 @@ export default function Page() {
   return (
     <>
       <PageHeader title={copy.seams.bridge.title} lead={copy.seams.bridge.lead} />
+      <BridgeFraming />
       <Callout tone="danger" title={copy.badges.custodialBridge} className="mb-6">
         {copy.badges.custodialBridgeTitle}
       </Callout>

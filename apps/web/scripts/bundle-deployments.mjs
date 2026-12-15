@@ -1,12 +1,14 @@
 // Bundles repo-root deployments/<chainId>.json into src/generated/deployments.ts at build time.
 // Contract addresses never come from env (section 16). Missing directory => empty map (honest "not deployed").
+// DEPLOYMENTS_DIR points the bundler at another directory; the local-anvil e2e harness uses it so test
+// deployments never land in the repository's deployments/ folder.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..", "..");
-const dir = join(root, "deployments");
+const dir = process.env.DEPLOYMENTS_DIR || join(root, "deployments");
 const out = join(here, "..", "src", "generated", "deployments.ts");
 
 const files = {};

@@ -105,6 +105,43 @@ export function spotPrice(quoteReserve: bigint, tokenReserve: bigint, tokenDecim
   return (quoteReserve * 10n ** BigInt(tokenDecimals)) / tokenReserve;
 }
 
+/** Extra decimal places carried by `spotPriceX18`, so a price far below one raw quote unit is not rounded to 0. */
+export const PRICE_EXTRA_DECIMALS = 18;
+
+/**
+ * Marginal price, quote per whole token, in raw quote units scaled by 10^PRICE_EXTRA_DECIMALS. Format it with
+ * `quoteDecimals + PRICE_EXTRA_DECIMALS`. Needed for low-decimal quote assets (a BTC token): one token of an
+ * 18-decimal, billion-supply launch is worth far less than one raw unit of the quote asset.
+ */
+export function spotPriceX18(quoteReserve: bigint, tokenReserve: bigint, tokenDecimals: number): bigint {
+  if (tokenReserve === 0n) return 0n;
+  return (quoteReserve * 10n ** BigInt(tokenDecimals + PRICE_EXTRA_DECIMALS)) / tokenReserve;
+}
+
+/**
+ * Fixed-point `value` with `decimals` as a decimal string keeping `sig` significant digits (truncated, never
+ * rounded up). Whole parts are kept in full. "0" for zero.
+ */
+export function toSignificant(value: bigint, decimals: number, sig = 4): string {
+  if (value === 0n) return "0";
+  const neg = value < 0n;
+  const abs = neg ? -value : value;
+  const base = 10n ** BigInt(decimals);
+  const whole = abs / base;
+  const fracRaw = decimals > 0 ? (abs % base).toString().padStart(decimals, "0") : "";
+  let frac: string;
+  if (whole > 0n) {
+    const keep = Math.max(0, sig - whole.toString().length);
+    frac = fracRaw.slice(0, keep);
+  } else {
+    const lead = fracRaw.search(/[1-9]/);
+    frac = lead < 0 ? "" : fracRaw.slice(0, lead + sig);
+  }
+  frac = frac.replace(/0+$/, "");
+  const s = frac ? `${whole}.${frac}` : whole.toString();
+  return neg ? `-${s}` : s;
+}
+
 /** The curve's reserved allocation for a supply, phantom quote and threshold (PonsV2BondingCurve.initialize). */
 export function reservedFor(supply: bigint, phantomQuote: bigint, graduationThreshold: bigint): bigint {
   return (supply * phantomQuote) / (phantomQuote + graduationThreshold);

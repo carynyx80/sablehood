@@ -4,7 +4,7 @@ import { LaunchRegistryAbi } from "@sablehood/abi";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { zeroAddress, type Abi } from "viem";
+import { type Abi } from "viem";
 import { useAccount } from "wagmi";
 import { LAUNCH_DEFAULTS, launchCopy, PONS, perpsCopy } from "@/config";
 import { WalletButton } from "@/components/shell/WalletButton";
@@ -17,13 +17,13 @@ import { usePersistedState } from "@/hooks/useLocalStorage";
 import { activeChainConfig } from "@/lib/chains";
 import type { Deployment } from "@/lib/deployments";
 import { formatDuration, formatInteger, parseUnits } from "@/lib/format";
-import { ponsCurveAbi, ponsFactoryAbi, ponsLaunchAndBuyAbi } from "@/lib/launch/abi";
+import { erc20Abi, ponsCurveAbi, ponsFactoryAbi, ponsLaunchAndBuyAbi } from "@/lib/launch/abi";
 import { launchpadAvailability, type LaunchpadAvailability } from "@/lib/launch/availability";
 import { quoteBuy, reservedFor, withTolerance } from "@/lib/launch/math";
 import { buildTokenParams, findTokenLaunched, percentToBps, randomSalt, validateLaunchForm, type FormError, type LaunchForm } from "@/lib/launch/params";
-import { readListPage, readTerms, sellableAtLaunch, type LaunchAddresses, type LaunchTerms } from "@/lib/launch/reads";
+import { btcPairUsable, launchOpen, NATIVE, readListPage, readTerms, sellableAtLaunch, type LaunchAddresses, type LaunchTerms } from "@/lib/launch/reads";
 import { canSign, useDualRead, valueOf } from "@/lib/perps/hooks";
-import { eth, HowItWorks, Monogram, PhaseBadge, pct, ProgressBar, RiskNote, tokens, Unavailable } from "./parts";
+import { amount, HowItWorks, Monogram, PhaseBadge, pct, price, ProgressBar, RiskNote, tokens, Unavailable } from "./parts";
 import { useLaunchTx } from "./useLaunchTx";
 
 /** Contracts this workspace reads (names as written in deployments/<chainId>.json). */
@@ -37,7 +37,9 @@ export function availabilityFor(deployment: Deployment | null): LaunchpadAvailab
   return launchpadAvailability(PONS[activeChainConfig.id], deployment?.contracts.LaunchRegistry ?? null);
 }
 
-/** /launch: launch on Pons from this app, list the launch, and browse launches made here. */
+const addressesOf = (a: Live): LaunchAddresses => ({ factory: a.factory, launchAndBuy: a.launchAndBuy, btc: a.btc, registry: a.registry });
+
+/** /launch (and the home page): launch a BTC-paired token on Pons, list it, and browse launches made here. */
 export function LaunchWorkspace({ deployment }: { deployment: Deployment | null }) {
   const avail = useMemo(() => availabilityFor(deployment), [deployment]);
   return (
@@ -49,10 +51,17 @@ export function LaunchWorkspace({ deployment }: { deployment: Deployment | null 
   );
 }
 
+function PairNotice({ t }: { t: LaunchTerms }) {
+  if (!t.registryPairMatches) return <Callout tone="danger">{c.btc.registryPair}</Callout>;
+  if (!t.btc.approved) return <Callout tone="warn">{c.btc.notApproved}</Callout>;
+  if (!btcPairUsable(t.btc)) return <Callout tone="warn">{c.btc.badEconomics}</Callout>;
+  return null;
+}
+
 function LaunchLive({ a }: { a: Live }) {
   const { address } = useAccount();
-  const addrs: LaunchAddresses = { factory: a.factory, launchAndBuy: a.launchAndBuy, registry: a.registry };
-  const terms = useDualRead(["launch-terms", a.factory, a.registry, address ?? ""], (cl, b) => readTerms(cl, addrs, address ?? null, b));
+  const addrs = addressesOf(a);
+  const terms = useDualRead(["launch-terms", a.factory, a.registry, a.btc, address ?? ""], (cl, b) => readTerms(cl, addrs, address ?? null, b));
   const t = valueOf(terms.data);
   return (
     <>
@@ -63,14 +72,15 @@ function LaunchLive({ a }: { a: Live }) {
           </h2>
           <ReadStatus r={terms.data} testId="launch-terms-read" />
           {t && !t.registryFactoryMatches && <Callout tone="danger">{c.unavailable.noRegistry(activeChainConfig.name)}</Callout>}
-          {t && t.config === null && <Callout tone="warn">{c.terms.noConfig}</Callout>}
+          {t && <PairNotice t={t} />}
+          {t && btcPairUsable(t.btc) && t.config === null && <Callout tone="warn">{c.terms.noConfig}</Callout>}
           {!address ? (
             <div className="flex flex-col items-start gap-3">
               <p className="text-ash">{c.form.connect}</p>
               <WalletButton />
             </div>
           ) : t ? (
-            <LaunchFlow a={a} t={t} owner={address} signOk={canSign(terms.data) && t.registryFactoryMatches && t.config !== null && t.canLaunch === true} />
+            <LaunchFlow a={a} t={t} owner={address} signOk={canSign(terms.data) && launchOpen(t)} />
           ) : (
             <Skeleton className="h-40 w-full" />
           )}
@@ -91,16 +101,24 @@ function TermsCard({ t }: { t: LaunchTerms | null }) {
           {c.terms.title}
         </h2>
         <p className="mt-1 text-xs text-ash">{c.terms.lead}</p>
+        {t && <p className="mt-2 text-sm text-ash">{t.btc.approved ? c.btc.approved(t.btc.symbol) : c.btc.lead(t.btc.symbol)}</p>}
       </div>
       {!t ? (
         <Skeleton className="h-32 w-full" />
       ) : (
         <div className="grid grid-cols-2 gap-4">
-          <Stat label={c.terms.launchFee} value={eth(t.launchFee)} testId="launch-fee" />
+          <Stat label={c.terms.pairAsset} value={t.btc.symbol} sub={c.terms.pairDecimals(t.btc.decimals)} testId="launch-pair" />
+          <Stat
+            label={c.btc.status}
+            value={btcPairUsable(t.btc) ? c.btc.open : c.btc.closed}
+            tone={btcPairUsable(t.btc) ? "rise" : "lamp"}
+            testId="launch-pair-status"
+          />
+          <Stat label={c.terms.launchFee} value={amount(t.launchFee, NATIVE)} sub={c.terms.launchFeeNote} testId="launch-fee" />
+          {btcPairUsable(t.btc) && <Stat label={c.terms.graduation} value={amount(t.btc.graduationThreshold, t.btc, t.btc.decimals)} testId="launch-graduation" />}
           {t.config && (
             <>
               <Stat label={c.terms.tradeFee} value={pct(t.config.curveFeeBps)} testId="launch-trade-fee" />
-              <Stat label={c.terms.graduation} value={eth(t.config.graduationThreshold, 4)} testId="launch-graduation" />
               <Stat label={c.terms.supply} value={tokens(t.config.supply, 18, undefined, 0)} />
               {sellable !== null && <Stat label={c.terms.sellable} value={tokens(sellable, 18, undefined, 0)} />}
             </>
@@ -159,14 +177,19 @@ function LaunchFlow({ a, t, owner, signOk }: { a: Live; t: LaunchTerms; owner: A
   const [pending, setPending] = usePending(owner);
   const set = (k: keyof LaunchForm) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
 
+  const btc = t.btc;
   const maxTax = Number(t.maxCreatorTaxBps);
   const errors = validateLaunchForm(form, maxTax);
-  const buy = buyIn.trim() === "" ? 0n : parseUnits(buyIn, 18);
+  const buy = buyIn.trim() === "" ? 0n : parseUnits(buyIn, btc.decimals);
   const tol = percentToBps(tolPct);
   const tolOk = tol !== null && tol <= LAUNCH_DEFAULTS.maxToleranceBps;
   const buyOk = buy !== null && (buy === 0n || (t.routerMatches && tolOk));
-  const total = buy !== null ? t.launchFee + buy : null;
-  const balanceOk = total !== null && t.accountBalance !== null && t.accountBalance >= total;
+  const feeOk = t.account !== null && t.account.native >= t.launchFee;
+  const btcOk = buy !== null && t.account !== null && t.account.btc >= buy;
+  const balanceOk = feeOk && btcOk;
+  // An ERC-20 first buy is pulled from the wallet by Pons' router, so it needs an allowance first (Pons docs,
+  // "Launching and buying in one transaction"; PonsV2LaunchAndBuy pulls with safeTransferFrom).
+  const needsRouterApproval = buy !== null && buy > 0n && t.account !== null && t.account.btcRouterAllowance < buy;
   const can = signOk && busy === null && pending === null;
   const show = (e: FormError) => touched && errors.includes(e);
   const maxTaxText = pct(t.maxCreatorTaxBps);
@@ -174,6 +197,11 @@ function LaunchFlow({ a, t, owner, signOk }: { a: Live; t: LaunchTerms; owner: A
   async function launch() {
     setTouched(true);
     if (errors.length || !buyOk || buy === null || !t.config || !balanceOk) return;
+    if (needsRouterApproval) {
+      // Step 1 of 2: allow the router to take exactly the first buy. The form stays filled for step 2.
+      await send(c.tx.approveRouter(btc.symbol), { address: a.btc, abi: erc20Abi as Abi, functionName: "approve", args: [a.launchAndBuy, buy] });
+      return;
+    }
     const params = buildTokenParams(form, owner, t.config.economics, randomSalt());
     const label = c.tx.launch(params.symbol);
     let res;
@@ -181,28 +209,29 @@ function LaunchFlow({ a, t, owner, signOk }: { a: Live; t: LaunchTerms; owner: A
       const cfg = t.config;
       const q = quoteBuy(
         {
-          quoteReserve: cfg.phantomQuote,
+          quoteReserve: btc.phantomQuote,
           tokenReserve: cfg.supply,
-          sellableTokens: cfg.supply - reservedFor(cfg.supply, cfg.phantomQuote, cfg.graduationThreshold),
+          sellableTokens: cfg.supply - reservedFor(cfg.supply, btc.phantomQuote, btc.graduationThreshold),
           feeBps: cfg.curveFeeBps,
           creatorTaxBps: BigInt(params.creatorTaxBps),
         },
         buy,
         0n, // the buy's recipient is the launcher, whom Pons exempts from the opening tax
       );
+      // ERC-20 pair: the value is the launch fee only; the router pulls `buy` in BTC from the wallet.
       res = await send(label, {
         address: a.launchAndBuy,
         abi: ponsLaunchAndBuyAbi as Abi,
         functionName: "launchAndBuy",
-        args: [params, cfg.id, zeroAddress, buy, withTolerance(q.tokensOut, BigInt(tol ?? 0)), owner, []],
-        value: t.launchFee + buy,
+        args: [params, cfg.id, a.btc, buy, withTolerance(q.tokensOut, BigInt(tol ?? 0)), owner, []],
+        value: t.launchFee,
       });
     } else {
       res = await send(label, {
         address: a.factory,
         abi: ponsFactoryAbi as Abi,
         functionName: "launchToken",
-        args: [params, t.config.id, zeroAddress],
+        args: [params, t.config.id, a.btc],
         value: t.launchFee,
       });
     }
@@ -294,12 +323,12 @@ function LaunchFlow({ a, t, owner, signOk }: { a: Live; t: LaunchTerms; owner: A
           <Field
             id="launch-buy"
             label={c.form.initialBuy}
-            help={buy === null ? c.form.errors.initialBuy : c.form.initialBuyHelp}
+            help={buy === null ? c.form.errors.initialBuy : c.form.initialBuyHelp(btc.symbol)}
             value={buyIn}
             onChange={setBuyIn}
             inputMode="decimal"
             placeholder="0"
-            suffix="ETH"
+            suffix={btc.symbol}
             testId="launch-buy"
           />
           {buy !== null && buy > 0n && (
@@ -307,15 +336,17 @@ function LaunchFlow({ a, t, owner, signOk }: { a: Live; t: LaunchTerms; owner: A
           )}
         </div>
       )}
-      {total !== null && (
+      {buy !== null && (
         <p className="font-mono text-sm text-ash tnum" data-testid="launch-cost">
-          {c.form.cost(eth(t.launchFee), buy && buy > 0n ? eth(buy) : null)}
+          {c.form.cost(amount(t.launchFee, NATIVE), buy > 0n ? amount(buy, btc, btc.decimals) : null)}
         </p>
       )}
-      {touched && total !== null && !balanceOk && <p className="text-sm text-ember">{c.form.errors.balance}</p>}
+      {touched && buy !== null && !feeOk && <p className="text-sm text-ember">{c.form.errors.balance}</p>}
+      {touched && buy !== null && buy > 0n && !btcOk && <p className="text-sm text-ember">{c.form.errors.btcBalance(btc.symbol)}</p>}
+      {needsRouterApproval && <p className="text-xs text-ash">{c.form.approveRouterHelp(btc.symbol)}</p>}
       {!signOk && <p className="text-xs text-ash">{perpsCopy.reads.signingOff}</p>}
       <Button type="submit" variant="primary" size="lg" disabled={!can} data-testid="launch-submit">
-        {busy ?? c.form.submit}
+        {busy ?? (needsRouterApproval ? c.form.approveRouter(btc.symbol) : c.form.submit)}
       </Button>
     </form>
   );
@@ -371,9 +402,9 @@ function ListStep({ a, t, p, busy, onList, onDismiss }: { a: Live; t: LaunchTerm
 
 // ------------------------------------------------------------------------------------------------ list
 
-function LaunchList({ a }: { a: Live }) {
+export function LaunchList({ a, title = c.list.title }: { a: Live; title?: string }) {
   const [limit, setLimit] = useState<number>(LAUNCH_DEFAULTS.pageSize);
-  const addrs: LaunchAddresses = { factory: a.factory, launchAndBuy: a.launchAndBuy, registry: a.registry };
+  const addrs = addressesOf(a);
   const page = useDualRead(["launch-list", a.registry, String(limit)], (cl, b) => readListPage(cl, addrs, BigInt(limit), b));
   const p = valueOf(page.data);
   return (
@@ -381,7 +412,7 @@ function LaunchList({ a }: { a: Live }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 id="launch-list" className="font-display text-3xl text-bone">
-            {c.list.title}
+            {title}
           </h2>
           <p className="mt-1 text-sm text-ash">{c.list.lead}</p>
         </div>
@@ -416,9 +447,7 @@ function LaunchList({ a }: { a: Live }) {
                   </div>
                   <ProgressBar bps={card.curve.progressBps} label={`${card.symbol} ${c.list.progress}`} />
                 </div>
-                {card.pairToken === zeroAddress && (
-                  <Stat label={c.list.price} value={eth(card.price, 12)} />
-                )}
+                <Stat label={c.list.price} value={price(card.priceX18, card.quote)} />
               </Link>
             </li>
           ))}

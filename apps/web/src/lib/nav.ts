@@ -25,11 +25,12 @@ export interface NavItem {
   icon: ComponentType<SVGProps<SVGSVGElement>>;
 }
 
-// Sidebar order per section 13.4. Stake sits at the end and only appears with a token address.
+// Sidebar order: the launchpad is the main product, so Launch comes first; the rest keeps the section 13.4 order.
+// Stake sits at the end and only appears with a token address.
 const ALL: NavItem[] = [
+  { key: "launch", href: "/launch", label: launchCopy.nav, icon: IconLaunch },
   { key: "trade", href: "/trade", label: copy.nav.trade, icon: IconTrade },
   { key: "spot", href: "/spot", label: copy.nav.spot, icon: IconSpot },
-  { key: "launch", href: "/launch", label: launchCopy.nav, icon: IconLaunch },
   { key: "pool", href: "/pool", label: copy.nav.pool, icon: IconPool },
   { key: "bridge", href: "/bridge", label: copy.nav.bridge, icon: IconBridge },
   { key: "vault", href: "/vault", label: copy.nav.vault, icon: IconVault },
@@ -47,9 +48,9 @@ export function navItems(ctx: StageContext = currentStage): NavItem[] {
   return ALL.filter((i) => gateOpen(ROUTE_GATES[i.key] ?? 1, ctx));
 }
 
-/** Mobile bottom tabs: Trade · Spot · Vault (first three available of a preferred list) + More. */
+/** Mobile bottom tabs: Launch, then the first two available of a preferred list, + More. */
 export function tabItems(ctx: StageContext = currentStage): NavItem[] {
-  const prefer = ["trade", "spot", "vault", "portfolio", "scan"];
+  const prefer = ["launch", "trade", "spot", "vault", "portfolio", "scan"];
   const enabled = navItems(ctx);
   return prefer
     .map((k) => enabled.find((i) => i.key === k))

@@ -4,12 +4,19 @@ pragma solidity 0.8.26;
 import {Test} from "forge-std/Test.sol";
 import {LaunchRegistry} from "../../src/launch/LaunchRegistry.sol";
 import {IPonsV2LaunchFactory} from "../../src/launch/IPonsV2.sol";
-import {ForgingFactory, LaunchForwarderStandin, PonsV2FactoryStandin, StandinCurve} from "./PonsV2Standin.sol";
+import {
+    ForgingFactory,
+    LaunchForwarderStandin,
+    PonsV2FactoryStandin,
+    StandinBtc,
+    StandinCurve
+} from "./PonsV2Standin.sol";
 
 contract LaunchRegistryTest is Test {
     PonsV2FactoryStandin internal pons;
     LaunchForwarderStandin internal router;
     LaunchRegistry internal reg;
+    address internal btc;
 
     address internal alice = makeAddr("alice");
     address internal bob = makeAddr("bob");
@@ -24,31 +31,42 @@ contract LaunchRegistryTest is Test {
         pons = new PonsV2FactoryStandin();
         router = new LaunchForwarderStandin(pons);
         pons.setLaunchForwarder(address(router));
-        reg = new LaunchRegistry(IPonsV2LaunchFactory(address(pons)), WINDOW);
+        btc = address(new StandinBtc());
+        reg = new LaunchRegistry(IPonsV2LaunchFactory(address(pons)), btc, WINDOW);
     }
 
     function _launchAs(address who) internal returns (address token, address curve) {
+        return _launchPairedAs(who, btc);
+    }
+
+    function _launchPairedAs(address who, address pair) internal returns (address token, address curve) {
         vm.prank(who);
-        (token, curve) = pons.launchToken("T", address(0));
+        (token, curve) = pons.launchToken("T", address(0), pair);
     }
 
     // ------------------------------------------------------------------ constructor
 
     function test_constructor_rejectsZeroFactory() public {
         vm.expectRevert(LaunchRegistry.ZeroAddress.selector);
-        new LaunchRegistry(IPonsV2LaunchFactory(address(0)), WINDOW);
+        new LaunchRegistry(IPonsV2LaunchFactory(address(0)), btc, WINDOW);
+    }
+
+    function test_constructor_rejectsZeroPairToken() public {
+        vm.expectRevert(LaunchRegistry.ZeroAddress.selector);
+        new LaunchRegistry(IPonsV2LaunchFactory(address(pons)), address(0), WINDOW);
     }
 
     function test_constructor_rejectsBadWindow() public {
         vm.expectRevert(abi.encodeWithSelector(LaunchRegistry.BadWindow.selector, 0));
-        new LaunchRegistry(IPonsV2LaunchFactory(address(pons)), 0);
+        new LaunchRegistry(IPonsV2LaunchFactory(address(pons)), btc, 0);
         uint256 tooLong = reg.MAX_REGISTRATION_WINDOW() + 1;
         vm.expectRevert(abi.encodeWithSelector(LaunchRegistry.BadWindow.selector, tooLong));
-        new LaunchRegistry(IPonsV2LaunchFactory(address(pons)), tooLong);
+        new LaunchRegistry(IPonsV2LaunchFactory(address(pons)), btc, tooLong);
     }
 
     function test_constructor_storesImmutables() public view {
         assertEq(address(reg.ponsFactory()), address(pons));
+        assertEq(reg.pairToken(), btc);
         assertEq(reg.registrationWindow(), WINDOW);
         assertEq(reg.launchCount(), 0);
     }
@@ -75,7 +93,7 @@ contract LaunchRegistryTest is Test {
 
     function test_register_viaLaunchAndBuyRouter_keepsUserAsCreator() public {
         vm.prank(alice);
-        (address token,) = router.launchAndBuy("T", alice);
+        (address token,) = router.launchAndBuy("T", alice, btc);
         assertEq(pons.getLaunchedToken(token).deployer, alice, "Pons records the user, not the router");
         vm.prank(alice);
         reg.register(token);
@@ -128,6 +146,38 @@ contract LaunchRegistryTest is Test {
         reg.register(token);
     }
 
+    function test_register_acceptsTheBtcPair() public {
+        (address token,) = _launchPairedAs(alice, btc);
+        assertEq(pons.getLaunchedToken(token).pairToken, btc);
+        vm.prank(alice);
+        reg.register(token);
+        assertTrue(reg.isRegistered(token));
+    }
+
+    function test_register_rejectsEthPairedLaunch() public {
+        (address token,) = _launchPairedAs(alice, address(0));
+        vm.prank(alice);
+        vm.expectRevert(abi.encodeWithSelector(LaunchRegistry.WrongPairToken.selector, token, address(0), btc));
+        reg.register(token);
+        assertFalse(reg.isRegistered(token));
+    }
+
+    function test_register_rejectsOtherPairToken() public {
+        address usdg = address(new StandinBtc());
+        (address token,) = _launchPairedAs(alice, usdg);
+        vm.prank(alice);
+        vm.expectRevert(abi.encodeWithSelector(LaunchRegistry.WrongPairToken.selector, token, usdg, btc));
+        reg.register(token);
+    }
+
+    function test_register_rejectsWrongPairViaRouter() public {
+        vm.prank(alice);
+        (address token,) = router.launchAndBuy("T", alice, address(0));
+        vm.prank(alice);
+        vm.expectRevert(abi.encodeWithSelector(LaunchRegistry.WrongPairToken.selector, token, address(0), btc));
+        reg.register(token);
+    }
+
     function test_register_rejectsUnknownToken() public {
         address notPons = makeAddr("random-erc20");
         vm.prank(alice);
@@ -174,7 +224,8 @@ contract LaunchRegistryTest is Test {
         // ...and a registry pointed at the forger still checks the curve back against it.
         (address token, address curve) = _launchAs(alice);
         forger.setCurve(curve);
-        LaunchRegistry forged = new LaunchRegistry(IPonsV2LaunchFactory(address(forger)), WINDOW);
+        forger.setPairToken(btc);
+        LaunchRegistry forged = new LaunchRegistry(IPonsV2LaunchFactory(address(forger)), btc, WINDOW);
         vm.prank(alice, alice);
         vm.expectRevert(abi.encodeWithSelector(LaunchRegistry.CurveMismatch.selector, token, curve));
         forged.register(token);
@@ -186,6 +237,14 @@ contract LaunchRegistryTest is Test {
         vm.warp(block.timestamp + (uint256(dt) % (WINDOW + 1)));
         vm.prank(caller);
         vm.expectRevert(abi.encodeWithSelector(LaunchRegistry.NotLaunchCreator.selector, caller, alice));
+        reg.register(token);
+    }
+
+    function testFuzz_onlyTheBtcPairIsListed(address pair) public {
+        vm.assume(pair != btc);
+        (address token,) = _launchPairedAs(alice, pair);
+        vm.prank(alice);
+        vm.expectRevert(abi.encodeWithSelector(LaunchRegistry.WrongPairToken.selector, token, pair, btc));
         reg.register(token);
     }
 }

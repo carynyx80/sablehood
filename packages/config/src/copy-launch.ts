@@ -1,5 +1,6 @@
-// UI copy for /launch and /launch/<token>: a front door to the Pons launchpad on Robinhood Chain.
-// Written fresh. Calm, plain sentences. No profit talk. Pons is named because it is the protocol a launch uses.
+// UI copy for the home page, /launch and /launch/<token>: a front door to the Pons launchpad on Robinhood Chain,
+// where every launch is paired with BTC. Written fresh. Calm, plain sentences. No profit talk. Pons is named
+// because it is the protocol a launch uses. The BTC token's symbol is read from chain and passed in (`sym`).
 import { brand } from "./brand";
 
 const N = brand.name;
@@ -8,15 +9,36 @@ const P = "Pons";
 export const launchCopy = {
   nav: "Launch",
   meta: {
-    title: "Launch a token",
-    description: `Launch a token on ${P}, the launchpad on ${brand.chain.name}, from ${N}. You stay the creator on ${P}.`,
+    title: "Launch a BTC-paired token",
+    description: `Launch a token paired with BTC on ${P}, the launchpad on ${brand.chain.name}, from ${N}. You stay the creator on ${P}.`,
     tokenTitle: "Launched token",
-    tokenDescription: `A token launched on ${P} through ${N}: its bonding curve, price and trades, read from ${P}' contracts.`,
+    tokenDescription: `A BTC-paired token launched on ${P} through ${N}: its bonding curve, price and trades, read from ${P}' contracts.`,
   },
   header: {
-    eyebrow: `On ${P} · ${brand.chain.name}`,
-    title: "Launch a token",
-    lead: `Fill in a name and a ticker, sign once, and your token goes live on ${P}' bonding curve. ${N} is the front door; ${P} is the launchpad.`,
+    eyebrow: `Paired with BTC · on ${P} · ${brand.chain.name}`,
+    title: "Launch a BTC-paired token",
+    lead: `Fill in a name and a ticker, sign once, and your token goes live on ${P}' bonding curve, priced in BTC from the first trade. ${N} is the front door; ${P} is the launchpad.`,
+  },
+  home: {
+    eyebrow: `Token launchpad · paired with BTC · ${brand.chain.name}`,
+    title: "Launch a token paired with BTC",
+    lead: `Every launch here trades against BTC from the first block: buyers pay in BTC, the curve raises BTC, and the locked pool it graduates into holds BTC. The launch runs on ${P}; you stay its creator.`,
+    primary: "Launch a token",
+    secondary: "Browse launches",
+    facts: [
+      { value: "BTC", label: "The one asset every launch is priced in" },
+      { value: "Yours", label: `${P} records your wallet as the creator, with its fees and controls` },
+      { value: "Live", label: `Fees, threshold and progress read from ${P}' contracts` },
+    ],
+    pairTitle: "Why BTC",
+    pairBody: [
+      `A launch on ${P} is priced in whichever approved asset it is paired with. ${N} pairs every launch with BTC, so prices, progress and payouts across the list share one unit.`,
+      "Your creator fees arrive in BTC, and the pool a launch graduates into is a BTC pool, locked for good.",
+    ],
+    listTitle: "Launches on the list",
+    more: `More from ${N}`,
+    moreBody: "The BTC vault, spot desk and verification tools are still here.",
+    moreLinks: { vault: "BTC vault", spot: "Spot desk", scan: "Key exposure scan", proof: "Proof", docs: "Docs" },
   },
   how: {
     title: "How a launch works here",
@@ -31,15 +53,16 @@ export const launchCopy = {
       },
       {
         title: "The curve does the rest",
-        body: `Anyone can buy and sell on the token's ${P} bonding curve. When the curve sells out, ${P} moves it into a locked pool.`,
+        body: `Anyone can buy and sell on the token's ${P} bonding curve, paying and receiving BTC. When the curve sells out, ${P} moves it into a locked BTC pool.`,
       },
     ],
-    onlyOurs: `Only tokens launched through this page appear on ${N}. Other ${P} tokens are not listed here.`,
+    onlyOurs: `Only BTC-paired tokens launched through this page appear on ${N}. Other ${P} tokens are not listed here.`,
   },
   risk: {
     title: "Read this before launching or trading",
     items: [
       "Launch tokens are volatile and can lose all of their value.",
+      "Every launch here is priced in a wrapped BTC token issued by a third party. A launch carries that token's risk on top of its own: if BTC or the wrapped token falls or becomes hard to trade, so does the launch.",
       `${P} is a third-party protocol. ${N} does not run, control or audit its contracts, and cannot reverse or refund anything done on them.`,
       `${P} states that its v2 contracts are still under audit. Treat them as unaudited.`,
       "Anyone can launch any name, ticker or image, including copies of other projects. The token address is the only identifier that cannot be copied.",
@@ -62,6 +85,7 @@ export const launchCopy = {
     launchFee: "Launch fee",
     tradeFee: "Trade fee on the curve",
     graduation: "Graduates when the curve has raised",
+    launchFeeNote: "Paid in the chain's native coin, separate from any BTC first buy.",
     supply: "Supply",
     sellable: "Sold on the curve",
     maxCreatorTax: "Highest creator tax allowed",
@@ -69,6 +93,19 @@ export const launchCopy = {
     gateClosed: `${P} launches are restricted to approved wallets right now`,
     gate: "Who can launch",
     noConfig: `${P} has no open launch configuration right now.`,
+    pairAsset: "Paired with",
+    pairDecimals: (d: number) => `${d} decimals, read from the token`,
+  },
+  btc: {
+    title: "BTC pairing",
+    lead: (sym: string) => `Every launch here is paired with ${sym}. ${P} decides which assets a launch may be paired with; this page reads its answer live.`,
+    approved: (sym: string) => `${P} accepts ${sym} as a pair asset.`,
+    notApproved: `${P} has not approved BTC as a pair asset yet; launches open when it does.`,
+    badEconomics: `${P} lists BTC without usable economics right now; launches open when it publishes them.`,
+    registryPair: `The ${N} launch list contract is bound to a different pair token than this build. Launching is off until they match.`,
+    status: "Status",
+    open: "Open",
+    closed: "Not open yet",
   },
   form: {
     title: "Your token",
@@ -91,10 +128,13 @@ export const launchCopy = {
     buyback: "Send half of my creator fee share to buybacks",
     buybackHelp: `${P} uses that half to buy the token back and locks it in a five-year release. You can turn this off later.`,
     initialBuy: "First buy",
-    initialBuyHelp: `Optional. Buys in the same transaction as the launch, so nobody can trade before you. Uses ${P}' launch-and-buy router; you stay the creator.`,
+    initialBuyHelp: (sym: string) =>
+      `Optional, paid in ${sym}. Buys in the same transaction as the launch, so nobody can trade before you. Uses ${P}' launch-and-buy router, which you first allow to take that much ${sym}; you stay the creator.`,
     connect: "Connect a wallet to launch",
     submit: "Launch on Pons",
-    cost: (fee: string, buy: string | null) => (buy ? `You send ${fee} launch fee + ${buy} first buy` : `You send ${fee} launch fee`),
+    approveRouter: (sym: string) => `Allow ${P}' router to take ${sym}`,
+    approveRouterHelp: (sym: string) => `Step 1 of 2: one approval so ${P}' launch-and-buy router can take the first buy from your ${sym}. Then launch.`,
+    cost: (fee: string, buy: string | null) => (buy ? `You send ${fee} launch fee, and ${buy} is taken for the first buy` : `You send ${fee} launch fee`),
     errors: {
       name: "Enter a name of 1 to 64 bytes.",
       symbol: "Enter a ticker of 1 to 16 bytes.",
@@ -104,6 +144,7 @@ export const launchCopy = {
       creatorTax: (max: string) => `Enter a creator tax from 0 to ${max}.`,
       initialBuy: "Enter a positive amount, or leave it empty.",
       balance: "Your wallet balance does not cover this.",
+      btcBalance: (sym: string) => `Your ${sym} balance does not cover this first buy.`,
     },
   },
   steps: {
@@ -130,10 +171,11 @@ export const launchCopy = {
     buy: (sym: string) => `Buy ${sym}`,
     sell: (sym: string) => `Sell ${sym}`,
     approve: (sym: string) => `Allow the curve to take ${sym}`,
+    approveRouter: (sym: string) => `Allow ${P}' router to take ${sym}`,
   },
   list: {
     title: `Launched through ${N}`,
-    lead: `Every token here was launched on ${P} from this page and listed by its own creator.`,
+    lead: `Every token here was launched on ${P} from this page, paired with BTC, and listed by its own creator.`,
     empty: "No launches listed yet.",
     count: (n: string) => `${n} listed`,
     progress: "Curve progress",
@@ -189,6 +231,6 @@ export const launchCopy = {
     sellClosed: "Selling has closed: the curve has sold out and is waiting to graduate.",
     buyClosed: "Buying has closed: the curve has sold out.",
     noQuote: "Enter an amount to see a quote.",
-    nativeOnly: `This page trades curves priced in ETH. This launch is priced in another asset; trade it on ${P}.`,
+    approveFirst: (sym: string) => `The curve takes ${sym} from your wallet, so a buy starts with a one-time approval for that amount.`,
   },
 } as const;

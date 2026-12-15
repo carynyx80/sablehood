@@ -55,24 +55,26 @@ contract PonsV2FactoryStandin is IPonsV2LaunchFactory {
         launchForwarder = f;
     }
 
-    function launchToken(string calldata name, address creatorFeeRecipient)
+    /// @dev `pairToken` is recorded as given (zero = native ETH), as Pons records the launch's quote asset.
+    function launchToken(string calldata name, address creatorFeeRecipient, address pairToken)
         external
         payable
         returns (address token, address curve)
     {
-        return _launch(name, creatorFeeRecipient, msg.sender);
+        return _launch(name, creatorFeeRecipient, msg.sender, pairToken);
     }
 
-    function launchTokenFor(string calldata name, address creatorFeeRecipient, address originalDeployer)
-        external
-        payable
-        returns (address token, address curve)
-    {
+    function launchTokenFor(
+        string calldata name,
+        address creatorFeeRecipient,
+        address originalDeployer,
+        address pairToken
+    ) external payable returns (address token, address curve) {
         require(msg.sender == launchForwarder, "NotLaunchForwarder");
-        return _launch(name, creatorFeeRecipient, originalDeployer);
+        return _launch(name, creatorFeeRecipient, originalDeployer, pairToken);
     }
 
-    function _launch(string calldata name, address creatorFeeRecipient, address deployer)
+    function _launch(string calldata name, address creatorFeeRecipient, address deployer, address pairToken)
         internal
         returns (address token, address curve)
     {
@@ -86,10 +88,11 @@ contract PonsV2FactoryStandin is IPonsV2LaunchFactory {
         l.curve = curve;
         l.deployer = deployer;
         l.creatorFeeRecipient = creatorFeeRecipient == address(0) ? deployer : creatorFeeRecipient;
+        l.pairToken = pairToken;
         l.graduationThreshold = 4.2 ether;
         l.tickSpacing = 200;
         l.exists = true;
-        emit TokenLaunched(token, curve, deployer, address(0), 0, l.graduationThreshold);
+        emit TokenLaunched(token, curve, deployer, pairToken, 0, l.graduationThreshold);
     }
 
     /// @dev Mirrors Pons' transferCreatorFeeRecipient: changes the fee recipient, never the deployer.
@@ -111,24 +114,40 @@ contract LaunchForwarderStandin {
         factory = factory_;
     }
 
-    function launchAndBuy(string calldata name, address creatorFeeRecipient) external returns (address, address) {
-        return factory.launchTokenFor(name, creatorFeeRecipient, msg.sender);
+    function launchAndBuy(string calldata name, address creatorFeeRecipient, address pairToken)
+        external
+        returns (address, address)
+    {
+        return factory.launchTokenFor(name, creatorFeeRecipient, msg.sender, pairToken);
     }
+}
+
+/// @dev Stand-in for a BTC ERC-20 used as a Pons quote asset. The registry only compares its address; it has code
+///      so the deploy script's pre-flight accepts it.
+contract StandinBtc {
+    string public constant symbol = "cbBTC";
+    uint8 public constant decimals = 8;
 }
 
 /// @dev A factory that answers getLaunchedToken for any address with a forged record, to prove the registry
 ///      binds to one factory address and checks the curve back.
 contract ForgingFactory is IPonsV2LaunchFactory {
     address public curve;
+    address public pairToken;
 
     function setCurve(address c) external {
         curve = c;
+    }
+
+    function setPairToken(address p) external {
+        pairToken = p;
     }
 
     function getLaunchedToken(address token) external view returns (LaunchedToken memory l) {
         l.token = token;
         l.curve = curve;
         l.deployer = tx.origin;
+        l.pairToken = pairToken;
         l.exists = true;
     }
 }

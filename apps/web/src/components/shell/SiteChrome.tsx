@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { brand, copy } from "@/config";
+import { brand, copy, launchCopy } from "@/config";
 import { isActive, navItems } from "@/lib/nav";
 import { IconMore } from "../icons";
 import { LinkButton } from "../ui/Button";
@@ -14,6 +14,7 @@ import { MoreSheet } from "./MoreSheet";
 import { ReplayIntroButton, SoundToggle, XLink } from "./ShellControls";
 
 const links = [
+  { href: "/launch", label: launchCopy.nav },
   { href: "/docs", label: copy.nav.docs },
   { href: "/guides", label: copy.nav.guides },
   { href: "/answers", label: copy.nav.answers },
@@ -61,8 +62,8 @@ export function SiteHeader() {
             <div className="hidden sm:block">
               <HonestyBadges />
             </div>
-            <LinkButton href="/vault" variant="primary" size="sm">
-              {copy.nav.openApp}
+            <LinkButton href="/launch" variant="primary" size="sm">
+              {launchCopy.home.primary}
             </LinkButton>
             <button
               type="button"
@@ -86,7 +87,7 @@ export function SiteHeader() {
 export function SiteFooter() {
   return (
     <footer className="relative z-[1] mt-28 border-t border-seam bg-pelt/70 backdrop-blur" style={{ paddingBottom: "var(--safe-bottom)" }}>
-      <div className="mx-auto grid max-w-[1280px] gap-10 px-4 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:px-8 md:py-16">
+      <div className="mx-auto grid max-w-[1280px] gap-10 px-4 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr_1fr] md:px-8 md:py-16">
         <div>
           <div className="flex items-center gap-2.5">
             <Mark size={30} />
@@ -99,6 +100,7 @@ export function SiteFooter() {
             <XLink />
           </div>
         </div>
+        <FooterCol title={copy.nav.groups.launch} links={items.filter((i) => i.key === "launch")} />
         <FooterCol title={copy.nav.groups.hold} links={items.filter((i) => ["vault", "spot", "portfolio", "trade", "pool", "bridge", "stake"].includes(i.key))} />
         <FooterCol title={copy.nav.groups.verify} links={items.filter((i) => ["scan", "proof", "contracts", "status", "reserves"].includes(i.key))} />
         <FooterCol

@@ -2,6 +2,9 @@
 
 Date: 2026-12-15. Branch `wave4/launchpad` (from `claude/nifty-cannon-bps2pn` at f2b5cf5).
 
+**Update 2026-12-15 (branch `claude/nifty-cannon-bps2pn`): every launch is paired with BTC, and the launchpad is
+the main product.** See "BTC pairing" below. `/` now leads with the launchpad, and Launch is first in the navigation.
+
 The app gains `/launch` and `/launch/<token>`. They are a front door to **Pons**, a third-party token
 launchpad on Robinhood Chain (https://docs.ponsfamily.com/v2). Pons stays the launchpad. The app adds one
 small contract, `LaunchRegistry`, so it can list **only** the tokens launched through its own page.
@@ -62,14 +65,43 @@ list somebody else's token, and they never let anyone list an old token.
 The registry has no owner, admin, upgrade, pause or delisting. It holds no funds and never launches. Routing
 the launch through our own contract was rejected because Pons would then record our contract as the creator.
 
+## BTC pairing
+
+Pons v2 lets a launch be priced in any ERC-20 that Pons' owner has approved
+(`approvedPairTokens(address)`, with per-asset `pairTokenEconomics(address)`). This app pairs every launch with
+one asset: **cbBTC** (`0xCEC185eB182c47d1bA1EFc84e6959e18cd620Be4`, `PONS[4663].btcPair`, [VERIFY] L7). Buyers pay
+in cbBTC, the curve raises cbBTC, the graduated pool is a cbBTC pool, and creator fees arrive in cbBTC.
+
+- **Contract.** `LaunchRegistry` takes an immutable, nonzero `pairToken`. `register` reverts with
+  `WrongPairToken(token, pairToken, expected)` unless Pons' record for the token carries that pair token. ETH-paired
+  launches and launches in any other asset are never listed. There is still no owner, admin, upgrade or pause.
+  The registry narrows Pons' list to one asset; it cannot approve an asset.
+- **Launch.** The form always passes `pairToken = btc`. The web app has no ETH option. The terms snapshot reads
+  `approvedPairTokens(btc)`, `pairTokenEconomics(btc)` and the token's own `symbol()` / `decimals()` through
+  both RPCs. Signing is enabled only when Pons approves the asset, the economics are nonzero, the economics
+  decimals equal the token's, the registry is bound to the same factory and pair token, a launch config is enabled,
+  and `canLaunch(wallet)` is true. Otherwise the page says: "Pons has not approved BTC as a pair asset yet;
+  launches open when it does." `expectedEconomics` is `previewLaunchEconomics(configId, btc)`.
+- **Value and first buy.** The transaction value is `launchFee()` only (native coin). A first buy is paid in cbBTC
+  through `PonsV2LaunchAndBuy`. The router pulls it from the wallet with `safeTransferFrom` (Pons docs,
+  "Launching and buying in one transaction"; archived `PonsV2LaunchAndBuy.sol` lines 139 to 166), so the page first
+  asks for `cbBTC.approve(router, buy)` and then calls `launchAndBuy(..., btc, buy, minOut, wallet, [])` with
+  `value = launchFee`.
+- **Token page.** A buy calls `cbBTC.approve(curve, amount)` first, then `curve.buy(amount, minOut, wallet)` with
+  no value (Pons docs, "Buying and selling"). Sells are unchanged. Every quote-side amount (balance, fees, refund,
+  sell output, raised, threshold, price) uses the quote asset's decimals, read live. Nothing assumes 8 or 18.
+  Price is computed as `spotPriceX18` and shown to four significant digits, because one token of an 18-decimal,
+  billion-supply launch is worth far less than one satoshi. The old "curves priced in other assets are not traded"
+  limitation is gone.
+
 ## What was built
 
 | Path | What |
 |---|---|
 | `packages/contracts/src/launch/LaunchRegistry.sol` | The registry described above. Views: `launchCount`, `launchAt`, `launches(offset, limit)`, `isRegistered`, `entryOf`. |
 | `packages/contracts/src/launch/IPonsV2.sol` | Minimal Pons interfaces: `getLaunchedToken` with the exact `LaunchedToken` layout, and curve `token` / `factory` / `launchedAt`. |
-| `packages/contracts/script/DeployLaunchRegistry.s.sol` | Env `PONS_FACTORY`, `REGISTRATION_WINDOW_SECONDS` (both required, no defaults). Pre-flights the factory (code present, decodable empty record). Writes `deployments/<chainId>.launch.json`. |
-| `packages/contracts/test/launch/*` | 18 forge tests, including a 10,000-run fuzz. The Pons stand-in is test-only and implements the ABI the registry reads, plus Pons' deployer and forwarder semantics. |
+| `packages/contracts/script/DeployLaunchRegistry.s.sol` | Env `PONS_FACTORY`, `BTC_PAIR_TOKEN`, `REGISTRATION_WINDOW_SECONDS` (all required, no defaults). Pre-flights the factory (code present, decodable empty record) and the BTC token (code present; Pons' approval is logged, not required). Writes `deployments/<chainId>.launch.json`. |
+| `packages/contracts/test/launch/*` | 25 forge tests, including two 10,000-run fuzzes (only the launcher can register; only the BTC pair is listed). The Pons stand-in is test-only and implements the ABI the registry reads, plus Pons' deployer and forwarder semantics. |
 | `packages/abi/src/generated/{LaunchRegistry,IPonsV2LaunchFactory,IPonsV2BondingCurve}.ts` | Regenerated with `pnpm --filter @sablehood/abi gen`. Additive only. |
 | `packages/config/src/pons.ts` | `PONS[chainId]`: factory, router and token-page base as `Sourced`, all `verified: false` (L1, L2). `LAUNCH_DEFAULTS` holds UI starting values: tolerance 1%, max 20%, page size 12. |
 | `packages/config/src/copy-launch.ts` | All UI text for the two pages. |
@@ -108,22 +140,31 @@ Curves priced in other assets are shown, but this page does not trade them.
 
 ## Honest states
 
-- On 4663 today the Pons addresses are unverified, so both pages render "Launching is not available on this
-  network yet". They show the addresses they would use, with source links. No Pons address is called.
+- On 4663 the Pons factory, router and cbBTC are `verified: true` (owner sign-off, 2026-12-15), so launching is
+  open on `/`, `/launch` and `/launch/<token>`. Pons' token-page URL (L2) is still unverified, so the "View on
+  Pons" link stays hidden.
+- Once open, if Pons ever withdraws approval of BTC or zeroes its economics, the launch form shows "Pons has not
+  approved BTC as a pair asset yet; launches open when it does" and signing stays off.
 - On 46630, Pons has no deployment, so the pages say so.
 - Every Pons number on screen (fee, trade fee, threshold, supply, tax cap, progress, price) is a live read.
 
 ## To go live on 4663
 
-1. Run the L1 to L3 checks in `docs/verification-log.md` from a machine that can reach the RPC. Then set
-   `verified: true` (with the date) on the entries in `packages/config/src/pons.ts`.
-2. Deploy the registry:
-   `PONS_FACTORY=0x7eD5… REGISTRATION_WINDOW_SECONDS=<chosen> forge script script/DeployLaunchRegistry.s.sol --offline --rpc-url $RPC --broadcast --private-key $KEY`.
-   Merge `contracts.LaunchRegistry` (address and block) from `deployments/4663.launch.json` into
-   `deployments/4663.json`.
-3. Launch once on mainnet from `/launch` and register it. This completes L3.
+1. ~~Run the L1 and L7 checks.~~ Done on 2026-12-15. All passed; see `docs/verification-log.md`. Pons approves
+   cbBTC with economics (4718282, 11795705, 8).
+2. ~~Deploy the registry.~~ Done on 2026-12-15 by the owner's session (L8):
+   `PONS_FACTORY=0x7eD598BcEf8bd9Edd8C97A195C6d13f40801EC7e BTC_PAIR_TOKEN=0xCEC185eB182c47d1bA1EFc84e6959e18cd620Be4 REGISTRATION_WINDOW_SECONDS=86400 forge script script/DeployLaunchRegistry.s.sol --offline --rpc-url $RPC --broadcast --private-key $KEY`.
+   The registry is at `0xADF1562f67CC93C9C74f62d6185E1a93f458f436` (block 138504324). It is recorded in
+   `deployments/4663.launch.json` and merged into `deployments/4663.json`.
+3. ~~Open.~~ Done on 2026-12-15 on the owner's instruction: `verified: true` and `asOf: "2026-12-15"` on
+   `factory`, `launchAndBuy` and `btcPair` in `packages/config/src/pons.ts`.
+4. Launch once on mainnet from `/` or `/launch` and register it. This completes L3. Confirm one Pons token page
+   URL in a browser (L2) to show the "View on Pons" link.
 
 ## Commands run
+
+Wave 1 (ETH-era launchpad). For the BTC-pairing update, see the commit messages and the final report of
+`claude/nifty-cannon-bps2pn`.
 
 ```
 forge test --offline --match-path 'test/launch/*'   # 18 passed (incl. fuzz 10,000 runs)

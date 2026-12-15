@@ -8,10 +8,12 @@ vi.mock("next/navigation", () => ({
 }));
 
 const { PONS, launchCopy } = await import("@/config");
-const { amountIn, amountOut, progressBps, quoteBuy, quoteSell, reservedFor, spotPrice, withTolerance, BPS } = await import("@/lib/launch/math");
+const { amountIn, amountOut, progressBps, quoteBuy, quoteSell, reservedFor, spotPrice, spotPriceX18, toSignificant, withTolerance, BPS, PRICE_EXTRA_DECIMALS } = await import("@/lib/launch/math");
 const { buildTokenParams, findTokenLaunched, percentToBps, validateLaunchForm, LIMITS } = await import("@/lib/launch/params");
 const { launchpadAvailability, ponsTokenUrl } = await import("@/lib/launch/availability");
-const { ponsFactoryAbi } = await import("@/lib/launch/abi");
+const { ponsFactoryAbi, ponsCurveAbi, erc20Abi } = await import("@/lib/launch/abi");
+const { btcPairUsable, launchOpen, readBtcPair, readQuoteAsset } = await import("@/lib/launch/reads");
+const { amount, price } = await import("@/features/launch/parts");
 const { gateForPath } = await import("@/lib/stage");
 const { navItems } = await import("@/lib/nav");
 
@@ -148,32 +150,146 @@ describe("launch form", () => {
 describe("launchpad availability", () => {
   const reg = { address: "0x4444444444444444444444444444444444444444" as const, block: "12" };
 
-  it("keeps the mainnet Pons addresses unverified until checked against the chain", () => {
+  it("marks only the chain-checked mainnet Pons and BTC addresses verified (L1, L7); the token page stays unverified (L2)", () => {
     const p = PONS[4663]!;
-    for (const s of [p.factory, p.launchAndBuy, p.tokenPageBase]) {
-      expect(s.verified).toBe(false);
+    for (const s of [p.factory, p.launchAndBuy, p.btcPair, p.tokenPageBase]) {
       expect(s.sourceUrl).toMatch(/^https:\/\//);
       expect(s.vItem).toMatch(/^L\d$/);
     }
+    for (const s of [p.factory, p.launchAndBuy, p.btcPair]) {
+      expect(s.verified).toBe(true);
+      expect(s.asOf).toBe("2026-12-15");
+    }
+    expect(p.tokenPageBase.verified).toBe(false);
     expect(PONS[46630]).toBeNull();
   });
 
   it("refuses to call Pons while any address is unverified, or without our registry", () => {
-    expect(launchpadAvailability(PONS[4663], reg)).toMatchObject({ ok: false, reason: "unverified" });
+    expect(launchpadAvailability(PONS[4663], reg)).toMatchObject({ ok: true });
     expect(launchpadAvailability(PONS[46630], reg)).toMatchObject({ ok: false, reason: "no-pons" });
+    const p = PONS[4663]!;
+    const unverified = { ...p, factory: { ...p.factory, verified: false } };
+    expect(launchpadAvailability(unverified, reg)).toMatchObject({ ok: false, reason: "unverified" });
     const verified = {
-      ...PONS[4663]!,
-      factory: { ...PONS[4663]!.factory, verified: true },
-      launchAndBuy: { ...PONS[4663]!.launchAndBuy, verified: true },
-      tokenPageBase: { ...PONS[4663]!.tokenPageBase, verified: true },
+      ...p,
+      factory: { ...p.factory, verified: true },
+      launchAndBuy: { ...p.launchAndBuy, verified: true },
+      btcPair: { ...p.btcPair, verified: true },
     };
+    // The BTC pair token is part of the gate.
+    expect(launchpadAvailability({ ...verified, btcPair: { ...p.btcPair, verified: false } }, reg)).toMatchObject({ ok: false, reason: "unverified" });
     expect(launchpadAvailability(verified, null)).toMatchObject({ ok: false, reason: "no-registry" });
     const a = launchpadAvailability(verified, reg);
     expect(a.ok).toBe(true);
     if (a.ok) {
       expect(a.registryBlock).toBe(12n);
-      expect(ponsTokenUrl(a.tokenPageBase, "0xabc")).toBe(`${verified.tokenPageBase.value}/0xabc`);
+      expect(a.btc).toBe(p.btcPair.value);
+      // Pons' token page is only a link: hidden while unverified, shown once verified.
+      expect(a.tokenPageBase).toBeNull();
     }
+    const b = launchpadAvailability({ ...verified, tokenPageBase: { ...p.tokenPageBase, verified: true } }, reg);
+    if (b.ok && b.tokenPageBase) expect(ponsTokenUrl(b.tokenPageBase, "0xabc")).toBe(`${p.tokenPageBase.value}/0xabc`);
+    else throw new Error("expected a live availability with a token page");
+  });
+
+  it("pairs with the Robinhood Chain BTC token, not the Merlin-chain WBTC candidate", () => {
+    expect(PONS[4663]!.btcPair.value).toBe("0xCEC185eB182c47d1bA1EFc84e6959e18cd620Be4");
+    expect(PONS[4663]!.btcPair.vItem).toBe("L7");
+  });
+});
+
+describe("BTC pairing", () => {
+  const factory = "0x7eD598BcEf8bd9Edd8C97A195C6d13f40801EC7e" as const;
+  const btc = "0xCEC185eB182c47d1bA1EFc84e6959e18cd620Be4" as const;
+  type Call = { address: string; functionName: string; args?: readonly unknown[] };
+  /** A read client answering from a table (test-only; the app always reads through the dual-RPC path). */
+  const client = (answers: Record<string, unknown>) => ({
+    readContract: async (c: Call) => {
+      const k = `${c.address.toLowerCase()}:${c.functionName}`;
+      if (!(k in answers)) throw new Error(`unexpected read ${k}`);
+      return answers[k];
+    },
+    getBalance: async () => 0n,
+    getBlock: async () => ({ timestamp: 0n }),
+  });
+  const ok = {
+    [`${btc.toLowerCase()}:symbol`]: "cbBTC",
+    [`${btc.toLowerCase()}:decimals`]: 8,
+    [`${factory.toLowerCase()}:approvedPairTokens`]: true,
+    [`${factory.toLowerCase()}:pairTokenEconomics`]: [4_718_282n, 11_795_705n, 8],
+  };
+
+  it("declares the Pons and ERC-20 reads the pairing needs", () => {
+    const names = (abi: readonly { type: string; name?: string }[]) => abi.filter((x) => x.type === "function").map((x) => x.name);
+    expect(names(ponsFactoryAbi)).toEqual(expect.arrayContaining(["approvedPairTokens", "pairTokenEconomics", "previewLaunchEconomics"]));
+    expect(names(ponsCurveAbi)).toEqual(expect.arrayContaining(["pairToken", "isNativeQuote"]));
+    expect(names(erc20Abi)).toEqual(expect.arrayContaining(["approve", "allowance", "decimals", "balanceOf", "symbol"]));
+  });
+
+  it("reads decimals and symbol from the token and Pons' standing from the factory", async () => {
+    const p = await readBtcPair(client(ok) as never, factory, btc, 1n);
+    expect(p).toMatchObject({ symbol: "cbBTC", decimals: 8, approved: true, phantomQuote: 4_718_282n, graduationThreshold: 11_795_705n, native: false });
+    expect(btcPairUsable(p)).toBe(true);
+  });
+
+  it("keeps launching closed unless Pons approves BTC with nonzero, consistent economics", async () => {
+    const no = await readBtcPair(client({ ...ok, [`${factory.toLowerCase()}:approvedPairTokens`]: false }) as never, factory, btc, 1n);
+    expect(btcPairUsable(no)).toBe(false);
+    const zero = await readBtcPair(client({ ...ok, [`${factory.toLowerCase()}:pairTokenEconomics`]: [0n, 0n, 0] }) as never, factory, btc, 1n);
+    expect(btcPairUsable(zero)).toBe(false);
+    const wrongDecimals = await readBtcPair(client({ ...ok, [`${factory.toLowerCase()}:pairTokenEconomics`]: [1n, 2n, 18] }) as never, factory, btc, 1n);
+    expect(btcPairUsable(wrongDecimals)).toBe(false);
+    expect(launchCopy.btc.notApproved).toBe("Pons has not approved BTC as a pair asset yet; launches open when it does.");
+  });
+
+  it("opens signing only when every live condition holds", async () => {
+    const pair = await readBtcPair(client(ok) as never, factory, btc, 1n);
+    const t = {
+      launchFee: 5n * 10n ** 14n,
+      btc: pair,
+      config: { id: 0n, supply: 10n ** 27n, curveFeeBps: 100n, economics: `0x${"ab".repeat(32)}` as const },
+      maxCreatorTaxBps: 1000n,
+      canLaunch: true,
+      routerMatches: true,
+      registryFactoryMatches: true,
+      registryPairMatches: true,
+      registrationWindow: 86_400n,
+      account: null,
+    };
+    expect(launchOpen(t)).toBe(true);
+    expect(launchOpen({ ...t, registryPairMatches: false })).toBe(false);
+    expect(launchOpen({ ...t, btc: { ...pair, approved: false } })).toBe(false);
+    expect(launchOpen({ ...t, config: null })).toBe(false);
+    expect(launchOpen({ ...t, canLaunch: false })).toBe(false);
+  });
+
+  it("treats the zero pair token as the native coin and reads any other asset", async () => {
+    expect(await readQuoteAsset(client({}) as never, zeroAddress, 1n)).toMatchObject({ native: true, decimals: 18 });
+    expect(await readQuoteAsset(client(ok) as never, btc, 1n)).toMatchObject({ native: false, symbol: "cbBTC", decimals: 8 });
+  });
+
+  it("formats BTC amounts with the token's own decimals", () => {
+    const unit = { symbol: "cbBTC", decimals: 8 };
+    expect(amount(11_795_705n, unit, 8)).toBe("0.11795705 cbBTC");
+    expect(amount(10n ** 18n, { symbol: "X", decimals: 18 })).toBe("1 X");
+  });
+
+  it("keeps a price far below one raw BTC unit visible", () => {
+    // Live shape of a cbBTC-paired curve: ~4.7M sats of quote against ~1e27 raw tokens (18 decimals).
+    const qr = 4_758_440n;
+    const tr = 991_561_307_448_175_617_876_314_733n;
+    expect(spotPrice(qr, tr, 18)).toBe(0n); // the old integer price rounds to zero for an 8-decimal quote
+    const x = spotPriceX18(qr, tr, 18);
+    expect(x).toBeGreaterThan(0n);
+    expect(toSignificant(x, 8 + PRICE_EXTRA_DECIMALS, 4)).toBe("0.00000000004798");
+    expect(price(x, { symbol: "cbBTC", decimals: 8 })).toBe("0.00000000004798 cbBTC");
+  });
+
+  it("keeps significant digits without rounding up", () => {
+    expect(toSignificant(0n, 8)).toBe("0");
+    expect(toSignificant(123_456_789n, 8, 4)).toBe("1.234");
+    expect(toSignificant(12_345_678_900n, 8, 4)).toBe("123.4");
+    expect(toSignificant(1_000n, 8, 4)).toBe("0.00001");
   });
 });
 
@@ -188,5 +304,11 @@ describe("launch route and copy", () => {
     expect(launchCopy.form.submit).toMatch(/Pons/);
     expect(launchCopy.risk.items.join(" ")).toMatch(/lose all/);
     expect(launchCopy.risk.items.join(" ")).toMatch(/third-party/);
+    expect(launchCopy.risk.items.join(" ")).toMatch(/wrapped BTC token/);
+  });
+
+  it("leads the navigation with Launch and no longer refuses non-ETH curves", () => {
+    expect(navItems({ stage: 1 })[0]?.key).toBe("launch");
+    expect(JSON.stringify(launchCopy)).not.toMatch(/priced in ETH/);
   });
 });

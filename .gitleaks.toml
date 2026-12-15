@@ -1,0 +1,14 @@
+# gitleaks: the default rules, plus an allowlist for public on-chain addresses that sit next to the word "token"
+# (generic-api-key matches e.g. BTC_PAIR_TOKEN=0x… or "pairToken": "0x…"). Only exact, public contract addresses
+# are listed here; never add a key, secret or anything that is not a published contract address.
+title = "sablehood gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Public contract addresses on Robinhood Chain"
+regexes = [
+  # cbBTC (Coinbase Wrapped BTC) on Robinhood Chain 4663, the launchpad's BTC pair token (verification log L7).
+  '''(?i)0xCEC185eB182c47d1bA1EFc84e6959e18cd620Be4''',
+]

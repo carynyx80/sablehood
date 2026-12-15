@@ -21,6 +21,8 @@ export const ponsFactoryAbi = parseAbi([
   "function canLaunch(address launcher) view returns (bool)",
   "function maxCreatorTaxBps() view returns (uint256)",
   "function launchForwarder() view returns (address)",
+  "function approvedPairTokens(address pairToken) view returns (bool)",
+  "function pairTokenEconomics(address pairToken) view returns (uint256 phantomQuote, uint256 graduationThreshold, uint8 decimals)",
   "function getLaunchedToken(address token) view returns (LaunchedToken)",
   "event TokenLaunched(address indexed token, address indexed curve, address indexed deployer, address pairToken, uint256 launchConfigId, uint256 graduationThreshold)",
 ]);
@@ -48,6 +50,17 @@ export const ponsCurveAbi = parseAbi([
   "function launchedAt() view returns (uint256)",
   "function token() view returns (address)",
   "function factory() view returns (address)",
+  "function pairToken() view returns (address)",
+  "function isNativeQuote() view returns (bool)",
+]);
+
+/** The BTC pair token (and any other ERC-20 quote asset): only what the pages read or send. */
+export const erc20Abi = parseAbi([
+  "function symbol() view returns (string)",
+  "function decimals() view returns (uint8)",
+  "function balanceOf(address account) view returns (uint256)",
+  "function allowance(address owner, address spender) view returns (uint256)",
+  "function approve(address spender, uint256 value) returns (bool)",
 ]);
 
 export const ponsTokenAbi = parseAbi([

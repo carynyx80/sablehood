@@ -16,3 +16,4 @@ broadcast/
 playwright-report/
 test-results/
 .claude/
+/deployments/*.local.json

@@ -107,7 +107,7 @@ export const bridgeCopy = {
     noDescriptor: "The custody keys for this network are not published in this build, so this browser cannot derive and compare the address. It is not shown.",
     descriptorInvalid: (e: string) => `The published custody record is malformed: ${e}`,
     limitsTitle: "Before you send",
-    capUnaudited: (max: string) => `This deposit's max is ${max} while the bridge is unaudited.`,
+    capUnaudited: (max: string) => `This deposit's max is ${max}.`,
     cap: (max: string) => `This deposit's max is ${max}.`,
     min: (min: string) => `Payments below ${min} are not minted. They stay with the custodians and are handled off-chain.`,
     overCap: "A payment above the max is recorded but not minted. You then set a refund address here and the custodians pay it back on Bitcoin.",

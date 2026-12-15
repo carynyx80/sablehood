@@ -3,7 +3,7 @@
 export const brand = {
   name: "Sablehood",
   ticker: "$SABLE",
-  tagline: "Hold Bitcoin. Trade the world. Keep the keys quiet.",
+  tagline: "Launch, hold and trade, all in BTC.",
   domain: process.env.NEXT_PUBLIC_SITE_URL ?? "",
   links: { x: "", github: "", docs: "/docs" },
   logo: { mark: "/brand/sablehood-mark.svg", og: "/brand/og.png" },

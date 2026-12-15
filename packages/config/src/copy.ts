@@ -48,7 +48,6 @@ export const copy = {
     stake: "Stake",
     more: "More",
     soon: "Soon",
-    soonLabel: (label: string) => `${label}, coming soon`,
     openApp: "Open app",
     primaryLabel: "Primary",
     groups: { launch: "Launchpad", markets: "Markets", hold: "Hold", verify: "Verify", learn: "Learn" },

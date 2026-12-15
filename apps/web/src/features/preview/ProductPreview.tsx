@@ -191,7 +191,7 @@ export function ProductPreview({ product }: { product: Product }) {
 
 function Panel({ id, title, lead, children, className }: { id: string; title: string; lead?: string; children: ReactNode; className?: string }) {
   return (
-    <section aria-labelledby={id} className={cx("card p-5 md:p-7", className)}>
+    <section aria-labelledby={id} className={cx("card min-w-0 p-5 md:p-7", className)}>
       <header className="mb-5 md:mb-6">
         <h2 id={id} className="font-display text-[1.6rem] leading-tight text-bone md:text-[1.85rem]">
           {title}
@@ -226,7 +226,7 @@ function Sketch({ product }: { product: Product }) {
   const P = previewCopy.products[product];
   const S = previewCopy;
   return (
-    <section aria-labelledby="preview-sketch" className="card relative flex flex-col overflow-hidden p-5 md:p-7" data-testid="preview-sketch">
+    <section aria-labelledby="preview-sketch" className="card relative flex min-w-0 flex-col overflow-hidden p-5 md:p-7" data-testid="preview-sketch">
       <div className="pointer-events-none absolute inset-0 scanlines opacity-60" aria-hidden />
       <header className="relative mb-5 flex flex-wrap items-center justify-between gap-3 md:mb-6">
         <h2 id="preview-sketch" className="font-display text-[1.6rem] leading-tight text-bone md:text-[1.85rem]">

@@ -27,7 +27,7 @@ function NavList({ items, rail, onNavigate }: { items: NavItem[]; rail: boolean;
           {g !== "launch" && (
             <p
               id={`nav-group-${g}`}
-              className={cx("nav-group relative flex h-8 items-end px-3 pb-1.5 font-mono text-[0.64rem] tracking-[0.16em] text-ash/70 uppercase", gi > 0 && "mt-2")}
+              className={cx("nav-group relative flex h-8 items-end px-3 pb-1.5 font-mono text-[0.64rem] tracking-[0.16em] text-ash uppercase", gi > 0 && "mt-2")}
             >
               <span className="sb-label">{copy.nav.groups[g]}</span>
               <span className="nav-group-rule absolute inset-x-3 bottom-3 h-px bg-seam" aria-hidden />
@@ -37,14 +37,13 @@ function NavList({ items, rail, onNavigate }: { items: NavItem[]; rail: boolean;
             {list.map((item) => {
               const active = isActive(pathname, item.href);
               const Icon = item.icon;
-              const label = item.soon ? copy.nav.soonLabel(item.label) : item.label;
               return (
                 <li key={item.key}>
                   <RailTooltip label={item.soon ? `${item.label} · ${copy.nav.soon}` : item.label} enabled={rail}>
                     <Link
                       href={item.href}
                       onClick={onNavigate}
-                      aria-label={rail || item.soon ? label : undefined}
+                      aria-label={rail ? (item.soon ? `${item.label} ${copy.nav.soon}` : item.label) : undefined}
                       aria-current={active ? "page" : undefined}
                       data-nav={item.key}
                       data-soon={item.soon ? "true" : undefined}
@@ -72,7 +71,6 @@ function NavList({ items, rail, onNavigate }: { items: NavItem[]; rail: boolean;
                       {item.soon && (
                         <span
                           className="sb-label relative ml-auto rounded-full border border-seam bg-bone/[0.03] px-2 font-mono text-[0.6rem] leading-[1.15rem] tracking-[0.12em] text-ash uppercase"
-                          aria-hidden
                         >
                           {copy.nav.soon}
                         </span>

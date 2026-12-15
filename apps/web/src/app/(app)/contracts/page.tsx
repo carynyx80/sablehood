@@ -102,7 +102,7 @@ export default function ContractsPage() {
                 href={explorerAddressUrl(deployment.contracts.SableGovernor.address)}
                 target="_blank"
                 rel="noreferrer noopener"
-                aria-label={`${c.openExplorer}: ${deployment.contracts.SableGovernor.address}`}
+                title={c.openExplorer}
                 className="inline-flex min-h-11 items-center gap-1 font-mono text-sm text-gild"
               >
                 {shortAddress(deployment.contracts.SableGovernor.address)} <IconExternal width={12} height={12} />

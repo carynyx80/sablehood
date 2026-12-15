@@ -91,14 +91,13 @@ export function MoreSheet({ items, open, onClose }: { items: NavItem[]; open: bo
                         href={item.href}
                         onClick={onClose}
                         aria-current={active ? "page" : undefined}
-                        aria-label={item.soon ? copy.nav.soonLabel(item.label) : undefined}
                         className={cx(
                           "relative flex min-h-[80px] flex-col items-center justify-center gap-1.5 rounded-[20px] border text-[0.82rem] font-medium transition-colors",
                           active ? "border-gild/20 bg-gild/8 text-gild" : "border-seam bg-stone/60 text-bone active:bg-stone",
                         )}
                       >
                         {item.soon && (
-                          <span className="absolute top-2 right-2 rounded-full border border-seam px-1.5 font-mono text-[0.55rem] leading-4 tracking-[0.1em] text-ash uppercase" aria-hidden>
+                          <span className="absolute top-2 right-2 rounded-full border border-seam px-1.5 font-mono text-[0.55rem] leading-4 tracking-[0.1em] text-ash uppercase">
                             {copy.nav.soon}
                           </span>
                         )}

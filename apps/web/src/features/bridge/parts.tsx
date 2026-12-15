@@ -123,14 +123,14 @@ export function ExplorerLinks({ links }: { links: ExplorerLink[] }) {
   );
 }
 
-/** QR code rendered locally as SVG (no network). */
+/** QR code rendered locally as SVG (no network). Dark modules on a light quiet zone, which every scanner reads. */
 export function QrCode({ value, label, size = 184 }: { value: string; label: string; size?: number }) {
-  const svg = useMemo(() => renderSVG(value, { border: 2, whiteColor: brand.theme.pelt, blackColor: brand.theme.bone }), [value]);
+  const svg = useMemo(() => renderSVG(value, { border: 2, whiteColor: brand.theme.bone, blackColor: brand.theme.sable }), [value]);
   return (
     <div
       role="img"
       aria-label={label}
-      className="overflow-hidden rounded-2xl border border-seam bg-pelt p-2 shadow-soft [&>svg]:h-full [&>svg]:w-full"
+      className="overflow-hidden rounded-2xl border border-gild/30 bg-bone p-2 shadow-glow [&>svg]:h-full [&>svg]:w-full"
       style={{ width: size, height: size }}
       dangerouslySetInnerHTML={{ __html: svg }}
     />

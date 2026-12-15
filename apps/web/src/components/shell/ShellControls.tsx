@@ -8,7 +8,7 @@ import { useSoundControls } from "../providers/SoundProvider";
 import { cx } from "../ui/cx";
 
 const row =
-  "flex min-h-11 w-full items-center gap-3 rounded-xl px-2 text-[0.9rem] font-medium text-ash transition-colors hover:bg-pelt hover:text-bone";
+  "flex min-h-11 w-full items-center gap-3 rounded-xl px-2 text-[0.9rem] font-medium text-ash transition-colors hover:bg-bone/5 hover:text-bone";
 
 export function SoundToggle({ compact, className }: { compact?: boolean; className?: string }) {
   const { available, muted, started, setMuted } = useSoundControls();

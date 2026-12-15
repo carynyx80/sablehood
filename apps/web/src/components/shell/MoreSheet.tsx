@@ -47,7 +47,7 @@ export function MoreSheet({ items, open, onClose }: { items: NavItem[]; open: bo
             type="button"
             aria-label={copy.shell.close}
             tabIndex={-1}
-            className="absolute inset-0 bg-bone/25 backdrop-blur-sm"
+            className="absolute inset-0 bg-sable/75 backdrop-blur-sm"
             onClick={onClose}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}

@@ -10,10 +10,10 @@ type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
   primary:
-    "bg-gild text-on-accent shadow-glow hover:bg-gild-deep hover:shadow-[0_14px_32px_-12px_var(--color-gild)] ring-1 ring-inset ring-on-accent/10",
-  secondary: "bg-pelt text-bone border border-seam shadow-soft hover:border-seam-strong hover:bg-sable",
-  ghost: "text-bone hover:bg-bone/5",
-  danger: "bg-ember text-on-accent shadow-[0_10px_24px_-12px_var(--color-ember)] hover:bg-ember/90",
+    "bg-gild text-on-accent shadow-glow hover:bg-gild-light active:bg-gild-deep hover:shadow-[0_0_0_1px_var(--color-gild),0_14px_40px_-10px_var(--color-gild)]",
+  secondary: "bg-bone/[0.035] text-bone border border-seam shadow-soft hover:border-gild/50 hover:bg-gild/[0.06] hover:text-gild",
+  ghost: "text-bone hover:bg-bone/5 hover:text-gild",
+  danger: "bg-ember text-on-accent shadow-[0_10px_28px_-12px_var(--color-ember)] hover:bg-ember/90",
 };
 const sizes: Record<Size, string> = {
   sm: "h-11 sm:h-9 px-3.5 text-sm rounded-full gap-1.5",
@@ -23,7 +23,7 @@ const sizes: Record<Size, string> = {
 
 export const buttonClass = (variant: Variant = "secondary", size: Size = "md", extra?: string) =>
   cx(
-    "inline-flex select-none items-center justify-center font-semibold whitespace-nowrap transition-[background-color,border-color,box-shadow,color] duration-200 disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none",
+    "inline-flex select-none items-center justify-center font-semibold tracking-[-0.01em] whitespace-nowrap transition-[background-color,border-color,box-shadow,color] duration-200 disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none",
     variants[variant],
     sizes[size],
     extra,

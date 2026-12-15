@@ -1,7 +1,7 @@
 /** Illustrations for "two locks": an elliptic curve with a point, and a hash chain stitched link by link. */
 export function CurveArt() {
   return (
-    <div className="grid h-32 place-items-center rounded-[18px] bg-peach/70">
+    <div className="grid h-32 place-items-center rounded-[14px] border border-seam bg-lilac">
       <svg viewBox="0 0 200 120" className="h-28 w-full" aria-hidden>
         <path d="M20 60h160M100 12v96" stroke="var(--color-bone)" strokeOpacity=".08" />
         <path
@@ -21,7 +21,7 @@ export function CurveArt() {
 
 export function HashArt() {
   return (
-    <div className="grid h-32 place-items-center rounded-[18px] bg-sky/80">
+    <div className="grid h-32 place-items-center rounded-[14px] border border-seam bg-sky">
       <svg viewBox="0 0 200 120" className="h-28 w-full" aria-hidden>
         {Array.from({ length: 6 }, (_, i) => (
           <g key={i}>

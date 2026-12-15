@@ -14,10 +14,10 @@ export function NotDeployed({ contracts }: { contracts: string[] }) {
       <p className="mt-1 max-w-xl text-ash">{copy.notDeployed.noFake}</p>
       {contracts.length > 0 && (
         <div className="mt-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ash">{copy.notDeployed.contracts}</p>
+          <p className="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-ash">{copy.notDeployed.contracts}</p>
           <ul className="mt-2 flex flex-wrap gap-2">
             {contracts.map((c) => (
-              <li key={c} className="rounded-full border border-seam bg-pelt/80 px-3 py-1 font-mono text-xs text-bone shadow-soft backdrop-blur">
+              <li key={c} className="rounded-full border border-seam bg-sable/80 px-3 py-1 font-mono text-xs text-bone backdrop-blur">
                 {c}
               </li>
             ))}
@@ -31,8 +31,9 @@ export function NotDeployed({ contracts }: { contracts: string[] }) {
 export function DoorAjar({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 120 160" className={className} aria-hidden>
-      <circle cx="96" cy="34" r="16" fill="var(--color-sun)" opacity="0.8" />
-      <path d="M20 156V58a40 40 0 0 1 80 0v98z" fill="var(--color-lilac)" />
+      <circle cx="98" cy="30" r="10" fill="none" stroke="var(--gild)" strokeOpacity="0.6" strokeWidth="1.5" />
+      <circle cx="98" cy="30" r="3.5" fill="var(--gild)" />
+      <path d="M20 156V58a40 40 0 0 1 80 0v98z" fill="var(--color-gild-soft)" />
       <path d="M20 156V58a40 40 0 0 1 80 0v98" fill="none" stroke="var(--gild)" strokeOpacity="0.35" strokeWidth="1.5" />
       <path d="M60 18v138" stroke="var(--gild)" strokeOpacity="0.5" strokeWidth="1.5" strokeDasharray="2 5" />
       <path d="M60 156V40l34 10v106z" fill="var(--pelt)" stroke="var(--gild)" strokeOpacity="0.45" strokeWidth="1.5" />

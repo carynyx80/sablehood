@@ -14,7 +14,7 @@ export function ChainPill({ className }: { className?: string }) {
       aria-label={`${copy.shell.chainLabel}: ${activeChainConfig.name}. ${title}`}
       data-testid="chain-pill"
       className={cx(
-        "inline-flex min-h-11 items-center gap-2 rounded-full border border-seam bg-pelt px-3.5 text-[0.8rem] font-medium text-bone shadow-soft transition-colors hover:border-seam-strong sm:min-h-9",
+        "inline-flex min-h-11 items-center gap-2 rounded-full border border-seam bg-pelt px-3.5 font-mono text-[0.74rem] tracking-[0.02em] text-bone transition-colors hover:border-gild/40 sm:min-h-9",
         className,
       )}
     >

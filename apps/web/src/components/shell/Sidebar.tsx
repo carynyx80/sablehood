@@ -34,14 +34,14 @@ function NavList({ items, rail, onNavigate }: { items: NavItem[]; rail: boolean;
                 aria-current={active ? "page" : undefined}
                 data-nav={item.key}
                 className={cx(
-                  "group relative flex min-h-11 items-center gap-3 rounded-2xl px-3 text-[0.94rem] transition-colors",
+                  "group relative flex min-h-11 items-center gap-3 rounded-xl px-3 text-[0.93rem] transition-colors",
                   active ? "font-semibold text-gild" : "font-medium text-ash hover:bg-bone/4 hover:text-bone",
                 )}
               >
                 {active && (
                   <motion.span
                     layoutId={onNavigate ? "nav-active-overlay" : "nav-active"}
-                    className="absolute inset-0 rounded-2xl bg-gild/8 ring-1 ring-gild/10 ring-inset"
+                    className="absolute inset-0 rounded-xl bg-gild/[0.07] ring-1 ring-gild/20 ring-inset"
                     transition={sidebarSpring}
                   />
                 )}
@@ -79,7 +79,7 @@ export function Sidebar({
       aria-label={copy.nav.primaryLabel}
       data-testid="sidebar"
       data-collapsed={rail ? "true" : "false"}
-      className="sidebar sticky top-0 hidden h-dvh shrink-0 flex-col overflow-x-hidden overflow-y-auto border-r border-seam bg-pelt/75 backdrop-blur-xl md:flex"
+      className="sidebar sticky top-0 hidden h-dvh shrink-0 flex-col overflow-x-hidden overflow-y-auto border-r border-seam bg-sable/80 backdrop-blur-xl md:flex"
       initial={false}
       animate={mounted ? { width } : undefined}
       transition={sidebarSpring}
@@ -95,7 +95,7 @@ export function Sidebar({
       <nav className="flex-1 px-3.5 py-2">
         <NavList items={items} rail={rail} />
       </nav>
-      <div className="mx-3.5 mb-3 flex flex-col gap-0.5 rounded-2xl bg-stone/60 p-1.5">
+      <div className="mx-3.5 mb-3 flex flex-col gap-0.5 rounded-2xl border border-seam bg-pelt p-1.5">
         <SoundToggle />
         <ReplayIntroButton />
         <XLink />
@@ -107,7 +107,7 @@ export function Sidebar({
             aria-label={collapsed || !isDesktop ? copy.shell.expand : copy.shell.collapse}
             aria-keyshortcuts="["
             aria-expanded={isDesktop ? !collapsed : false}
-            className="flex min-h-11 w-full items-center gap-3 rounded-xl px-2 text-[0.9rem] font-medium text-ash hover:bg-pelt hover:text-bone"
+            className="flex min-h-11 w-full items-center gap-3 rounded-xl px-2 text-[0.9rem] font-medium text-ash hover:bg-bone/5 hover:text-bone"
           >
             <span className="grid w-6 shrink-0 place-items-center">
               {collapsed || !isDesktop ? <IconChevronRight /> : <IconChevronLeft />}
@@ -137,7 +137,7 @@ export function SidebarOverlay({ items, open, onClose }: { items: NavItem[]; ope
           <motion.button
             type="button"
             aria-label={copy.shell.close}
-            className="absolute inset-0 bg-bone/20 backdrop-blur-sm"
+            className="absolute inset-0 bg-sable/70 backdrop-blur-sm"
             onClick={onClose}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -161,7 +161,7 @@ export function SidebarOverlay({ items, open, onClose }: { items: NavItem[]; ope
             <nav className="flex-1 overflow-y-auto px-3 py-2">
               <NavList items={items} rail={false} onNavigate={onClose} />
             </nav>
-            <div className="mx-3 mb-3 flex flex-col gap-0.5 rounded-2xl bg-stone/60 p-1.5">
+            <div className="mx-3 mb-3 flex flex-col gap-0.5 rounded-2xl border border-seam bg-pelt p-1.5">
               <SoundToggle />
               <ReplayIntroButton onDone={onClose} />
             </div>

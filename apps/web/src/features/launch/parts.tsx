@@ -61,7 +61,7 @@ export function HowItWorks() {
       <ol className="grid gap-4 md:grid-cols-3">
         {c.how.steps.map((s, i) => (
           <li key={s.title} className="flex flex-col gap-2">
-            <span className="grid size-10 place-items-center rounded-2xl bg-lilac font-display text-lg text-gild">{i + 1}</span>
+            <span className="grid size-10 place-items-center rounded-[12px] border border-gild/30 bg-gild/10 font-mono text-sm text-gild">{String(i + 1).padStart(2, "0")}</span>
             <p className="font-medium text-bone">{s.title}</p>
             <p className="text-sm leading-relaxed text-ash">{s.body}</p>
           </li>

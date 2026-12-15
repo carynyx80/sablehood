@@ -5,12 +5,12 @@ export function PageHeader({ eyebrow, title, lead, aside }: { eyebrow?: string; 
     <header className="mb-8 flex flex-col gap-5 md:mb-12 md:flex-row md:items-end md:justify-between">
       <div className="max-w-2xl">
         {eyebrow && (
-          <p className="eyebrow mb-4 inline-flex items-center gap-2 rounded-full bg-gild/8 px-3 py-1">
-            <span className="size-1.5 rounded-full bg-gild" aria-hidden />
+          <p className="eyebrow mb-4 inline-flex items-center gap-2.5">
+            <span className="size-1.5 bg-gild shadow-[0_0_10px_var(--color-gild)]" aria-hidden />
             {eyebrow}
           </p>
         )}
-        <h1 className="font-display text-[2.35rem] leading-[1.06] text-bone md:text-[3.25rem]">{title}</h1>
+        <h1 className="font-display text-[2.4rem] leading-[1] text-bone md:text-[3.6rem]">{title}</h1>
         {lead && <p className="mt-4 max-w-xl text-[1.04rem] leading-relaxed text-ash">{lead}</p>}
       </div>
       {aside && <div className="shrink-0">{aside}</div>}

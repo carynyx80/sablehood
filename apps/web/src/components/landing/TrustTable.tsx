@@ -7,7 +7,7 @@ export function TrustTable() {
     <div className="card overflow-hidden shadow-lift">
       <table className="hidden w-full text-left md:table">
         <thead>
-          <tr className="border-b border-seam bg-stone/60 text-xs tracking-[0.08em] text-ash uppercase">
+          <tr className="border-b border-seam bg-sable/60 font-mono text-[0.7rem] tracking-[0.14em] text-ash uppercase">
             <th scope="col" className="w-[16%] px-7 py-4 font-semibold">{c0}</th>
             <th scope="col" className="w-[38%] px-7 py-4 font-semibold">{c1}</th>
             <th scope="col" className="px-7 py-4 font-semibold">{c2}</th>
@@ -16,7 +16,7 @@ export function TrustTable() {
         <tbody>
           {copy.trust.rows.map((r) => (
             <tr key={r.part} className="border-b border-seam align-top last:border-0">
-              <th scope="row" className="px-7 py-6 font-display text-[1.3rem] font-normal text-bone">{r.part}</th>
+              <th scope="row" className="px-7 py-6 font-display text-[1.35rem] text-bone">{r.part}</th>
               <td className="px-7 py-6 text-[0.95rem] leading-relaxed text-bone">{r.who}</td>
               <td className="px-7 py-6 text-[0.95rem] leading-relaxed text-ash">{r.limit}</td>
             </tr>

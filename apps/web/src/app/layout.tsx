@@ -4,14 +4,14 @@ import { brand } from "@/config";
 import { SoundProvider } from "@/components/providers/SoundProvider";
 import { ToastProvider } from "@/components/ui/Toast";
 import { rootMetadata } from "@/lib/metadata";
-import { fraunces, geistMono, jakarta } from "./fonts";
+import { geistMono, geistPixel, geistSans } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = rootMetadata;
 
 export const viewport: Viewport = {
   themeColor: brand.theme.sable,
-  colorScheme: "light",
+  colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -24,7 +24,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={`${jakarta.variable} ${geistMono.variable} ${fraunces.variable}`}
+      className={`${geistSans.variable} ${geistMono.variable} ${geistPixel.variable}`}
       data-sidebar="expanded"
       suppressHydrationWarning
     >

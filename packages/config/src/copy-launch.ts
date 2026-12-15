@@ -22,7 +22,7 @@ export const launchCopy = {
   home: {
     eyebrow: `Launchpad · vault · bridge · perps · ${brand.chain.name}`,
     title: "Launch, hold and trade, all in BTC",
-    lead: `${N} is one home for BTC on ${brand.chain.name}. Launch a token paired with BTC today. Next: a BTC vault with withdrawals protected against quantum computers, a bridge that brings real Bitcoin over as sats, and perps where your margin and profit are in sats.`,
+    lead: `${N} is one home for BTC on ${brand.chain.name}. Launch a token paired with BTC, and keep BTC in a vault where every withdrawal needs your wallet and a one-time hash key. Next: a bridge that brings real Bitcoin over as sats, and perps where your margin and profit are in sats.`,
     primary: "Launch a token",
     secondary: "Browse launches",
     facts: [
@@ -30,6 +30,18 @@ export const launchCopy = {
       { value: "Yours", label: `${P} records your wallet as the creator, with its fees and controls` },
       { value: "Live", label: `Fees, threshold and progress read from ${P}' contracts` },
     ],
+    art: {
+      core: "BTC",
+      network: brand.chain.name,
+      launch: "Launch",
+      launchSub: "Paired with cbBTC",
+      hold: "Hold",
+      holdSub: "Post-quantum vault",
+      trade: "Trade",
+      tradeSub: "Margined in sats",
+      curve: "Bonding curve",
+    },
+    factsLabel: "At a glance",
     suiteEyebrow: `What ${N} does`,
     suiteTitle: "One product, built around BTC",
     suiteBody: "Each part uses BTC as its unit. A part shows Live once its contracts are deployed on this network.",
@@ -41,6 +53,7 @@ export const launchCopy = {
         name: "Launch",
         line: "Launch a token paired with BTC in one flow. Buyers pay in BTC, and the pool it graduates into holds BTC.",
         href: "/launch",
+        docsHref: "/docs",
         contract: "LaunchRegistry",
       },
       {
@@ -48,6 +61,7 @@ export const launchCopy = {
         name: "Hold",
         line: "Keep BTC in a vault where a withdrawal needs your wallet and a one-time hash key built to resist quantum computers.",
         href: "/vault",
+        docsHref: "/docs/vault",
         contract: "SableVault",
       },
       {
@@ -55,6 +69,7 @@ export const launchCopy = {
         name: "Bridge",
         line: "Send real Bitcoin and receive sats on-chain. Deposits are checked against Bitcoin block headers, and reserves are public.",
         href: "/bridge",
+        docsHref: "/docs/bridge",
         contract: "SableBridge",
       },
       {
@@ -62,6 +77,7 @@ export const launchCopy = {
         name: "Trade",
         line: "Go long or short on BTC with sats as margin, so your profit and loss stay in sats instead of dollars.",
         href: "/trade",
+        docsHref: "/docs/perps-math",
         contract: "SablePerps",
       },
       {
@@ -69,6 +85,7 @@ export const launchCopy = {
         name: "Provide",
         line: "Supply sats to the pool that takes the other side of trades, and earn its share of trading fees. It also takes the losses when traders win.",
         href: "/pool",
+        docsHref: "/docs/pool",
         contract: "SablePool",
       },
     ],

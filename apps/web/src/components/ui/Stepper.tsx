@@ -62,8 +62,8 @@ export function Stepper({ steps, label, orientation = "vertical" }: { steps: Ste
             <motion.span
               layout
               className={cx(
-                "relative z-10 grid size-6 shrink-0 place-items-center rounded-full border text-[0.7rem] font-semibold",
-                s.state === "done" && "border-gild bg-gild text-on-accent",
+                "relative z-10 grid size-6 shrink-0 place-items-center rounded-full border font-mono text-[0.68rem] font-medium",
+                s.state === "done" && "border-gild bg-gild text-on-accent shadow-[0_0_12px_-2px_var(--color-gild)]",
                 s.state === "current" && "animate-[seam-pulse_1.6s_ease-out_infinite] border-gild bg-pelt text-gild",
                 s.state === "pending" && "border-seam bg-pelt text-ash",
                 s.state === "failed" && "border-ember bg-ember text-on-accent",

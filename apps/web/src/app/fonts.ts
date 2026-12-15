@@ -1,25 +1,12 @@
-import localFont from "next/font/local";
 import { GeistMono } from "geist/font/mono";
+import { GeistPixelSquare } from "geist/font/pixel";
+import { GeistSans } from "geist/font/sans";
 
-// Self-hosted so builds need no font CDN. Licences: src/fonts/*-OFL.txt (SIL Open Font License 1.1).
-// Display: Fraunces (variable: optical size + weight), a soft, airy serif for headlines and figures.
-export const fraunces = localFont({
-  src: [
-    { path: "../fonts/Fraunces-Variable.woff2", weight: "300 700", style: "normal" },
-    { path: "../fonts/Fraunces-Variable-Italic.woff2", weight: "300 700", style: "italic" },
-  ],
-  variable: "--font-fraunces",
-  display: "swap",
-  fallback: ["Georgia", "serif"],
-});
-
-// UI: Plus Jakarta Sans (variable weight), crisp and friendly at small sizes, with tabular figures.
-export const jakarta = localFont({
-  src: [{ path: "../fonts/PlusJakartaSans-Variable.woff2", weight: "200 800", style: "normal" }],
-  variable: "--font-jakarta",
-  display: "swap",
-  fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
-});
-
-// Mono: Geist Mono for hashes, addresses and code.
+// Self-hosted through next/font (the geist package ships the files), so builds and pages need no font CDN.
+// Licence: SIL Open Font License 1.1 (src/fonts/Geist-OFL.txt).
+// Display and UI: Geist Sans (variable weight), a precise grotesk set tight for headlines and open for body text.
+export const geistSans = GeistSans;
+// Mono: Geist Mono for numbers, hashes, addresses, labels and code.
 export const geistMono = GeistMono;
+// Pixel: Geist Pixel Square, used sparingly for terminal accents in the intro and hero illustration.
+export const geistPixel = GeistPixelSquare;

@@ -2,7 +2,6 @@
 
 import { launchCopy, type PonsDeployment } from "@/config";
 import { Badge } from "@/components/ui/Badge";
-import { Callout } from "@/components/ui/Callout";
 import { SourceTag } from "@/components/ui/SourceTag";
 import { activeChainConfig } from "@/lib/chains";
 import { formatUnits } from "@/lib/format";
@@ -36,20 +35,6 @@ export function tokens(v: bigint, decimals: number, symbol?: string, maxFraction
 /** bps (0..10000) → "42.17%" */
 export function pct(bps: bigint): string {
   return `${(Number(bps) / 100).toFixed(2)}%`;
-}
-
-export function RiskNote() {
-  return (
-    <div data-testid="launch-risk">
-      <Callout tone="warn" title={c.risk.title}>
-        <ul className="mt-1 list-disc space-y-1 pl-5">
-          {c.risk.items.map((t) => (
-            <li key={t}>{t}</li>
-          ))}
-        </ul>
-      </Callout>
-    </div>
-  );
 }
 
 export function HowItWorks() {

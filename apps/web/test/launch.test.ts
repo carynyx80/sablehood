@@ -300,11 +300,8 @@ describe("launch route and copy", () => {
     expect(navItems({ stage: 1 }).map((i) => i.key)).toContain("launch");
   });
 
-  it("names Pons as the protocol and carries the risk note", () => {
+  it("names Pons as the protocol", () => {
     expect(launchCopy.form.submit).toMatch(/Pons/);
-    expect(launchCopy.risk.items.join(" ")).toMatch(/lose all/);
-    expect(launchCopy.risk.items.join(" ")).toMatch(/third-party/);
-    expect(launchCopy.risk.items.join(" ")).toMatch(/wrapped BTC token/);
   });
 
   it("leads the navigation with Launch and no longer refuses non-ETH curves", () => {

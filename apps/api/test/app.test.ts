@@ -63,6 +63,7 @@ describe("api with no deployments and no database", () => {
     expect(s.contracts).toBe("not-deployed");
     expect(s.rpc).toEqual({ error: "not-configured" });
     expect(s.bitcoin.core).toEqual({ ok: false, error: "not-configured" });
+    expect(s.bitcoin.needed).toBe(false); // no bridge deployed: Bitcoin sources are not required
     expect(s.db).toEqual({ ok: false, error: "not-configured" });
     expect(s.bridge).toBeNull();
   });

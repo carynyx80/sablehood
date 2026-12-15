@@ -158,6 +158,27 @@ export function assemble(chainId, stages, existing = null) {
   return out;
 }
 
+/**
+ * Adds the contracts of a standalone deploy record (e.g. <id>.launch.json, written by DeployLaunchRegistry, which
+ * is outside the governance -> stage1 -> stage2 -> stage3 plan) to the merged file, so re-assembling never drops them.
+ */
+export function mergeStandalone(dep, record, label) {
+  if (Number(record.chainId) !== dep.chainId) throw new AssembleError(`${label}: chainId ${record.chainId} != ${dep.chainId}`);
+  for (const [name, e] of Object.entries(record.contracts ?? {})) {
+    const address = typeof e === "string" ? e : e?.address;
+    if (typeof address !== "string" || !ADDR.test(address)) throw new AssembleError(`${label}: ${name} has no valid address`);
+    if (dep.contracts[name] && !sameAddr(dep.contracts[name].address, address)) {
+      throw new AssembleError(`${name} has two addresses: ${dep.contracts[name].address} and ${address} (${label})`);
+    }
+    const entry = { address };
+    const tx = typeof e === "object" ? (e.deployTx ?? e.txHash) : undefined;
+    if (tx) entry.deployTx = tx;
+    if (typeof e === "object" && Number.isInteger(e.block)) entry.block = e.block;
+    dep.contracts[name] = entry;
+  }
+  return dep;
+}
+
 /** Errors that keep the merged file from being what the services accept (packages/abi DeploymentsSchema). */
 export function validate(dep, chainId) {
   const errs = [];
@@ -208,6 +229,8 @@ function main() {
   }
   const existing = existsSync(file) ? readJson(file) : null;
   const dep = assemble(a.chain, loadStages(dir, a.chain), existing);
+  const launchFile = join(dir, `${a.chain}.launch.json`);
+  if (existsSync(launchFile)) mergeStandalone(dep, readJson(launchFile), `${a.chain}.launch.json`);
   writeFileSync(file, `${JSON.stringify(dep, null, 2)}\n`);
   console.log(`${file}: ${Object.keys(dep.contracts).length} contracts from ${Object.keys(dep.stages).join(", ")}`);
 }

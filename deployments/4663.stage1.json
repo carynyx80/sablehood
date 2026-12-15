@@ -1,0 +1,24 @@
+{
+  "chainId": 4663,
+  "compiler": {
+    "evmVersion": "cancun",
+    "optimizer": true,
+    "optimizerRuns": 10000,
+    "solc": "0.8.26",
+    "viaIR": false
+  },
+  "contracts": {
+    "EcdsaVerifier": "0xDf2c2B5Aa6fE5069e7EAFD3cb2b604A38229a202",
+    "SableKeys": "0x637159017AbCdbE3f6FBF5bad2Bafc97668DaC6d",
+    "SableVault": "0xD4f9322175A239D12E0511E53a3b685284947745",
+    "SableVerifierRouter": "0xFdCFD71549d32C9E9a7f0B88f580DAeC45676b7D",
+    "WotsVerifier": "0xB804a02E2EB0DeAEa5a1AB82B0C331Eb40400f8A"
+  },
+  "gitCommit": "a6445902258a2df2fb82087728dac206824547b6",
+  "params": {
+    "routerAdmin": "0xb18C33FD34E27397318dDc56B08c9A63DDE9c343",
+    "vaultOwner": "0x78b56Dcc7b5165F7fd6aB4A406c1120A0Cf707AF"
+  },
+  "script": "packages/contracts/script/DeployStage1.s.sol",
+  "scriptBlock": 138547018
+}

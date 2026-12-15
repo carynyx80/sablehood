@@ -1,0 +1,129 @@
+{
+  "chainId": 4663,
+  "block": 138547100,
+  "blockSource": "highest deploy receipt in the forge broadcast file",
+  "deploymentFile": "deployments/4663.json",
+  "deploymentGitCommit": null,
+  "artifactsGitCommit": "b75eb817f19144a0b571a8b4ea14fc4c7ce659fe",
+  "compiler": {
+    "solc": "0.8.26+commit.8a97fa7a",
+    "optimizer": true,
+    "optimizerRuns": 10000,
+    "evmVersion": "cancun",
+    "viaIR": false
+  },
+  "method": "keccak256 of eth_getCode at `block`; maskedCodeKeccak zeroes every deployedBytecode.immutableReferences range and is compared with the forge artifact masked the same way",
+  "allMatch": true,
+  "contracts": {
+    "SableGovernor": {
+      "address": "0xb18C33FD34E27397318dDc56B08c9A63DDE9c343",
+      "deployTx": "0x334ea1bb5895cc2ed1d30291c0a635932ae148a1a2e921ee3b2700ad4993ba36",
+      "deployBlock": 138545577,
+      "codeBytes": 12932,
+      "codeKeccak": "0x418e9c7fe0f9d1aea4e0ed3b3d19cb3a540446b5910990b84094e8623c5e5b5f",
+      "maskedCodeKeccak": "0x70df1738d42f491c603a589d8f6dafc750cdbb0f15cd2eb1e8733e155d860f7c",
+      "artifactMaskedKeccak": "0x70df1738d42f491c603a589d8f6dafc750cdbb0f15cd2eb1e8733e155d860f7c",
+      "immutables": {
+        "SableGovernor.multisig": "0x00000000000000000000000078b56dcc7b5165f7fd6ab4a406c1120a0cf707af",
+        "SableGovernor.verifier": "0x000000000000000000000000b804a02e2eb0deaea5a1ab82b0c331eb40400f8a",
+        "SableGovernor.vault": "0x000000000000000000000000d4f9322175a239d12e0511e53a3b685284947745"
+      },
+      "match": true
+    },
+    "SableMultisig": {
+      "address": "0x78b56Dcc7b5165F7fd6aB4A406c1120A0Cf707AF",
+      "deployTx": "0x38b5a249584543c074d75824fb866528bffd59ee2748fccc53e64ead303d95e5",
+      "deployBlock": 138545539,
+      "codeBytes": 5579,
+      "codeKeccak": "0x4e36938ae4ed248071e8f48b61db093d3120af8fd8021bfa30ae62d72df90fb8",
+      "maskedCodeKeccak": "0xfc9750c02c1340f41e5e056101e5ac23d6fe657ca742a39d9676c8f9c684f6c2",
+      "artifactMaskedKeccak": "0xfc9750c02c1340f41e5e056101e5ac23d6fe657ca742a39d9676c8f9c684f6c2",
+      "immutables": {
+        "ast#42927": "0x422291c9b20d1f2931ec23bfe0e6a5ebe60a38c369d4c2e7b16a1f98f087d095",
+        "ast#42929": "0x0000000000000000000000000000000000000000000000000000000000001237",
+        "ast#42931": "0x00000000000000000000000078b56dcc7b5165f7fd6ab4a406c1120a0cf707af",
+        "ast#42933": "0x1b719b8fb00d75a16c6e8f7db483874ead534caf1de5e046f762312ad7c711e5",
+        "ast#42935": "0xc89efdaa54c0f20c7adf612882df0950f5a951637e0307cdcb4c672f298b8bc6",
+        "ast#42938": "0x5361626c654d756c74697369670000000000000000000000000000000000000d",
+        "ast#42941": "0x3100000000000000000000000000000000000000000000000000000000000001"
+      },
+      "match": true
+    },
+    "WotsVerifier": {
+      "address": "0xB804a02E2EB0DeAEa5a1AB82B0C331Eb40400f8A",
+      "deployTx": "0x63fb3d7490417a8e8c39a8ed4b29790b06603c0dbc1c67d0b40d7ee6e54c698f",
+      "deployBlock": 138545556,
+      "codeBytes": 1156,
+      "codeKeccak": "0xad1a61af06b9cacaa7fc2a3cdd16e6f1bbd13399106df5acd254b1bb6dcd93c8",
+      "maskedCodeKeccak": "0xad1a61af06b9cacaa7fc2a3cdd16e6f1bbd13399106df5acd254b1bb6dcd93c8",
+      "artifactMaskedKeccak": "0xad1a61af06b9cacaa7fc2a3cdd16e6f1bbd13399106df5acd254b1bb6dcd93c8",
+      "immutables": {},
+      "match": true
+    },
+    "EcdsaVerifier": {
+      "address": "0xDf2c2B5Aa6fE5069e7EAFD3cb2b604A38229a202",
+      "deployTx": "0x3dbfb448628deeaa95d827eb7e89080d2b5d90e797d7a3fce06f51272e0e304c",
+      "deployBlock": 138547041,
+      "codeBytes": 721,
+      "codeKeccak": "0x05f9d991d025fe9dce541c55769add586cfc81a3feba7d9c2ec19132d29091bc",
+      "maskedCodeKeccak": "0x05f9d991d025fe9dce541c55769add586cfc81a3feba7d9c2ec19132d29091bc",
+      "artifactMaskedKeccak": "0x05f9d991d025fe9dce541c55769add586cfc81a3feba7d9c2ec19132d29091bc",
+      "immutables": {},
+      "match": true
+    },
+    "SableKeys": {
+      "address": "0x637159017AbCdbE3f6FBF5bad2Bafc97668DaC6d",
+      "deployTx": "0x56bebfefe5f577818f897773da16102d85ecde24b956e0484058eb2c0af7b0f5",
+      "deployBlock": 138547100,
+      "codeBytes": 331,
+      "codeKeccak": "0x19be1cee647923f986af1efe7c09cc3f00a2a3accbe1f82bd09d60d74ab89658",
+      "maskedCodeKeccak": "0x19be1cee647923f986af1efe7c09cc3f00a2a3accbe1f82bd09d60d74ab89658",
+      "artifactMaskedKeccak": "0x19be1cee647923f986af1efe7c09cc3f00a2a3accbe1f82bd09d60d74ab89658",
+      "immutables": {},
+      "match": true
+    },
+    "SableVault": {
+      "address": "0xD4f9322175A239D12E0511E53a3b685284947745",
+      "deployTx": "0x3b12c18605e3aab8bcee4d4434848a7b31fd5b1ef0acbd1f98070a9f4d058d97",
+      "deployBlock": 138547079,
+      "codeBytes": 12276,
+      "codeKeccak": "0xa75c4669325e0d269f6473ce366f74bcf09aea3a674e08980c43f5184b1a6ab7",
+      "maskedCodeKeccak": "0xf66b0fc62019f48643b135c5105e7d0102f37b82135491f0b183ee209f2e6755",
+      "artifactMaskedKeccak": "0xf66b0fc62019f48643b135c5105e7d0102f37b82135491f0b183ee209f2e6755",
+      "immutables": {
+        "PqGuard.verifier": "0x000000000000000000000000b804a02e2eb0deaea5a1ab82b0c331eb40400f8a",
+        "PqGuard._withdrawTag": "0x3faeb24afb8732db04e513645c8ae272d5395ea1c32ef939a3b6348871f75d6e",
+        "PqGuard._rotateTag": "0xbb1494932fe7df5a465281e65043346e9dc2582a3aeb68d9b47d96ae9265d43f",
+        "PqGuard._cancelTag": "0x2c0fa4cc761f0cecff845d60943363ded0f7da7c62aad562d9eff81fb4b04061",
+        "SableVault.owner": "0x00000000000000000000000078b56dcc7b5165f7fd6ab4a406c1120a0cf707af"
+      },
+      "match": true
+    },
+    "SableVerifierRouter": {
+      "address": "0xFdCFD71549d32C9E9a7f0B88f580DAeC45676b7D",
+      "deployTx": "0xbdd3f12ed07ef56aae3770d9ff07a6f7c8d23c1ccc7d703396778e7759a09895",
+      "deployBlock": 138547067,
+      "codeBytes": 1852,
+      "codeKeccak": "0x942fe719566bb7ab0fbd916151cd9fd24c598a6b8c1d988b69323b191205b6e6",
+      "maskedCodeKeccak": "0x942fe719566bb7ab0fbd916151cd9fd24c598a6b8c1d988b69323b191205b6e6",
+      "artifactMaskedKeccak": "0x942fe719566bb7ab0fbd916151cd9fd24c598a6b8c1d988b69323b191205b6e6",
+      "immutables": {},
+      "match": true
+    },
+    "LaunchRegistry": {
+      "address": "0xADF1562f67CC93C9C74f62d6185E1a93f458f436",
+      "deployTx": "0xbfbd13e1369d6c29456b4bed81c273d3f4e9ac73964ba779f0ae0668dbd6b7c2",
+      "deployBlock": 138504324,
+      "codeBytes": 4360,
+      "codeKeccak": "0x129a8a310a73dc31a935039afbe810e24629bc4ba6fa7e7a5fc01354188827cd",
+      "maskedCodeKeccak": "0x9a9506c6d58a33874b3f2cc304f34a563c318ea8ad98e152cc17a77af9776b69",
+      "artifactMaskedKeccak": "0x9a9506c6d58a33874b3f2cc304f34a563c318ea8ad98e152cc17a77af9776b69",
+      "immutables": {
+        "LaunchRegistry.ponsFactory": "0x0000000000000000000000007ed598bcef8bd9edd8c97a195c6d13f40801ec7e",
+        "LaunchRegistry.pairToken": "0x000000000000000000000000cec185eb182c47d1ba1efc84e6959e18cd620be4",
+        "LaunchRegistry.registrationWindow": "0x0000000000000000000000000000000000000000000000000000000000015180"
+      },
+      "match": true
+    }
+  }
+}

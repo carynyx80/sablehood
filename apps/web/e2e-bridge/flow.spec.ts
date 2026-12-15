@@ -122,14 +122,17 @@ test("withdraw: address validated, burn, queue position, payout proven, Paid", a
   await expect(item.getByTestId("queue-position")).toHaveText("Next in line for payout");
   await expect(page.getByTestId("sats-balance")).toContainText("600,000");
 
-  // custody pays on Bitcoin (test tx), the relayer proves the payout
+  // custody pays on Bitcoin from the reserve (test tx spending the deposit output, change back to the
+  // deposit script); the relayer proves the payout with the spent transaction as evidence
   const script = addressToScript(valid, "regtest");
-  const payout = (await A.mine(ops, 1, [{ script, value: 398_500n }]))!;
+  const payout = (await A.mine(ops, 1, [{ script, value: 398_500n }, { script: p2wsh, value: 601_000n }], { txid: first.txid, vout: 0 }))!;
   await A.mine(ops, 5);
-  await A.send(ops, { address: A.a("SableBridge"), abi: SableBridgeAbi, functionName: "provePayout", args: [[1n], payout.blockHash, payout.raw, payout.proof, payout.txIndex, [0]] });
+  await A.send(ops, { address: A.a("SableBridge"), abi: SableBridgeAbi, functionName: "provePayout", args: [[1n], payout.blockHash, payout.raw, payout.proof, payout.txIndex, [0], [first.raw]] });
   await expect(item).toHaveAttribute("data-state", "paid");
   await expect(item.getByTestId("payout-txid")).toContainText(payout.txidDisplay);
   await expect(item).toContainText("398,500 sats paid in output 0");
+  // the spent deposit output left the reserve; the change output is the reserve from now on
+  reserve.splice(0, 1, { txid: payout.txidDisplay, vout: 1, valueSats: 601_000n, script: bytesToHex(p2wsh) });
 });
 
 test("pause: shown with its automatic expiry, withdrawals refused, a proven deposit queues and mints after unpause", async ({ page }) => {

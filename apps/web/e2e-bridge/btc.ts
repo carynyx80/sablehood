@@ -18,13 +18,22 @@ export function mineHeader(prev: Uint8Array, root: Uint8Array, time: number) {
 }
 
 let seed = 1;
-/** A stripped transaction with one (unsigned, arbitrary) input and the given outputs. */
-export function rawTx(outputs: { script: Uint8Array; value: bigint }[]) {
+export interface Outpoint {
+  /** internal byte order */
+  txid: Uint8Array;
+  vout: number;
+}
+
+/**
+ * A stripped transaction with one unsigned input and the given outputs. The input spends `spend` when given
+ * (a payout must spend reserve outputs), otherwise an arbitrary outpoint (a deposit from outside the reserve).
+ */
+export function rawTx(outputs: { script: Uint8Array; value: bigint }[], spend?: Outpoint) {
   const raw = concatBytes(
     u32LE(2),
     encodeVarint(1),
-    sha256d(Uint8Array.of(seed++ & 0xff, (seed >> 8) & 0xff, 0x5a)),
-    u32LE(0),
+    spend ? spend.txid : sha256d(Uint8Array.of(seed++ & 0xff, (seed >> 8) & 0xff, 0x5a)),
+    u32LE(spend ? spend.vout : 0),
     encodeVarint(0),
     u32LE(0xffffffff),
     encodeVarint(outputs.length),

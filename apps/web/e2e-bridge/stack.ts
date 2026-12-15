@@ -96,7 +96,8 @@ export default async function globalSetup(_config: FullConfig) {
   const deployAnvil = spawnLogged(join(bin, "anvil"), ["--port", String(ANVIL_PORT), "--chain-id", "31337"], { cwd: WEB, env, log: join(logs, "anvil-deploy.log") });
   await waitFor(rpcUrl, ping, "anvil", 30_000);
   const [deployer] = (await rpc(rpcUrl, "eth_accounts")) as string[];
-  if (!existsSync(join(CONTRACTS, "out"))) execFileSync(join(bin, "forge"), ["build", "--offline"], { cwd: CONTRACTS, env, stdio: "inherit" });
+  // incremental: a no-op when the contracts are unchanged since the last build
+  execFileSync(join(bin, "forge"), ["build", "--offline"], { cwd: CONTRACTS, env, stdio: "inherit" });
   execFileSync(join(bin, "forge"), ["script", "script/DeployLocalStack.s.sol", "--rpc-url", rpcUrl, "--broadcast", "--unlocked", "--sender", deployer!, "--offline", "--slow"], {
     cwd: CONTRACTS,
     env,

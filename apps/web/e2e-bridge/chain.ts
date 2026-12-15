@@ -9,7 +9,7 @@ import { BtcHeaderRelayAbi } from "@sablehood/abi/generated/BtcHeaderRelay";
 import { DepositRegistryAbi } from "@sablehood/abi/generated/DepositRegistry";
 import { ReserveLedgerAbi } from "@sablehood/abi/generated/ReserveLedger";
 import { SableBridgeAbi } from "@sablehood/abi/generated/SableBridge";
-import { mineBlocks, rawTx, type MinedTx } from "./btc";
+import { mineBlocks, rawTx, type MinedTx, type Outpoint } from "./btc";
 import { CHAIN_ID, STATE_FILE, type StackState } from "./stack";
 
 export const stack = (): StackState => JSON.parse(readFileSync(STATE_FILE, "utf8"));
@@ -31,11 +31,11 @@ export function actors() {
 
   let btcTime = 0;
   /** Bitcoin blocks on top of the relay's tip, submitted by the relayer. Returns the mined tx when given. */
-  const mine = async (relayer: Address, count: number, outputs?: { script: Uint8Array; value: bigint }[]): Promise<MinedTx | null> => {
+  const mine = async (relayer: Address, count: number, outputs?: { script: Uint8Array; value: bigint }[], spend?: Outpoint): Promise<MinedTx | null> => {
     const tip = (await pub.readContract({ address: a("BtcHeaderRelay"), abi: BtcHeaderRelayAbi, functionName: "bestTip" })) as Hex;
     const h = (await pub.readContract({ address: a("BtcHeaderRelay"), abi: BtcHeaderRelayAbi, functionName: "getHeader", args: [tip] })) as { timestamp: number };
     btcTime = Math.max(btcTime, h.timestamp);
-    const tx = outputs ? rawTx(outputs) : undefined;
+    const tx = outputs ? rawTx(outputs, spend) : undefined;
     const b = mineBlocks(hexToBytes(tip.slice(2)), btcTime, count, tx);
     btcTime = b.lastTime;
     await send(relayer, { address: a("BtcHeaderRelay"), abi: BtcHeaderRelayAbi, functionName: "submitHeaders", args: [b.headers] });

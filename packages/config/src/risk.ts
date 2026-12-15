@@ -50,6 +50,16 @@ export const risk = {
     fundingK1e18: b(1e9, 0, 1e12, "1e18/s"),
     fundingMaxRate1e18: b(3e9, 0, 1e12, "1e18/s"), // ≈ 9.5%/yr-ish of notional per unit skew cap; design default
     borrowRateAtFullUtil1e18: b(1e9, 0, 1e12, "1e18/s"),
+    // BTC-USD market launch values (sizes in USD x 1e18; mirrored in deploy/robinhood-mainnet.env M0_*).
+    btcUsdMarket: {
+      oiCapPerSideUsd: 25_000, // small at launch (spec: stage 3 starts with small OI caps)
+      skewScaleUsd: 1_000_000,
+      minSizeUsd: 10,
+      perBlockNotionalCapSats: 25_000_000,
+      heartbeatSec: 6 * HOUR, // V13: largest observed feed gap 15,215 s
+      graceSec: HOUR,
+      gapBandBps: 500,
+    },
   },
   oracle: {
     maxDeviationBps: { btc: b(100, 10, 1000, "bps"), stock: b(150, 10, 1000, "bps") },

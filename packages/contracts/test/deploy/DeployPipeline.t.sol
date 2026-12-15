@@ -22,6 +22,7 @@ import {SablePool} from "../../src/perps/SablePool.sol";
 import {SablePerps} from "../../src/perps/SablePerps.sol";
 import {FeeCollector} from "../../src/perps/FeeCollector.sol";
 import {MockAggregator} from "../perps/mocks/MockAggregator.sol";
+import {MockSats} from "../perps/mocks/MockSats.sol";
 
 /// @notice The planned deploy pipeline (governance -> stage 1 -> stage 2 -> stage 3) on a local EVM with the chain
 ///         id set to Robinhood Chain mainnet (4663): predicted addresses, admin wiring, the fee recipient (the
@@ -527,5 +528,70 @@ contract DeployPipelineTest is Test {
         c.sats = address(new SableSats("x", "x", address(this)));
         vm.expectRevert(abi.encodeWithSelector(DeployStage3.OffPlanInput.selector, "SATS", c.sats, _at(p, 10)));
         s3.deployPlanned(p, c);
+    }
+
+    // ------------------------------------------------------------------ stage 3 on an existing BTC token
+
+    function _s3External(DeployPlan.Plan memory p) internal returns (DeployStage3.Config memory c) {
+        c = _s3Cfg(p);
+        c.sats = address(new MockSats());
+        c.externalCollateral = true;
+    }
+
+    function test_stage3_externalCollateral_skipsStage2AndStaysOnPlan() public {
+        DeployPlan.Plan memory p = _afterStage1();
+        DeployStage3.Config memory c = _s3External(p);
+        // stage 2's slots are used up (deploy.sh: zero-value self-transfers) so stage 3 starts at its planned nonce
+        vm.setNonce(p.deployer, uint64(p.baseNonce + 12));
+        DeployStage3.Deployed memory d = s3.deployPlanned(p, c);
+        assertEq(d.riskConfig, _at(p, 12));
+        assertEq(d.oracle, _at(p, 13));
+        assertEq(d.pool, _at(p, 14));
+        assertEq(d.feeCollector, _at(p, 15));
+        assertEq(d.perps, _at(p, 17));
+        assertEq(d.views, _at(p, 19));
+        assertEq(address(SablePerps(d.perps).sats()), c.sats);
+        assertEq(SablePool(d.pool).asset(), c.sats);
+        assertEq(SablePool(d.pool).decimals(), 8);
+        assertEq(SableRiskConfig(d.riskConfig).governor(), p.governor);
+        // the governor's immutable allowlist covers the planned risk config, so it can list markets
+        SableGovernor g = SableGovernor(p.governor);
+        assertTrue(g.isAllowed(d.riskConfig, SableRiskConfig.addMarket.selector));
+    }
+
+    function test_stage3_externalCollateral_refusesStage2NonceSlotsUnused() public {
+        DeployPlan.Plan memory p = _afterStage1();
+        DeployStage3.Config memory c = _s3External(p);
+        vm.expectRevert();
+        s3.deployPlanned(p, c);
+    }
+
+    function test_stage3_externalCollateral_refusesNon8Decimals() public {
+        DeployPlan.Plan memory p = _afterStage1();
+        DeployStage3.Config memory c = _s3Cfg(p);
+        c.sats = address(new SableRiskConfigDecimalsProbe());
+        c.externalCollateral = true;
+        vm.setNonce(p.deployer, uint64(p.baseNonce + 12));
+        vm.expectRevert();
+        s3.deployPlanned(p, c);
+    }
+
+    function test_stage3_noSequencerFeed_onlyWhenExplicit() public {
+        DeployPlan.Plan memory p = _afterStage1();
+        DeployStage3.Config memory c = _s3External(p);
+        vm.setNonce(p.deployer, uint64(p.baseNonce + 12));
+        c.sequencerFeed = address(0);
+        vm.expectRevert(abi.encodeWithSelector(DeployStage3.ZeroInput.selector, "SEQUENCER_FEED"));
+        s3.deployPlanned(p, c);
+        c.noSequencerFeed = true;
+        DeployStage3.Deployed memory d = s3.deployPlanned(p, c);
+        assertEq(address(SableOracle(d.oracle).sequencerFeed()), address(0));
+    }
+}
+
+/// 18-decimal token stand-in: refused as perps collateral.
+contract SableRiskConfigDecimalsProbe {
+    function decimals() external pure returns (uint8) {
+        return 18;
     }
 }

@@ -15,6 +15,10 @@
 #   MULTISIG_OWNERS, MULTISIG_THRESHOLD, GUARDIAN_ROOT            governance inputs
 #   BTC_CHECKPOINT_HEADER, BTC_CHECKPOINT_HEIGHT, BTC_CHECKPOINT_CHAINWORK, BTC_PRIOR_TIMESTAMPS,
 #   CUSTODY_XPUBS, BRIDGE_OPERATOR, RESERVES_ATTESTER, PAUSE_GUARDIANS                  stage 2 inputs
+#   PERPS_COLLATERAL        optional: an existing 8-decimal BTC token (e.g. cbBTC) as perps collateral instead of
+#                           SableSats; stage 3 then runs without stage 2. Stage 2's planned nonce slots are used up
+#                           first with zero-value self-transfers, so every stage 3 address stays on the plan (and on
+#                           the governor's immutable allowlist). Stage 2 can no longer be deployed on this plan after.
 #
 # For every stage: the chain id and EVM opcode support are checked first; the forge script is simulated against
 # the RPC without --broadcast (stage files go to deployments/.sim); the deployer balance is checked against the
@@ -147,6 +151,30 @@ check_recorded() {
   done < <(jq -r '.contracts | to_entries[] | [.key, .value] | @tsv' "$file")
 }
 
+# Uses up stage 2's planned nonce slots (7..11) with zero-value self-transfers, so stage 3 starts at its planned
+# nonce. Refuses unless the deployer is exactly at a stage 2 slot (stage 1 done, nothing else sent since).
+burn_stage2_slots() {
+  local gf="$DEP_DIR/$CHAIN_ID.governance.json" base first last nonce
+  base="$(jq -r '.plan.baseNonce' "$gf")"
+  [[ "$(lower "$(jq -r '.plan.deployer' "$gf")")" == "$(lower "$DEPLOYER")" ]] || fail "deployer is not the plan's deployer"
+  first=$((base + 7))
+  last=$((base + 12))
+  nonce="$(cast nonce "$DEPLOYER" --rpc-url "$RPC")"
+  if ((nonce == last)); then
+    note "stage 2 nonce slots already used up (nonce $nonce)"
+    return 0
+  fi
+  ((nonce >= first && nonce < last)) || fail "deployer nonce $nonce is outside stage 2's slots ($first..$((last - 1)))"
+  note "using up stage 2 nonce slots $nonce..$((last - 1)) with zero-value self-transfers"
+  summary "- stage 2 nonce slots $nonce..$((last - 1)) used up (PERPS_COLLATERAL=$PERPS_COLLATERAL)"
+  while ((nonce < last)); do
+    cast send "$DEPLOYER" --value 0 --nonce "$nonce" --private-key "$DEPLOYER_PRIVATE_KEY" --rpc-url "$RPC" >/dev/null ||
+      fail "self-transfer at nonce $nonce failed"
+    nonce=$((nonce + 1))
+  done
+  [[ "$(cast nonce "$DEPLOYER" --rpc-url "$RPC")" == "$last" ]] || fail "deployer nonce did not reach $last"
+}
+
 DEPLOYED_NOW=()
 STOP=0
 run_stage() {
@@ -163,6 +191,11 @@ run_stage() {
     fail "$stage is already recorded in deployments/$CHAIN_ID.$stage.json; refusing to deploy it twice"
   fi
   prev="$(prev_of "$stage")"
+  if [[ "$stage" == stage3 && -n "${PERPS_COLLATERAL:-}" ]]; then
+    is_addr "$PERPS_COLLATERAL" || fail "PERPS_COLLATERAL is not an address"
+    [[ ! -f "$DEP_DIR/$CHAIN_ID.stage2.json" ]] || fail "PERPS_COLLATERAL is set but stage 2 is deployed: use SableSats"
+    prev=stage1
+  fi
   if [[ -n "$prev" && ! -f "$DEP_DIR/$CHAIN_ID.$prev.json" ]]; then
     fail "$stage needs $prev first: deployments/$CHAIN_ID.$prev.json not found (run the workflow from the branch the previous deploy created, or after merging it)"
   fi
@@ -178,6 +211,8 @@ run_stage() {
   fi
 
   if [[ "$stage" == governance ]]; then unset GOVERNANCE_FILE; else export GOVERNANCE_FILE="$DEPLOYMENTS_DIR/$CHAIN_ID.governance.json"; fi
+
+  if [[ "$stage" == stage3 && -n "${PERPS_COLLATERAL:-}" ]]; then burn_stage2_slots; fi
 
   echo "== $stage: simulate $script (no broadcast)"
   rm -f "$DEP_DIR/.sim/$CHAIN_ID.$stage.json"

@@ -15,6 +15,7 @@ export interface StageContext {
 export const ROUTE_GATES: Record<string, Gate> = {
   vault: 1,
   spot: 1,
+  launch: 1,
   scan: 1,
   proof: 1,
   offline: 1,

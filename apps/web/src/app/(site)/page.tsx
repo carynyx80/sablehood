@@ -6,12 +6,34 @@ import { Section } from "@/components/landing/Section";
 import { TrustTable } from "@/components/landing/TrustTable";
 import { WalletProviders } from "@/components/providers/WalletProviders";
 import { LinkButton } from "@/components/ui/Button";
+import { cx } from "@/components/ui/cx";
 import { LaunchWorkspace } from "@/features/launch/LaunchWorkspace";
 import { contractAddress, getDeployment } from "@/lib/deployments";
 import { Badge } from "@/components/ui/Badge";
 import { pageMeta } from "@/lib/metadata";
 
 export const metadata = pageMeta("home", "/");
+
+/** Lights up every "BTC" in a headline. */
+function LitBtc({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(BTC)/).map((part, i) =>
+        part === "BTC" ? (
+          <span key={i} className="text-glow">
+            {part}
+          </span>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
+}
+
+// Bento placement for the five parts: launch is the feature, hold beside it, bridge and trade under hold,
+// the pool as a wide strip.
+const suiteLayout = ["lg:col-span-2 lg:row-span-2", "lg:col-span-2", "", "", "md:col-span-2 lg:col-span-4"];
 
 export default function Home() {
   const L = copy.landing;
@@ -21,17 +43,20 @@ export default function Home() {
     <>
       <Intro />
 
-      <section className="hero-reveal relative mx-auto grid max-w-[1280px] items-center gap-12 px-4 pt-12 pb-10 md:grid-cols-[1.15fr_1fr] md:gap-8 md:px-8 md:pt-20 md:pb-14">
+      <section className="hero-reveal relative mx-auto grid max-w-[1280px] items-center gap-14 px-4 pt-12 pb-12 md:grid-cols-[1.1fr_1fr] md:gap-10 md:px-8 md:pt-20 md:pb-16">
         <div>
-          <p className="eyebrow mb-6 inline-flex items-center gap-2 rounded-full border border-gild/15 bg-pelt/80 py-1.5 pr-3.5 pl-2 shadow-soft backdrop-blur">
-            <span className="grid size-5 place-items-center rounded-full bg-gild/10">
-              <span className="size-1.5 rounded-full bg-gild" aria-hidden />
+          <p className="eyebrow mb-7 inline-flex items-center gap-2.5 rounded-full border border-seam bg-pelt/80 py-1.5 pr-3.5 pl-2.5 backdrop-blur">
+            <span className="relative grid size-2 place-items-center" aria-hidden>
+              <span className="absolute size-2 animate-ping rounded-full bg-gild/60" />
+              <span className="size-2 rounded-full bg-gild" />
             </span>
-            {H.eyebrow}
+            <span className="text-bone/80">{H.eyebrow}</span>
           </p>
-          <h1 className="font-display text-[2.75rem] leading-[1.02] text-bone xs:text-[3.2rem] md:text-[4.4rem] lg:text-[4.9rem]">{H.title}</h1>
-          <p className="mt-6 max-w-xl text-[1.1rem] leading-relaxed text-ash">{H.lead}</p>
-          <div className="mt-9 flex flex-wrap gap-3">
+          <h1 className="font-display text-[3rem] leading-[0.94] text-bone xs:text-[3.5rem] md:text-[4.6rem] lg:text-[5.6rem]">
+            <LitBtc text={H.title} />
+          </h1>
+          <p className="mt-7 max-w-xl text-[1.08rem] leading-relaxed text-ash">{H.lead}</p>
+          <div className="mt-10 flex flex-wrap gap-3">
             <LinkButton href="/launch" variant="primary" size="lg" data-testid="home-launch-cta">
               {H.primary}
               <span aria-hidden>→</span>
@@ -41,42 +66,62 @@ export default function Home() {
             </LinkButton>
           </div>
         </div>
-        <div className="relative mx-auto w-full max-w-[420px] md:max-w-none">
+        <div className="relative mx-auto w-full max-w-[460px] md:max-w-none">
           <HeroArt />
         </div>
       </section>
 
-      <section aria-label={H.pairTitle} className="mx-auto max-w-[1280px] px-4 md:px-8">
-        <dl className="grid gap-3 rounded-[28px] border border-seam bg-pelt/80 p-3 shadow-soft backdrop-blur sm:grid-cols-3">
+      <section aria-label={H.factsLabel} className="mx-auto max-w-[1280px] px-4 md:px-8">
+        <dl className="grid overflow-hidden rounded-[20px] border border-seam bg-pelt/70 backdrop-blur sm:grid-cols-3 sm:divide-x sm:divide-seam max-sm:divide-y max-sm:divide-seam">
           {H.facts.map((f, i) => (
-            <div key={f.label} className={`flex flex-col rounded-[20px] px-5 py-5 md:px-6 ${["bg-peach/60", "bg-lilac/60", "bg-sky/60"][i % 3]}`}>
-              <dt className="order-2 mt-1 text-sm leading-snug text-ash">{f.label}</dt>
-              <dd className="order-1 font-display text-[2.2rem] leading-none text-bone md:text-[2.6rem]">{f.value}</dd>
+            <div key={f.label} className="relative flex flex-col px-6 py-7 md:px-8 md:py-9">
+              <span className="absolute top-4 right-5 font-mono text-[0.66rem] tracking-[0.14em] text-ash/70" aria-hidden>
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <dt className="order-2 mt-3 max-w-[18rem] text-sm leading-snug text-ash">{f.label}</dt>
+              <dd className={cx("order-1 font-display text-[2.6rem] leading-none md:text-[3.2rem]", i === 0 ? "text-glow" : "text-bone")}>{f.value}</dd>
             </div>
           ))}
         </dl>
       </section>
 
       <Section id="suite" eyebrow={H.suiteEyebrow} title={H.suiteTitle}>
-        <p className="mb-8 max-w-2xl text-ash">{H.suiteBody}</p>
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5" data-testid="home-suite">
+        <p className="-mt-4 mb-10 max-w-2xl text-[1.05rem] text-ash md:-mt-6">{H.suiteBody}</p>
+        <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-4" data-testid="home-suite">
           {H.suite.map((p, i) => {
             const live = contractAddress(p.contract) !== null;
+            const feature = i === 0;
             return (
-              <li key={p.key}>
+              <li key={p.key} className={suiteLayout[i]}>
                 <Link
                   href={p.href}
                   data-testid={`suite-${p.key}`}
-                  className={`card flex h-full flex-col gap-3 p-5 transition-colors hover:border-gild ${["bg-peach/40", "bg-lilac/40", "bg-sky/40", "bg-peach/40", "bg-lilac/40"][i % 5]}`}
+                  className={cx(
+                    "card group relative flex h-full flex-col gap-4 overflow-hidden p-6",
+                    feature ? "min-h-[22rem] md:p-8" : "min-h-[12.5rem]",
+                    live && "border-gild/25",
+                  )}
                 >
-                  <span className="flex items-center justify-between gap-2">
-                    <span className="font-display text-[1.6rem] leading-none text-bone">{p.name}</span>
-                    <Badge tone={live ? "rise" : "neutral"} dot={live}>
+                  {live && <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gild to-transparent" aria-hidden />}
+                  {feature && <SuiteCurve />}
+                  <span className="relative flex items-center justify-between gap-2">
+                    <span className="font-mono text-[0.7rem] tracking-[0.14em] text-ash">{String(i + 1).padStart(2, "0")}</span>
+                    <Badge tone={live ? "gild" : "neutral"} dot={live}>
                       {live ? H.live : H.notLive}
                     </Badge>
                   </span>
-                  <span className="text-sm leading-relaxed text-ash">{p.line}</span>
-                  <span className="mt-auto text-sm font-medium text-gild" aria-hidden>
+                  <span className={cx("relative font-display leading-none text-bone", feature ? "mt-auto text-[3.4rem] md:text-[4.4rem]" : "mt-2 text-[2rem]")}>
+                    {p.name}
+                  </span>
+                  <span className={cx("relative leading-relaxed text-ash", feature ? "max-w-md text-[1.02rem]" : "text-sm")}>{p.line}</span>
+                  <span
+                    className={cx(
+                      "relative mt-auto inline-grid size-9 place-items-center self-start rounded-full border text-sm transition-colors",
+                      live ? "border-gild/40 text-gild group-hover:bg-gild group-hover:text-on-accent" : "border-seam text-ash group-hover:border-gild/40 group-hover:text-gild",
+                      feature && "mt-6",
+                    )}
+                    aria-hidden
+                  >
                     →
                   </span>
                 </Link>
@@ -86,23 +131,26 @@ export default function Home() {
         </ul>
       </Section>
 
-      <section id="launches" aria-label={H.listTitle} className="mx-auto mt-14 max-w-[1280px] scroll-mt-24 px-4 md:px-8">
+      <section id="launches" aria-label={H.listTitle} className="mx-auto max-w-[1280px] scroll-mt-24 px-4 md:px-8">
         <WalletProviders>
           <LaunchWorkspace deployment={deployment} />
         </WalletProviders>
       </section>
 
       <Section id="why-btc" eyebrow={launchCopy.btc.title} title={H.pairTitle}>
-        <div className="max-w-3xl space-y-5 text-[1.05rem] leading-relaxed text-ash">
-          {H.pairBody.map((p) => (
-            <p key={p}>{p}</p>
+        <div className="grid gap-5 md:grid-cols-2">
+          {H.pairBody.map((p, i) => (
+            <div key={p} className="card relative p-6 md:p-8">
+              <span className="font-mono text-[0.7rem] tracking-[0.14em] text-gild">{String(i + 1).padStart(2, "0")}</span>
+              <p className="mt-4 text-[1.08rem] leading-relaxed text-bone/85">{p}</p>
+            </div>
           ))}
         </div>
       </Section>
 
       <Section id="more" eyebrow={copy.nav.groups.hold} title={H.more}>
-        <p className="mb-6 max-w-2xl text-ash">{H.moreBody}</p>
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <p className="-mt-4 mb-8 max-w-2xl text-ash md:-mt-6">{H.moreBody}</p>
+        <ul className="grid overflow-hidden rounded-[18px] border border-seam bg-pelt sm:grid-cols-2 lg:grid-cols-5">
           {(
             [
               ["/vault", H.moreLinks.vault],
@@ -112,9 +160,15 @@ export default function Home() {
               ["/docs", H.moreLinks.docs],
             ] as const
           ).map(([href, label]) => (
-            <li key={href}>
-              <Link href={href} className="card flex min-h-16 items-center justify-between p-5 font-medium text-bone transition-colors hover:border-gild hover:text-gild">
-                {label} <span aria-hidden>→</span>
+            <li key={href} className="border-seam max-lg:border-b lg:border-r lg:last:border-r-0">
+              <Link
+                href={href}
+                className="group flex min-h-20 items-center justify-between gap-3 px-6 py-5 font-medium text-bone transition-colors hover:bg-gild/[0.06] hover:text-gild"
+              >
+                {label}
+                <span aria-hidden className="text-ash transition-[color,transform] group-hover:translate-x-0.5 group-hover:text-gild">
+                  →
+                </span>
               </Link>
             </li>
           ))}
@@ -129,15 +183,26 @@ export default function Home() {
       </Section>
 
       <section className="mx-auto max-w-[1280px] px-4 md:px-8">
-        <div className="relative overflow-hidden rounded-[32px] border border-seam bg-pelt px-6 py-14 text-center shadow-lift md:px-12 md:py-20">
-          <div className="pointer-events-none absolute -top-24 -left-16 size-72 rounded-full bg-lilac blur-3xl" aria-hidden />
-          <div className="pointer-events-none absolute -right-10 -bottom-28 size-80 rounded-full bg-peach blur-3xl" aria-hidden />
-          <div className="pointer-events-none absolute top-10 right-1/4 size-40 rounded-full bg-sky blur-3xl" aria-hidden />
-          <h2 className="relative font-display text-[2.2rem] leading-tight text-bone md:text-[3.3rem]">{H.title}</h2>
-          <p className="relative mx-auto mt-4 max-w-xl text-[1.05rem] leading-relaxed text-ash">{launchCopy.how.onlyOurs}</p>
-          <div className="relative mt-9 flex flex-wrap justify-center gap-3">
+        <div className="ticks relative overflow-hidden rounded-[28px] border border-gild/20 bg-pelt px-6 py-16 text-center md:px-12 md:py-24">
+          <div
+            className="pointer-events-none absolute inset-0 opacity-60"
+            style={{
+              backgroundImage:
+                "linear-gradient(to right, var(--color-seam) 1px, transparent 1px), linear-gradient(to bottom, var(--color-seam) 1px, transparent 1px)",
+              backgroundSize: "48px 48px",
+              maskImage: "radial-gradient(ellipse at 50% 100%, var(--color-sable), transparent 70%)",
+            }}
+            aria-hidden
+          />
+          <div className="pointer-events-none absolute -bottom-40 left-1/2 size-[36rem] -translate-x-1/2 rounded-full bg-gild/20 blur-[100px]" aria-hidden />
+          <h2 className="relative mx-auto max-w-3xl font-display text-[2.6rem] leading-[0.98] text-bone md:text-[4.4rem]">
+            <LitBtc text={H.title} />
+          </h2>
+          <p className="relative mx-auto mt-6 max-w-xl text-[1.05rem] leading-relaxed text-ash">{launchCopy.how.onlyOurs}</p>
+          <div className="relative mt-10 flex flex-wrap justify-center gap-3">
             <LinkButton href="/launch" variant="primary" size="lg">
               {H.primary}
+              <span aria-hidden>→</span>
             </LinkButton>
             <LinkButton href="/docs" size="lg">
               {L.cta.docs}
@@ -146,5 +211,21 @@ export default function Home() {
         </div>
       </section>
     </>
+  );
+}
+
+/** Decorative curve for the launch card: a shape, no axes or values. */
+function SuiteCurve() {
+  return (
+    <svg viewBox="0 0 400 220" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 top-20 h-[34%] w-full opacity-80" aria-hidden>
+      <defs>
+        <linearGradient id="suite-area" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="var(--color-gild)" stopOpacity=".18" />
+          <stop offset="1" stopColor="var(--color-gild)" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d="M0 210 C 140 205, 230 170, 290 110 S 370 20, 400 8 L400 220 L0 220Z" fill="url(#suite-area)" />
+      <path d="M0 210 C 140 205, 230 170, 290 110 S 370 20, 400 8" fill="none" stroke="var(--color-gild)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+    </svg>
   );
 }

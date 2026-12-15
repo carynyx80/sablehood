@@ -34,7 +34,9 @@ contract SableFeeRouter is ReentrancyGuard {
 
     constructor(IERC20 sats_, address staking_, address buyback_, address governor_, uint16 stakingBps_) {
         if (address(sats_) == address(0) || staking_ == address(0) || buyback_ == address(0) || governor_ == address(0))
-        revert ZeroAddress();
+        {
+            revert ZeroAddress();
+        }
         sats = sats_;
         staking = staking_;
         buyback = buyback_;

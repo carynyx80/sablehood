@@ -71,7 +71,9 @@ contract LaunchRegistry {
         if (launch.deployer != msg.sender) revert NotLaunchCreator(msg.sender, launch.deployer);
 
         IPonsV2BondingCurve curve = IPonsV2BondingCurve(launch.curve);
-        if (curve.token() != token || curve.factory() != address(ponsFactory)) revert CurveMismatch(token, launch.curve);
+        if (curve.token() != token || curve.factory() != address(ponsFactory)) {
+            revert CurveMismatch(token, launch.curve);
+        }
 
         uint256 launchedAt = curve.launchedAt();
         uint256 closesAt = launchedAt + registrationWindow;

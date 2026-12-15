@@ -4,9 +4,7 @@ pragma solidity 0.8.26;
 import {Test} from "forge-std/Test.sol";
 import {LaunchRegistry} from "../../src/launch/LaunchRegistry.sol";
 import {IPonsV2LaunchFactory} from "../../src/launch/IPonsV2.sol";
-import {
-    ForgingFactory, LaunchForwarderStandin, PonsV2FactoryStandin, StandinCurve
-} from "./PonsV2Standin.sol";
+import {ForgingFactory, LaunchForwarderStandin, PonsV2FactoryStandin, StandinCurve} from "./PonsV2Standin.sol";
 
 contract LaunchRegistryTest is Test {
     PonsV2FactoryStandin internal pons;

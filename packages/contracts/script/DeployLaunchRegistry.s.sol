@@ -37,7 +37,9 @@ contract DeployLaunchRegistry is Script {
         string memory path = vm.envOr(
             "DEPLOYMENTS_FILE",
             string.concat(
-                "../../deployments/", vm.toString(block.chainid), block.chainid == 31337 ? ".launch.local.json" : ".launch.json"
+                "../../deployments/",
+                vm.toString(block.chainid),
+                block.chainid == 31337 ? ".launch.local.json" : ".launch.json"
             )
         );
         if (keccak256(bytes(path)) != keccak256("-")) _write(reg, factory, window, path);

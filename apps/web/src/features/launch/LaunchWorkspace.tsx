@@ -23,7 +23,7 @@ import { quoteBuy, reservedFor, withTolerance } from "@/lib/launch/math";
 import { buildTokenParams, findTokenLaunched, percentToBps, randomSalt, validateLaunchForm, type FormError, type LaunchForm } from "@/lib/launch/params";
 import { btcPairUsable, launchOpen, NATIVE, readListPage, readTerms, sellableAtLaunch, type LaunchAddresses, type LaunchTerms } from "@/lib/launch/reads";
 import { canSign, useDualRead, valueOf } from "@/lib/perps/hooks";
-import { amount, HowItWorks, Monogram, PhaseBadge, pct, price, ProgressBar, RiskNote, tokens, Unavailable } from "./parts";
+import { amount, HowItWorks, Monogram, PhaseBadge, pct, price, ProgressBar, tokens, Unavailable } from "./parts";
 import { useLaunchTx } from "./useLaunchTx";
 
 /** Contracts this workspace reads (names as written in deployments/<chainId>.json). */
@@ -44,7 +44,6 @@ export function LaunchWorkspace({ deployment }: { deployment: Deployment | null 
   const avail = useMemo(() => availabilityFor(deployment), [deployment]);
   return (
     <div className="flex flex-col gap-8" data-testid="launch-workspace">
-      <RiskNote />
       {avail.ok ? <LaunchLive a={avail} /> : <Unavailable a={avail} />}
       <HowItWorks />
     </div>

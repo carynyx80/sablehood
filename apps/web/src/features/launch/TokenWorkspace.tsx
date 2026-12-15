@@ -23,7 +23,7 @@ import { percentToBps } from "@/lib/launch/params";
 import { readTokenView, type LaunchAddresses, type TokenView } from "@/lib/launch/reads";
 import { canSign, useDualRead, valueOf } from "@/lib/perps/hooks";
 import { availabilityFor } from "./LaunchWorkspace";
-import { amount, Monogram, PhaseBadge, pct, price, ProgressBar, RiskNote, tokens, Unavailable } from "./parts";
+import { amount, Monogram, PhaseBadge, pct, price, ProgressBar, tokens, Unavailable } from "./parts";
 import { useLaunchTx } from "./useLaunchTx";
 
 const c = launchCopy;
@@ -39,7 +39,6 @@ export function TokenWorkspace({ deployment, token }: { deployment: Deployment |
       <Link href="/launch" className="text-sm text-ash underline underline-offset-2 hover:text-bone">
         {c.token.back}
       </Link>
-      <RiskNote />
       {!avail.ok ? <Unavailable a={avail} /> : !valid ? <NotListed /> : <TokenLive a={avail} token={token as Address} />}
     </div>
   );

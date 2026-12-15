@@ -112,17 +112,6 @@ export const launchCopy = {
     ],
     onlyOurs: `Only BTC-paired tokens launched through this page appear on ${N}. Other ${P} tokens are not listed here.`,
   },
-  risk: {
-    title: "Read this before launching or trading",
-    items: [
-      "Launch tokens are volatile and can lose all of their value.",
-      "Every launch here is priced in a wrapped BTC token issued by a third party. A launch carries that token's risk on top of its own: if BTC or the wrapped token falls or becomes hard to trade, so does the launch.",
-      `${P} is a third-party protocol. ${N} does not run, control or audit its contracts, and cannot reverse or refund anything done on them.`,
-      "Anyone can launch any name, ticker or image, including copies of other projects. The token address is the only identifier that cannot be copied.",
-      "Being listed here only means the creator launched through this page. It is not a review or an endorsement.",
-      "Transactions are signed by your wallet and cannot be undone.",
-    ],
-  },
   unavailable: {
     title: "Launching is not available on this network yet",
     noPons: (chain: string) => `${P} has no published deployment on ${chain}. Nothing on this page calls a contract until it does.`,

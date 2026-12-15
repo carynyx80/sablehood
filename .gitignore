@@ -17,3 +17,6 @@ playwright-report/
 test-results/
 .claude/
 /deployments/*.local.json
+
+# local anvil deployment written by the vault e2e stack
+deployments/e2e/

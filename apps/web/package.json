@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "gen": "node scripts/bundle-deployments.mjs && pnpm deps",
+    "gen": "node scripts/bundle-deployments.mjs && node scripts/bundle-kat.mjs && pnpm deps",
     "predev": "pnpm gen",
     "dev": "next dev",
     "prebuild": "pnpm gen",
@@ -18,7 +18,8 @@
     "screenshots": "node scripts/screenshots.mjs",
     "check:src": "node scripts/check-src.mjs",
     "deps": "pnpm --filter @sablehood/perps-math --filter @sablehood/wots build",
-    "e2e:perps": "playwright test -c playwright.perps.config.ts"
+    "e2e:perps": "playwright test -c playwright.perps.config.ts",
+    "e2e:vault": "playwright test --config playwright.vault.config.ts"
   },
   "dependencies": {
     "@mdx-js/loader": "^3.1.0",
@@ -49,6 +50,7 @@
     "@types/node": "^22.10.0",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
+    "fake-indexeddb": "^6.2.9",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.7.2",
     "vitest": "^2.1.8"

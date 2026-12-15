@@ -92,6 +92,13 @@ export const IconStake = (p: P) => (
     <path d="M3 13l9 5 9-5" />
   </svg>
 );
+export const IconLaunch = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M12 3c3 2.4 4.5 5.6 4.5 9.2V16h-9v-3.8C7.5 8.6 9 5.4 12 3z" />
+    <path d="M7.5 13.5 5 16v3l2.5-1.5M16.5 13.5 19 16v3l-2.5-1.5M10.5 19.5h3" />
+    <circle cx="12" cy="10" r="1.5" />
+  </svg>
+);
 export const IconMore = (p: P) => (
   <svg {...base(p)}>
     <circle cx="5" cy="12" r="1.2" fill="currentColor" />

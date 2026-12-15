@@ -1,9 +1,10 @@
 import type { ComponentType, SVGProps } from "react";
-import { copy } from "@/config";
+import { copy, launchCopy } from "@/config";
 import {
   IconBridge,
   IconContracts,
   IconDocs,
+  IconLaunch,
   IconPool,
   IconPortfolio,
   IconProof,
@@ -28,6 +29,7 @@ export interface NavItem {
 const ALL: NavItem[] = [
   { key: "trade", href: "/trade", label: copy.nav.trade, icon: IconTrade },
   { key: "spot", href: "/spot", label: copy.nav.spot, icon: IconSpot },
+  { key: "launch", href: "/launch", label: launchCopy.nav, icon: IconLaunch },
   { key: "pool", href: "/pool", label: copy.nav.pool, icon: IconPool },
   { key: "bridge", href: "/bridge", label: copy.nav.bridge, icon: IconBridge },
   { key: "vault", href: "/vault", label: copy.nav.vault, icon: IconVault },

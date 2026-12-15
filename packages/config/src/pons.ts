@@ -1,0 +1,68 @@
+import type { Sourced } from "./sources";
+
+// Pons is a third-party token launchpad on Robinhood Chain (docs: https://docs.ponsfamily.com/v2). The launch
+// page talks to Pons' own contracts; nothing here is ours. Every address below is [VERIFY] item L1 in
+// docs/verification-log.md: it was taken from a third-party archive of Pons' verified explorer sources, because
+// the official docs render their address table client-side and neither the docs host, the chain RPC nor the
+// explorer was reachable from the build environment. Until an entry is re-checked against the chain and flipped
+// to verified, the app shows the launchpad as not available on that network and never calls the address.
+
+export const PONS_SOURCES = {
+  docs: "https://docs.ponsfamily.com/v2",
+  app: "https://www.ponsfamily.com/launchpad",
+  addressArchive: "https://github.com/imDev2023/robinhood-chain-resources/blob/main/launchpads/pons/contracts/ADDRESSES.md",
+  sitemapArchive:
+    "https://github.com/imDev2023/robinhood-chain-resources/blob/main/launchpads/pons/_raw/ponsfamily-sitemap-urls.txt",
+} as const;
+
+export interface PonsDeployment {
+  /** Name of the protocol as shown to users (honesty: we name the launchpad we route to). */
+  protocol: string;
+  /** PonsV2LaunchFactory: launchToken, getLaunchedToken, launch configs and fee. */
+  factory: Sourced<`0x${string}`>;
+  /** PonsV2LaunchAndBuy: optional launch-plus-first-buy router (the factory's trusted forwarder). */
+  launchAndBuy: Sourced<`0x${string}`>;
+  /** Pons' own page for a token is `${tokenPageBase}/${tokenAddress}`. */
+  tokenPageBase: Sourced<string>;
+}
+
+const asOf = "2026-09-02";
+
+export const PONS: Record<number, PonsDeployment | null> = {
+  4663: {
+    protocol: "Pons v2",
+    factory: {
+      value: "0x7eD598BcEf8bd9Edd8C97A195C6d13f40801EC7e",
+      sourceUrl: PONS_SOURCES.addressArchive,
+      asOf,
+      verified: false,
+      vItem: "L1",
+    },
+    launchAndBuy: {
+      value: "0xe33E9E479dF8802cb0866d5d05258bEc4cF62948",
+      sourceUrl: PONS_SOURCES.addressArchive,
+      asOf,
+      verified: false,
+      vItem: "L1",
+    },
+    tokenPageBase: {
+      value: "https://www.ponsfamily.com/launchpad",
+      sourceUrl: PONS_SOURCES.sitemapArchive,
+      asOf,
+      verified: false,
+      vItem: "L2",
+    },
+  },
+  // Pons publishes no test-network addresses (its docs offer early access on request only).
+  46630: null,
+};
+
+/** [DEFAULT] UI starting values for the launch and token pages. Design choices, not facts about Pons. */
+export const LAUNCH_DEFAULTS = {
+  /** Price tolerance pre-filled for curve trades and the first buy, in bps. The user can change it per trade. */
+  toleranceBps: 100,
+  /** Highest tolerance the page accepts, in bps. */
+  maxToleranceBps: 2_000,
+  /** Launches shown per page of the list. */
+  pageSize: 12,
+} as const;

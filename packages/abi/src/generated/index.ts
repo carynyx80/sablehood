@@ -11,6 +11,8 @@ export { IBtcHeaderRelayAbi } from "./IBtcHeaderRelay";
 export { IDepositRegistryAbi } from "./IDepositRegistry";
 export { IKeyedVerifierAbi } from "./IKeyedVerifier";
 export { IPerpsAggregatesAbi } from "./IPerpsAggregates";
+export { IPonsV2BondingCurveAbi } from "./IPonsV2BondingCurve";
+export { IPonsV2LaunchFactoryAbi } from "./IPonsV2LaunchFactory";
 export { IReserveLedgerAbi } from "./IReserveLedger";
 export { IRewardNotifiableAbi } from "./IRewardNotifiable";
 export { ISableOracleAbi } from "./ISableOracle";
@@ -21,6 +23,7 @@ export { ISwapRouteAbi } from "./ISwapRoute";
 export { ITwapSourceAbi } from "./ITwapSource";
 export { IUiMultiplierAbi } from "./IUiMultiplier";
 export { IWotsVerifierAbi } from "./IWotsVerifier";
+export { LaunchRegistryAbi } from "./LaunchRegistry";
 export { PerpsMathAbi } from "./PerpsMath";
 export { PqGuardAbi } from "./PqGuard";
 export { ReserveLedgerAbi } from "./ReserveLedger";
@@ -58,6 +61,8 @@ export const GENERATED_CONTRACTS = [
   "IDepositRegistry",
   "IKeyedVerifier",
   "IPerpsAggregates",
+  "IPonsV2BondingCurve",
+  "IPonsV2LaunchFactory",
   "IReserveLedger",
   "IRewardNotifiable",
   "ISableOracle",
@@ -68,6 +73,7 @@ export const GENERATED_CONTRACTS = [
   "ITwapSource",
   "IUiMultiplier",
   "IWotsVerifier",
+  "LaunchRegistry",
   "PerpsMath",
   "PqGuard",
   "ReserveLedger",

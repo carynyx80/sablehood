@@ -244,7 +244,7 @@ export function OfflineWorkspace({ deployment }: OfflineWorkspaceProps) {
           {result && (
             <Panel title={o.stepExport} lead={o.exportLead} testId="offline-export">
               {result.ok && <Callout tone="frost" title={o.verified} />}
-              <pre className="mt-4 max-h-64 overflow-auto rounded-xl border border-seam bg-stone p-3 font-mono text-[0.72rem] leading-relaxed break-all whitespace-pre-wrap text-bone" data-testid="offline-json">
+              <pre className="mt-4 max-h-64 overflow-auto rounded-xl border border-transparent bg-stone/70 p-3 font-mono text-[0.72rem] leading-relaxed break-all whitespace-pre-wrap text-bone" data-testid="offline-json">
                 {json}
               </pre>
               <div className="mt-3 flex flex-wrap items-center gap-2">

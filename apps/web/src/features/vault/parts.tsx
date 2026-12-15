@@ -16,7 +16,7 @@ const inputClass =
 export function Panel({ title, lead, children, className, testId, aside }: { title: string; lead?: ReactNode; children?: ReactNode; className?: string; testId?: string; aside?: ReactNode }) {
   const id = useId();
   return (
-    <section aria-labelledby={id} className={cx("card p-5 md:p-7", className)} data-testid={testId}>
+    <section aria-labelledby={id} className={cx("card min-w-0 p-5 md:p-7", className)} data-testid={testId}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h2 id={id} className="font-display text-2xl text-bone">
           {title}

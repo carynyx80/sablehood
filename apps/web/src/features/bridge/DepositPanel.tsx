@@ -144,7 +144,7 @@ export function DepositPanel({
 function Limits({ o }: { o: BridgeOverview }) {
   const max = `${formatBtc(o.params.perDepositCapSats, { trim: true })} (${formatSats(o.params.perDepositCapSats)})`;
   return (
-    <div className="mt-4 rounded-xl border border-seam bg-stone px-4 py-3" data-testid="deposit-limits">
+    <div className="mt-4 rounded-xl border border-transparent bg-stone/70 px-4 py-3" data-testid="deposit-limits">
       <p className="text-sm font-medium text-bone">{c.limitsTitle}</p>
       <ul className="mt-2 flex list-disc flex-col gap-1 pl-5 text-sm text-ash">
         <li>{brand.audit.reportUrl ? c.cap(max) : c.capUnaudited(max)}</li>

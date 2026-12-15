@@ -92,7 +92,7 @@ export function SatsBoard({ compact = false }: { compact?: boolean }) {
         {state.value.rows.map((r) => (
           <li key={r.symbol} className="flex items-center justify-between gap-4 px-5 py-4">
             <div>
-              <p className="font-mono text-bone">{r.symbol}</p>
+              <p className="font-semibold text-bone">{r.symbol}</p>
               <p className="text-xs text-ash">{r.name}</p>
             </div>
             <div className="text-right tnum">

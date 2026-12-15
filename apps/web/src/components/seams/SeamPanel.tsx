@@ -29,7 +29,7 @@ export function SeamPanel({ seam, contracts, deployment }: { seam: SeamKey; cont
           <p className="eyebrow mb-3">{copy.seams.connectsTo}</p>
           <ul className="flex flex-col gap-2">
             {found.map((c) => (
-              <li key={c.name} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-seam bg-stone px-4 py-3">
+              <li key={c.name} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-transparent bg-stone/70 px-4 py-3">
                 <span className="font-mono text-sm text-bone">{c.name}</span>
                 <a
                   href={explorerAddressUrl(c.address)}

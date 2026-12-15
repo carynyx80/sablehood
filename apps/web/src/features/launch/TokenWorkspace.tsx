@@ -235,7 +235,7 @@ function TradePanel({ v, curve, token, owner, signOk }: { v: TokenView; curve: A
 
   return (
     <div className="flex flex-col gap-4" data-testid="token-trade">
-      <div role="tablist" className="grid grid-cols-2 gap-1 rounded-xl border border-seam bg-stone p-1">
+      <div role="tablist" className="grid grid-cols-2 gap-1 rounded-xl border border-transparent bg-stone/70 p-1">
         {(["buy", "sell"] as const).map((s) => (
           <button
             key={s}

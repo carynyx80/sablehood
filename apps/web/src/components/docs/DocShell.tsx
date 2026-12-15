@@ -30,15 +30,15 @@ export function DocShell({
           <Link href={base} className="eyebrow mb-4 block">
             {section}
           </Link>
-          <ul className="flex flex-col">
+          <ul className="flex flex-col gap-0.5">
             {entries.map((e) => (
               <li key={e.slug}>
                 <Link
                   href={`${base}/${e.slug}`}
                   aria-current={e.slug === current.slug ? "page" : undefined}
                   className={cx(
-                    "block rounded-lg border-l px-3 py-1.5 text-[0.92rem] transition-colors",
-                    e.slug === current.slug ? "border-gild text-bone" : "border-seam text-ash hover:text-bone",
+                    "block rounded-xl px-3 py-1.5 text-[0.92rem] transition-colors",
+                    e.slug === current.slug ? "bg-gild/8 font-semibold text-gild" : "font-medium text-ash hover:bg-bone/4 hover:text-bone",
                   )}
                 >
                   {e.title}
@@ -65,17 +65,17 @@ export function DocShell({
         <p className="mt-12 text-xs text-ash">{copy.docs.citeNote}</p>
         <nav className="mt-8 grid gap-3 border-t border-seam pt-6 sm:grid-cols-2" aria-label={`${copy.docs.previous} / ${copy.docs.next}`}>
           {prev ? (
-            <Link href={`${base}/${prev.slug}`} className="card block p-4 hover:border-bone/14">
+            <Link href={`${base}/${prev.slug}`} className="card block p-5">
               <span className="text-xs text-ash">{copy.docs.previous}</span>
-              <span className="mt-1 block text-bone">{prev.title}</span>
+              <span className="mt-1 block font-semibold text-bone">{prev.title}</span>
             </Link>
           ) : (
             <span />
           )}
           {next && (
-            <Link href={`${base}/${next.slug}`} className="card block p-4 text-right hover:border-bone/14">
+            <Link href={`${base}/${next.slug}`} className="card block p-5 text-right">
               <span className="text-xs text-ash">{copy.docs.next}</span>
-              <span className="mt-1 block text-bone">{next.title}</span>
+              <span className="mt-1 block font-semibold text-bone">{next.title}</span>
             </Link>
           )}
         </nav>
@@ -89,12 +89,12 @@ export function DocIndex({ base, title, lead, entries, stage }: { base: string; 
     <div className="mx-auto max-w-[1280px] px-4 pt-10 pb-8 md:px-8 md:pt-16">
       <h1 className="font-display text-[2.8rem] leading-[1.04] text-bone md:text-[3.8rem]">{title}</h1>
       <p className="mt-3 max-w-2xl text-lg text-ash">{lead}</p>
-      <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {entries.map((e) => (
           <li key={e.slug}>
-            <Link href={`${base}/${e.slug}`} className="card group flex h-full flex-col p-5 transition-colors hover:border-gild/33">
+            <Link href={`${base}/${e.slug}`} className="card group flex h-full min-w-0 flex-col p-5 hover:border-gild/25 md:p-6">
               <span className="flex items-center justify-between gap-2">
-                <span className="font-display text-2xl text-bone group-hover:text-gild">{e.title}</span>
+                <span className="min-w-0 font-display text-2xl break-words text-bone group-hover:text-gild">{e.title}</span>
                 {e.stage > stage && <Badge>{copy.badges.notLive}</Badge>}
               </span>
               <span className="mt-2 text-sm text-ash">{e.summary}</span>

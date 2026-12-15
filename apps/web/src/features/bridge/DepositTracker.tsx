@@ -93,7 +93,7 @@ export function DepositTracker({
               ];
               const txid = displayHash(p.txid);
               return (
-                <li key={`${p.txid}:${p.vout}`} className="rounded-xl border border-seam bg-stone p-4">
+                <li key={`${p.txid}:${p.vout}`} className="rounded-xl border border-transparent bg-stone/70 p-4">
                   <p className="font-mono text-xs break-all text-ash">
                     {txid}:{p.vout}
                   </p>
@@ -123,7 +123,7 @@ export function DepositTracker({
       </ul>
 
       <form
-        className="mt-6 rounded-xl border border-seam bg-stone p-4"
+        className="mt-6 rounded-xl border border-transparent bg-stone/70 p-4"
         onSubmit={(e) => {
           e.preventDefault();
           onCheck();
@@ -142,7 +142,7 @@ export function DepositTracker({
             onChange={(e) => setCheckInput(e.target.value)}
             spellCheck={false}
             autoComplete="off"
-            className="min-h-11 w-full min-w-0 rounded-lg border border-seam bg-pelt px-3 font-mono text-sm text-bone"
+            className="field h-11 px-3 font-mono text-sm"
           />
           <Button type="submit">{t.checkSubmit}</Button>
         </div>
@@ -180,7 +180,7 @@ function DepositItem({ d, addrs, bestHeight, minConf, gate, onChanged }: { d: De
   ];
   const tone = d.state === "minted" ? "rise" : d.state === "queued" ? "lamp" : d.state === "refunded" ? "neutral" : "ember";
   return (
-    <li className="rounded-xl border border-seam bg-stone p-4" data-testid="deposit-item" data-state={d.state}>
+    <li className="rounded-xl border border-transparent bg-stone/70 p-4" data-testid="deposit-item" data-state={d.state}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-base text-bone tnum">{formatSats(d.sats)}</span>
         <Badge tone={tone} dot>
@@ -251,14 +251,14 @@ function Refund({ d, addrs, gate, onChanged }: { d: DepositView; addrs: BridgeAd
         onChange={(e) => setAddress(e.target.value)}
         spellCheck={false}
         autoComplete="off"
-        className="min-h-11 rounded-lg border border-seam bg-pelt px-3 font-mono text-sm text-bone"
+        className="field h-11 w-auto px-3 font-mono text-sm"
       />
       <input
         aria-label={bridgeCopy.withdraw.feeCap}
         inputMode="numeric"
         value={fee}
         onChange={(e) => setFee(e.target.value)}
-        className="min-h-11 rounded-lg border border-seam bg-pelt px-3 font-mono text-sm text-bone"
+        className="field h-11 w-auto px-3 font-mono text-sm"
       />
       <Button size="sm" variant="primary" disabled={!gate.ok || !valid || write.busy} onClick={submit}>
         {t.refundSubmit}

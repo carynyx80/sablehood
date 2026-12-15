@@ -322,7 +322,17 @@ button.card:hover {
   border-radius: 16px;
   background: var(--pelt);
 }
-.prose-hold th {
+.prose-hold tbody th {
+  text-align: left;
+  font-family: var(--font-sans);
+  font-weight: 650;
+  font-size: 0.93rem;
+  color: var(--bone);
+  padding: 0.75rem 0.95rem;
+  border-bottom: 1px solid var(--seam);
+  vertical-align: top;
+}
+.prose-hold thead th {
   text-align: left;
   font-weight: 600;
   color: var(--ash);
@@ -337,7 +347,8 @@ button.card:hover {
   border-bottom: 1px solid var(--seam);
   vertical-align: top;
 }
-.prose-hold tr:last-child td {
+.prose-hold tr:last-child td,
+.prose-hold tr:last-child th {
   border-bottom: 0;
 }
 .prose-hold blockquote {

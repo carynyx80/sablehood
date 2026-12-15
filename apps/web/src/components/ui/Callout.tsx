@@ -5,8 +5,8 @@ import { cx } from "./cx";
 type Tone = "info" | "warn" | "danger" | "frost";
 const tones: Record<Tone, string> = {
   info: "border-seam bg-pelt text-bone shadow-soft",
-  frost: "border-frost/15 bg-frost/5",
-  warn: "border-lamp/20 bg-lamp/6",
+  frost: "border-frost/15 bg-sky/60",
+  warn: "border-lamp/15 bg-butter/70",
   danger: "border-ember/20 bg-ember/5",
 };
 const iconTone: Record<Tone, string> = {

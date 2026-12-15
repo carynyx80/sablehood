@@ -36,7 +36,7 @@ export function WalletBalances() {
     <div className="card overflow-hidden">
       <ul className="divide-y divide-seam">
         <li className="flex items-center justify-between px-5 py-4">
-          <span className="font-mono text-bone">{copy.portfolio.native}</span>
+          <span className="font-semibold text-bone">{copy.portfolio.native}</span>
           {native.data ? (
             <span className="text-bone tnum">{formatUnits(native.data.value, native.data.decimals, { maxFraction: 6 })}</span>
           ) : native.isError ? (
@@ -50,7 +50,7 @@ export function WalletBalances() {
           const dec = reads.data?.[i * 2 + 1];
           return (
             <li key={t.symbol} className="flex items-center justify-between px-5 py-4">
-              <span className="font-mono text-bone">{t.symbol}</span>
+              <span className="font-semibold text-bone">{t.symbol}</span>
               {bal?.status === "success" && dec?.status === "success" ? (
                 <span className="text-bone tnum">{formatUnits(bal.result as bigint, Number(dec.result), { maxFraction: 6 })}</span>
               ) : (

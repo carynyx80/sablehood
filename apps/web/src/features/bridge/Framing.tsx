@@ -17,7 +17,7 @@ export function BridgeFraming() {
       </h2>
       <ul className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">
         {items.map((i) => (
-          <li key={i.t} className={`rounded-xl border border-seam border-l-2 ${i.tone} bg-stone px-4 py-3`}>
+          <li key={i.t} className={`rounded-2xl border border-transparent border-l-[3px] ${i.tone} bg-stone/70 px-4 py-3`}>
             <p className="text-sm font-medium text-bone">{i.t}</p>
             <p className="mt-1 text-sm leading-relaxed text-ash">{i.b}</p>
           </li>

@@ -139,7 +139,7 @@ export function QrCode({ value, label, size = 184 }: { value: string; label: str
 
 export function Field({ label, value, mono, testId }: { label: ReactNode; value: ReactNode; mono?: boolean; testId?: string }) {
   return (
-    <div className="flex min-w-0 flex-col gap-0.5 rounded-xl border border-seam bg-stone px-3.5 py-2.5" data-testid={testId}>
+    <div className="flex min-w-0 flex-col gap-0.5 rounded-xl border border-transparent bg-stone/70 px-3.5 py-2.5" data-testid={testId}>
       <dt className="text-xs text-ash">{label}</dt>
       <dd className={`text-sm text-bone tnum break-words ${mono ? "font-mono break-all" : ""}`}>{value}</dd>
     </div>

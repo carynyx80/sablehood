@@ -60,7 +60,7 @@ export function ExplanationView({ x }: { x: Explanation }) {
           <p className="text-sm text-ash">{p.path}</p>
           <ol className="mt-2 flex flex-col gap-2">
             {x.path.map((s) => (
-              <li key={s.height} className="rounded-xl border border-seam bg-stone/60 px-3 py-2">
+              <li key={s.height} className="rounded-xl border border-transparent bg-stone/70 px-3 py-2">
                 <p className="flex flex-wrap justify-between gap-2 text-xs text-ash">
                   <span>{p.level(s.height)}</span>
                   <span>{p.side[s.side]}</span>

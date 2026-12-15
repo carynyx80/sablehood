@@ -75,7 +75,7 @@ export function OverviewPanel({ o }: { o: BridgeOverview }) {
           aria-valuemax={Number(bucket.capacity)}
           aria-valuenow={Number(bucket.available)}
           aria-valuetext={`${sats(bucket.available)} / ${sats(bucket.capacity)}`}
-          className="mt-2 h-2.5 overflow-hidden rounded-full border border-seam bg-stone"
+          className="mt-2 h-2.5 overflow-hidden rounded-full border border-transparent bg-stone/70"
         >
           <div className="h-full rounded-full bg-gild transition-[width] duration-500" style={{ width: `${Math.round(bucket.fill * 100)}%` }} />
         </div>

@@ -32,7 +32,7 @@ export interface ReservesWorkspaceProps {
 
 const r = reservesCopy;
 const custody = activeCustody();
-const inputClass = "min-h-11 w-full min-w-0 rounded-lg border border-seam bg-pelt px-3 font-mono text-sm text-bone";
+const inputClass = "field h-11 px-3 font-mono text-sm";
 
 /** Proof of reserves (sections 6.3, 6.5): health from ReserveLedger, the attested list and checks anyone can run. */
 export function ReservesWorkspace({ deployment }: ReservesWorkspaceProps) {
@@ -72,7 +72,7 @@ function Live({ addrs }: { addrs: BridgeAddresses }) {
 
 function Check({ ok, label }: { ok: boolean; label: string }) {
   return (
-    <li className="flex min-w-0 flex-wrap items-start justify-between gap-3 rounded-xl border border-seam bg-stone px-3.5 py-2.5 text-sm">
+    <li className="flex min-w-0 flex-wrap items-start justify-between gap-3 rounded-xl border border-transparent bg-stone/70 px-3.5 py-2.5 text-sm">
       <span className="min-w-0 flex-1 text-bone">{label}</span>
       <span className="shrink-0">
         <Badge tone={ok ? "rise" : "ember"} dot>
@@ -253,7 +253,7 @@ function UtxoSection({ v, api }: { v: ReservesView; api: ApiResult<ReservesRespo
           value={pasted}
           onChange={(e) => setPasted(e.target.value)}
           spellCheck={false}
-          className="w-full rounded-lg border border-seam bg-pelt p-3 font-mono text-xs text-bone"
+          className="field h-auto p-3 font-mono text-xs"
           data-testid="utxo-paste"
         />
         <div>
@@ -284,7 +284,7 @@ function Inclusion({ list, root }: { list: PublishedUtxo[] | null; root: string 
   };
   return (
     <form
-      className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-2 rounded-xl border border-seam bg-stone p-4"
+      className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-2 rounded-xl border border-transparent bg-stone/70 p-4"
       onSubmit={(e) => {
         e.preventDefault();
         run();
@@ -405,7 +405,7 @@ function CustodyCard() {
           <p className="mt-1 text-sm text-ash">{r.custodyNote}</p>
           <ul className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-2">
             {custody.custody.keys.map((k, i) => (
-              <li key={k.xpub} className="rounded-xl border border-seam bg-stone px-3.5 py-2.5 text-xs">
+              <li key={k.xpub} className="rounded-xl border border-transparent bg-stone/70 px-3.5 py-2.5 text-xs">
                 <p className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-bone">{r.key(i + 1)}</span>
                   <span className="font-mono text-gild" data-testid="custody-fingerprint">
@@ -452,7 +452,7 @@ function Scripts({ v }: { v: ReservesView }) {
           {v.scripts.map((s) => {
             const a = scriptAddress(s.script);
             return (
-              <li key={s.scriptKeccak} className="rounded-xl border border-seam bg-stone px-3.5 py-2.5 text-xs">
+              <li key={s.scriptKeccak} className="rounded-xl border border-transparent bg-stone/70 px-3.5 py-2.5 text-xs">
                 <p className="font-mono break-all text-bone">{a ?? s.script}</p>
                 <p className="mt-1 font-mono break-all text-ash">{s.descriptor}</p>
                 <div className="mt-1 flex flex-wrap gap-3">

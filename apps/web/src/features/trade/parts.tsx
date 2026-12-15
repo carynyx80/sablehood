@@ -32,7 +32,7 @@ export function Stat({ label, value, sub, testId, tone }: { label: string; value
       <p className="text-xs text-ash">{label}</p>
       <p
         data-testid={testId}
-        className={cx("mt-0.5 truncate font-mono text-[0.95rem] tnum", tone === "rise" ? "text-rise" : tone === "ember" ? "text-ember" : tone === "lamp" ? "text-lamp" : "text-bone")}
+        className={cx("mt-0.5 truncate text-[1.02rem] font-semibold tnum", tone === "rise" ? "text-rise" : tone === "ember" ? "text-ember" : tone === "lamp" ? "text-lamp" : "text-bone")}
       >
         {value}
       </p>
@@ -81,7 +81,7 @@ export function Field({
           placeholder={placeholder}
           onChange={(e) => onChange(e.target.value)}
           aria-describedby={help ? `${id}-help` : undefined}
-          className="h-12 min-w-0 flex-1 bg-transparent px-4 font-mono text-bone tnum outline-none placeholder:text-ash/60 disabled:opacity-50"
+          className="h-12 min-w-0 flex-1 bg-transparent px-4 text-[1.02rem] font-medium text-bone tnum outline-none placeholder:text-ash/60 disabled:opacity-50"
         />
         {suffix && <span className="pr-3 text-sm text-ash">{suffix}</span>}
       </div>

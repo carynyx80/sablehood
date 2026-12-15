@@ -92,9 +92,9 @@ function PositionRow({
   const can = signOk && mark > 0n && busy === null;
 
   return (
-    <li className="rounded-2xl border border-seam bg-stone p-4" data-testid={`position-${m.name}`}>
+    <li className="rounded-2xl border border-transparent bg-stone/70 p-4" data-testid={`position-${m.name}`}>
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <span className="font-mono text-bone">{m.name}</span>
+        <span className="font-semibold text-bone">{m.name}</span>
         <Badge tone={p.isLong ? "rise" : "ember"}>{p.isLong ? perpsCopy.ticket.long : perpsCopy.ticket.short}</Badge>
         {h?.liquidatable && <Badge tone="ember">{c.liquidatable}</Badge>}
       </div>

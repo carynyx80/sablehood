@@ -37,7 +37,7 @@ const parseAddr = (s: string): Address | null => (/^0x[0-9a-fA-F]{40}$/.test(s.t
 function TxProgress({ flow }: { flow: ReturnType<typeof useTxFlow> }) {
   if (!flow.active && !flow.error) return null;
   return (
-    <div className="mt-4 rounded-xl border border-seam bg-stone/60 p-4" data-testid="tx-progress" data-status={flow.status}>
+    <div className="mt-4 rounded-xl border border-transparent bg-stone/70 p-4" data-testid="tx-progress" data-status={flow.status}>
       {flow.active && <Stepper steps={flow.steps} label={c.tx.steps} orientation="vertical" />}
       <ErrorLine>{flow.error}</ErrorLine>
     </div>
@@ -169,7 +169,7 @@ export function DepositPanel({ a }: { a: ActionContext }) {
           <fieldset className="flex flex-wrap gap-2">
             <legend className="mb-1.5 text-sm text-ash">{c.deposit.token}</legend>
             {(["native", "erc20"] as const).map((k) => (
-              <label key={k} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-seam bg-stone px-3 text-sm has-[:checked]:border-gild/50">
+              <label key={k} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-transparent bg-stone/70 px-3 text-sm has-[:checked]:border-gild/50">
                 <input type="radio" name="deposit-kind" value={k} checked={kind === k} onChange={() => setKind(k)} className="accent-[var(--gild)]" />
                 {k === "native" ? c.deposit.native(copy.portfolio.native) : c.deposit.erc20}
               </label>
@@ -270,7 +270,7 @@ export function WithdrawPanel({ a, signer }: { a: ActionContext; signer: Signer 
           <fieldset className="flex flex-wrap gap-2">
             <legend className="mb-1.5 text-sm text-ash">{c.deposit.token}</legend>
             {balances.map((b) => (
-              <label key={b.token} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-seam bg-stone px-3 text-sm has-[:checked]:border-gild/50">
+              <label key={b.token} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-transparent bg-stone/70 px-3 text-sm has-[:checked]:border-gild/50">
                 <input type="radio" name="withdraw-token" checked={token === b.token} onChange={() => setToken(b.token)} className="accent-[var(--gild)]" />
                 <span className="tnum">{amountText(a.meta[b.token.toLowerCase()], b.amount)}</span>
               </label>
@@ -519,7 +519,7 @@ export function ClosedPanel({ a }: { a: ActionContext }) {
           <Field label={c.closed.claimTo} value={to} onChange={(e) => setTo(e.target.value)} error={to && !dest ? c.form.invalidAddress : null} />
           <ul className="flex flex-col gap-2">
             {left.map((b) => (
-              <li key={b.token} className="flex items-center justify-between gap-3 rounded-xl border border-seam bg-stone px-4 py-3">
+              <li key={b.token} className="flex items-center justify-between gap-3 rounded-xl border border-transparent bg-stone/70 px-4 py-3">
                 <span className="tnum">{amountText(a.meta[b.token.toLowerCase()], b.amount)}</span>
                 <Button
                   size="sm"

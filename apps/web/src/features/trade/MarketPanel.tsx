@@ -49,11 +49,11 @@ export function MarketList({
           aria-pressed={m.id === selected}
           onClick={() => onSelect(m.id)}
           className={cx(
-            "flex min-h-11 shrink-0 items-center gap-2 rounded-xl border px-3 py-2 text-left transition-colors",
-            m.id === selected ? "border-gild/50 bg-stone" : "border-seam bg-pelt hover:bg-stone",
+            "flex min-h-11 shrink-0 items-center gap-2 rounded-2xl border px-3.5 py-2 text-left transition-colors",
+            m.id === selected ? "border-gild/40 bg-gild/8 shadow-soft" : "border-seam bg-pelt hover:border-seam-strong",
           )}
         >
-          <span className="font-mono text-sm text-bone">{m.name}</span>
+          <span className="text-sm font-semibold text-bone">{m.name}</span>
           <StatusPill m={m} />
           {blocks[m.id] && <Badge tone="neutral">{c.openingOff}</Badge>}
         </button>

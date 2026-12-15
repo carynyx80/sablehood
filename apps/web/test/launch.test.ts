@@ -150,20 +150,26 @@ describe("launch form", () => {
 describe("launchpad availability", () => {
   const reg = { address: "0x4444444444444444444444444444444444444444" as const, block: "12" };
 
-  it("keeps the mainnet Pons and BTC addresses unverified until signed off", () => {
+  it("marks only the chain-checked mainnet Pons and BTC addresses verified (L1, L7); the token page stays unverified (L2)", () => {
     const p = PONS[4663]!;
     for (const s of [p.factory, p.launchAndBuy, p.btcPair, p.tokenPageBase]) {
-      expect(s.verified).toBe(false);
       expect(s.sourceUrl).toMatch(/^https:\/\//);
       expect(s.vItem).toMatch(/^L\d$/);
     }
+    for (const s of [p.factory, p.launchAndBuy, p.btcPair]) {
+      expect(s.verified).toBe(true);
+      expect(s.asOf).toBe("2026-12-15");
+    }
+    expect(p.tokenPageBase.verified).toBe(false);
     expect(PONS[46630]).toBeNull();
   });
 
   it("refuses to call Pons while any address is unverified, or without our registry", () => {
-    expect(launchpadAvailability(PONS[4663], reg)).toMatchObject({ ok: false, reason: "unverified" });
+    expect(launchpadAvailability(PONS[4663], reg)).toMatchObject({ ok: true });
     expect(launchpadAvailability(PONS[46630], reg)).toMatchObject({ ok: false, reason: "no-pons" });
     const p = PONS[4663]!;
+    const unverified = { ...p, factory: { ...p.factory, verified: false } };
+    expect(launchpadAvailability(unverified, reg)).toMatchObject({ ok: false, reason: "unverified" });
     const verified = {
       ...p,
       factory: { ...p.factory, verified: true },
@@ -171,7 +177,7 @@ describe("launchpad availability", () => {
       btcPair: { ...p.btcPair, verified: true },
     };
     // The BTC pair token is part of the gate.
-    expect(launchpadAvailability({ ...verified, btcPair: p.btcPair }, reg)).toMatchObject({ ok: false, reason: "unverified" });
+    expect(launchpadAvailability({ ...verified, btcPair: { ...p.btcPair, verified: false } }, reg)).toMatchObject({ ok: false, reason: "unverified" });
     expect(launchpadAvailability(verified, null)).toMatchObject({ ok: false, reason: "no-registry" });
     const a = launchpadAvailability(verified, reg);
     expect(a.ok).toBe(true);

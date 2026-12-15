@@ -140,9 +140,9 @@ Curves priced in other assets are shown, but this page does not trade them.
 
 ## Honest states
 
-- On 4663 today the Pons and cbBTC config flags are still `verified: false` (sign-off pending, step 3 below), so
-  `/`, `/launch` and `/launch/<token>` render "Launching is not available on this network yet". They show the
-  factory, router and BTC token addresses they would use, with source links. No Pons address is called.
+- On 4663 the Pons factory, router and cbBTC are `verified: true` (owner sign-off, 2026-12-15), so launching is
+  open on `/`, `/launch` and `/launch/<token>`. Pons' token-page URL (L2) is still unverified, so the "View on
+  Pons" link stays hidden.
 - Once open, if Pons ever withdraws approval of BTC or zeroes its economics, the launch form shows "Pons has not
   approved BTC as a pair asset yet; launches open when it does" and signing stays off.
 - On 46630, Pons has no deployment, so the pages say so.
@@ -156,9 +156,8 @@ Curves priced in other assets are shown, but this page does not trade them.
    `PONS_FACTORY=0x7eD598BcEf8bd9Edd8C97A195C6d13f40801EC7e BTC_PAIR_TOKEN=0xCEC185eB182c47d1bA1EFc84e6959e18cd620Be4 REGISTRATION_WINDOW_SECONDS=86400 forge script script/DeployLaunchRegistry.s.sol --offline --rpc-url $RPC --broadcast --private-key $KEY`.
    The registry is at `0xADF1562f67CC93C9C74f62d6185E1a93f458f436` (block 138504324). It is recorded in
    `deployments/4663.launch.json` and merged into `deployments/4663.json`.
-3. **Open.** Owner sign-off: set `verified: true` and `asOf: "2026-12-15"` on `factory`, `launchAndBuy` and
-   `btcPair` in `packages/config/src/pons.ts`. Until then the pages show "not available on this network yet".
-   The automated session was not allowed to flip these flags.
+3. ~~Open.~~ Done on 2026-12-15 on the owner's instruction: `verified: true` and `asOf: "2026-12-15"` on
+   `factory`, `launchAndBuy` and `btcPair` in `packages/config/src/pons.ts`.
 4. Launch once on mainnet from `/` or `/launch` and register it. This completes L3. Confirm one Pons token page
    URL in a browser (L2) to show the "View on Pons" link.
 

@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { useAccount } from "wagmi";
 import { copy, perpsCopy } from "@/config";
 import { LinkButton } from "@/components/ui/Button";
+import { ConnectPrompt } from "@/components/ui/ConnectPrompt";
 import { NotDeployed } from "@/components/ui/NotDeployed";
 import type { Deployment } from "@/lib/deployments";
 import { formatSats, formatUnits } from "@/lib/format";
@@ -38,7 +39,7 @@ export function PerpsPortfolio({ deployment }: { deployment: Deployment | null }
     !!pa && !!address && !!p,
   );
   if (!a || !pa) return <NotDeployed contracts={[...TRADE_CONTRACT_NAMES]} />;
-  if (!address) return <p className="card p-6 text-ash">{copy.portfolio.connect}</p>;
+  if (!address) return <ConnectPrompt>{copy.portfolio.connect}</ConnectPrompt>;
   const me = valueOf(acct.data);
   const mine = valueOf(lp.data);
   const btcUsd = t?.markets.find((m) => m.inverse && m.name === "BTC-USD")?.price.price ?? null;

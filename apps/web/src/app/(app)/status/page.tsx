@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CHAINS, DEX, MARKETS, STOCK_TOKENS, TOKENS, copy, type Sourced } from "@/config";
 import { ApiStatus } from "@/components/status/ApiStatus";
 import { RpcHealth } from "@/components/status/RpcHealth";
@@ -5,7 +6,7 @@ import { Badge } from "@/components/ui/Badge";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SourceTag } from "@/components/ui/SourceTag";
 import { activeChainConfig } from "@/lib/chains";
-import { getDeployment } from "@/lib/deployments";
+import { EXPECTED_CONTRACTS, getDeployment } from "@/lib/deployments";
 import { shortAddress } from "@/lib/format";
 import { pageMeta } from "@/lib/metadata";
 import { requireGate } from "@/lib/stage";
@@ -54,10 +55,13 @@ export default function StatusPage() {
         <ApiStatus />
         <RpcHealth />
         <section className="card overflow-hidden" aria-labelledby="dep-title">
-          <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-4">
-            <h2 id="dep-title" className="font-display text-2xl text-bone">
-              {s.deploymentsTitle}
-            </h2>
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-seam px-5 py-4">
+            <div>
+              <h2 id="dep-title" className="font-display text-2xl text-bone">
+                {s.deploymentsTitle}
+              </h2>
+              <p className="mt-1 text-sm text-ash">{s.deploymentsNote(activeChainConfig.name)}</p>
+            </div>
             {deployment ? (
               <Badge tone="frost" dot>
                 {Object.keys(deployment.contracts).length} · {activeChainConfig.name}
@@ -67,6 +71,26 @@ export default function StatusPage() {
                 {copy.notDeployed.title}
               </Badge>
             )}
+          </div>
+          <ul className="grid divide-y divide-seam md:grid-cols-3 md:divide-x md:divide-y-0">
+            {EXPECTED_CONTRACTS.map((g) => {
+              const n = g.names.filter((name) => deployment?.contracts[name]).length;
+              return (
+                <li key={g.stage} className="flex flex-col gap-2.5 px-5 py-4">
+                  <span className="font-mono text-[0.78rem] tracking-[0.04em] text-bone">{s.stageCount(g.stage, n, g.names.length)}</span>
+                  <span className="flex gap-1" aria-hidden>
+                    {g.names.map((name, i) => (
+                      <span key={name} className={i < n ? "h-1.5 flex-1 rounded-full bg-gild" : "h-1.5 flex-1 rounded-full bg-bone/10"} />
+                    ))}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="border-t border-seam px-5 py-3">
+            <Link href="/contracts" className="inline-flex min-h-11 items-center text-sm font-medium text-gild underline-offset-4 hover:underline sm:min-h-0">
+              {s.seeContracts} →
+            </Link>
           </div>
         </section>
         <section className="card overflow-hidden" aria-labelledby="cfg-title" data-testid="config-verification">

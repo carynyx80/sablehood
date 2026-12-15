@@ -42,7 +42,7 @@ export function ProofWorkspace({ deployment }: ProofWorkspaceProps) {
         sources={sources}
         onLoad={(v) => setInitial({ digest: v.digest, root: v.root, leaf: String(v.leaf), sig: v.sig })}
       />
-      <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-start">
         <CheckSignaturePanel initial={initial} verifier={verifier} sources={sources} />
         <div className="flex min-w-0 flex-col gap-6">
           <VerifierPanel deployment={deployment} />

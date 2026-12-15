@@ -44,9 +44,9 @@ export const launchCopy = {
     factsLabel: "At a glance",
     suiteEyebrow: `What ${N} does`,
     suiteTitle: "One product, built around BTC",
-    suiteBody: "Each part uses BTC as its unit. A part shows Live once its contracts are deployed on this network.",
+    suiteBody: "Each part uses BTC as its unit. A part shows Live once its contracts are deployed on this network; until then its page explains what it will do.",
     live: "Live",
-    notLive: "Not live yet",
+    notLive: "Coming soon",
     suite: [
       {
         key: "launch",

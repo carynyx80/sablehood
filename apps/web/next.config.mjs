@@ -4,6 +4,11 @@ import { fileURLToPath } from "node:url";
 
 const isDev = process.env.NODE_ENV !== "production";
 
+// Plain-http RPC origins configured at build time (a local node) must be listed explicitly; https/wss are open.
+const httpRpcOrigins = [process.env.NEXT_PUBLIC_RPC_PRIMARY, process.env.NEXT_PUBLIC_RPC_SECONDARY]
+  .filter((u) => typeof u === "string" && u.startsWith("http://"))
+  .map((u) => new URL(u).origin);
+
 // Content-Security-Policy. No 'unsafe-eval' in production. Scripts allow 'unsafe-inline' because the
 // App Router streams inline bootstrap scripts on statically rendered pages (a nonce would force every
 // page to render dynamically). connect-src is open to https/wss because the RPC endpoints, the
@@ -14,7 +19,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https: wss:" + (isDev ? " ws: http://localhost:* http://127.0.0.1:*" : ""),
+  "connect-src 'self' https: wss:" + (isDev ? " ws: http://localhost:* http://127.0.0.1:*" : "") + httpRpcOrigins.map((o) => ` ${o}`).join(""),
   "worker-src 'self' blob:",
   "frame-src 'self' https://verify.walletconnect.com https://verify.walletconnect.org",
   "media-src 'self' blob:",

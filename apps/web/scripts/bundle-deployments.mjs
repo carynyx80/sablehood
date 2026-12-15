@@ -6,7 +6,8 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..", "..");
-const dir = join(root, "deployments");
+// DEPLOYMENTS_DIR (build-time only) points the bundle at another directory, e.g. a local anvil deployment for e2e.
+const dir = process.env.DEPLOYMENTS_DIR || join(root, "deployments");
 const out = join(here, "..", "src", "generated", "deployments.ts");
 
 const files = {};

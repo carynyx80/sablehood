@@ -1,4 +1,4 @@
-import { copy } from "@/config";
+import { copy, vaultCopy } from "@/config";
 import { OfflineWorkspace } from "@/features/offline/OfflineWorkspace";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { getDeployment } from "@/lib/deployments";
@@ -11,7 +11,7 @@ export default function Page() {
   requireGate(1);
   return (
     <>
-      <PageHeader title={copy.seams.offline.title} lead={copy.seams.offline.lead} />
+      <PageHeader title={copy.seams.offline.title} lead={vaultCopy.offline.lead2} />
       <OfflineWorkspace deployment={getDeployment()} />
     </>
   );

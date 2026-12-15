@@ -27,7 +27,8 @@ const clients = new Map<string, PublicClient>();
 function clientFor(url: string): PublicClient {
   let c = clients.get(url);
   if (!c) {
-    c = createPublicClient({ chain: activeChain, transport: http(url, { timeout: 8_000, retryCount: 1 }) });
+    // cacheTime 0: every dual read pins the current head, not a block number cached from an earlier poll.
+    c = createPublicClient({ chain: activeChain, cacheTime: 0, transport: http(url, { timeout: 8_000, retryCount: 1 }) });
     clients.set(url, c);
   }
   return c;

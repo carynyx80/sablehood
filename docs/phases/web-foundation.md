@@ -153,3 +153,7 @@ Building blocks ready for them:
   nonce-based CSP needs middleware and dynamic rendering.
 - No light theme toggle. The stage-2 header-chain animation is not built.
 - `/portfolio` is the heaviest route (388 kB) because it loads the wallet account UI eagerly.
+
+## Follow-up
+
+- The `/vault`, `/proof` and `/offline` seams are wired to the stage-1 contracts; see `docs/phases/web-vault.md`.

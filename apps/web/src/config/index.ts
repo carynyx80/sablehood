@@ -1,6 +1,7 @@
 export { brand } from "./brand";
 export { copy, DOCS, GUIDES, ANSWERS, LEGAL_LINKS } from "@sablehood/config/copy";
 export type { DocEntry, Answer, StageTag } from "@sablehood/config/copy";
+export { vaultCopy } from "@sablehood/config/copy-vault";
 export { CHAINS, MAINNET_ID, TESTNET_ID } from "@sablehood/config/chains";
 export type { ChainConfig } from "@sablehood/config/chains";
 export { TOKENS, STOCK_TOKENS } from "@sablehood/config/tokens";

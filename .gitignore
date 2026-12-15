@@ -16,3 +16,6 @@ broadcast/
 playwright-report/
 test-results/
 .claude/
+
+# local anvil deployment written by the vault e2e stack
+deployments/e2e/

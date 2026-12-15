@@ -1,11 +1,181 @@
 {
   "chainId": 4663,
-  "gitCommit": "64b8d7c",
+  "commit": "a6445902258a2df2fb82087728dac206824547b6",
+  "compiler": {
+    "version": "0.8.26",
+    "optimizer": true,
+    "runs": 10000,
+    "viaIR": false,
+    "evmVersion": "cancun"
+  },
   "contracts": {
+    "SableGovernor": {
+      "address": "0xb18C33FD34E27397318dDc56B08c9A63DDE9c343",
+      "deployTx": "0x334ea1bb5895cc2ed1d30291c0a635932ae148a1a2e921ee3b2700ad4993ba36",
+      "block": 138545577
+    },
+    "SableMultisig": {
+      "address": "0x78b56Dcc7b5165F7fd6aB4A406c1120A0Cf707AF",
+      "deployTx": "0x38b5a249584543c074d75824fb866528bffd59ee2748fccc53e64ead303d95e5",
+      "block": 138545539
+    },
+    "WotsVerifier": {
+      "address": "0xB804a02E2EB0DeAEa5a1AB82B0C331Eb40400f8A",
+      "deployTx": "0x63fb3d7490417a8e8c39a8ed4b29790b06603c0dbc1c67d0b40d7ee6e54c698f",
+      "block": 138545556
+    },
     "LaunchRegistry": {
       "address": "0xADF1562f67CC93C9C74f62d6185E1a93f458f436",
-      "txHash": "0xbfbd13e1369d6c29456b4bed81c273d3f4e9ac73964ba779f0ae0668dbd6b7c2",
+      "deployTx": "0xbfbd13e1369d6c29456b4bed81c273d3f4e9ac73964ba779f0ae0668dbd6b7c2",
       "block": 138504324
+    }
+  },
+  "deployer": "0x0B504A308Cf25fF150C79be4090656945C1b4323",
+  "plan": {
+    "deployer": "0x0B504A308Cf25fF150C79be4090656945C1b4323",
+    "baseNonce": 1,
+    "predicted": {
+      "BtcHeaderRelay": "0x31416e4540780fb6e22112EeCD102FC6290c5c6d",
+      "DepositRegistry": "0x661983BCCE11405D53d00C5eF90e4b6f27F825eC",
+      "EcdsaVerifier": "0xDf2c2B5Aa6fE5069e7EAFD3cb2b604A38229a202",
+      "FeeCollector": "0x0Ac47765F2afd939899fe3BEa2fa7884a3178E43",
+      "ReserveLedger": "0xedFF241BE077B3A32D0976434F0022c18fd2Ebf5",
+      "SableBridge": "0xb76cACE024B1dB326e86844Df48eF058D0A79fe3",
+      "SableGovernor": "0xb18C33FD34E27397318dDc56B08c9A63DDE9c343",
+      "SableKeys": "0x637159017AbCdbE3f6FBF5bad2Bafc97668DaC6d",
+      "SableMultisig": "0x78b56Dcc7b5165F7fd6aB4A406c1120A0Cf707AF",
+      "SableOracle": "0xbDdf46156cB0576771C46Ab47158995dF289605c",
+      "SablePerps": "0x85aE939f384719E60467B70cd8Aa851f288a896A",
+      "SablePerpsCalc": "0x6DadabA89C298Ae208D072aD50c77E67827Be80a",
+      "SablePerpsViews": "0xb128F20f619Ef1d312f0A0546aAEe2CcC5361383",
+      "SablePool": "0x813B497aBeA2f18b68cBeAfBDf81B6706a99D433",
+      "SableRiskConfig": "0x6800F991514BFF21947Bf7B519dE7E9b38F95D2B",
+      "SableSats": "0xd1eA88236887e69c6C17C1bf15ff3F7049B6450d",
+      "SableVault": "0xD4f9322175A239D12E0511E53a3b685284947745",
+      "SableVerifierRouter": "0xFdCFD71549d32C9E9a7f0B88f580DAeC45676b7D",
+      "WotsVerifier": "0xB804a02E2EB0DeAEa5a1AB82B0C331Eb40400f8A"
+    }
+  },
+  "roles": {
+    "deployer": "0x0B504A308Cf25fF150C79be4090656945C1b4323",
+    "multisig": "0x78b56Dcc7b5165F7fd6aB4A406c1120A0Cf707AF",
+    "multisigOwners": [
+      "0xAC9F2AafE5cCe004D5aec1c91B102590aa2bEC8E",
+      "0xD1e694a15f9D988B1e08004b4169C5485B69C153"
+    ],
+    "multisigThreshold": 2,
+    "governor": "0xb18C33FD34E27397318dDc56B08c9A63DDE9c343",
+    "guardianRoot": "0x190c6d65f29b161a73dd3c857a8b8623edc2529aae7596867072b22fbc641add",
+    "governorStandardDelaySec": 172800,
+    "governorBridgeUnpauseDelaySec": 86400
+  },
+  "governorAllowlist": [
+    {
+      "target": "0xFdCFD71549d32C9E9a7f0B88f580DAeC45676b7D",
+      "selector": "0x2fb8ff97",
+      "delayClass": 0
+    },
+    {
+      "target": "0xFdCFD71549d32C9E9a7f0B88f580DAeC45676b7D",
+      "selector": "0x75829def",
+      "delayClass": 0
+    },
+    {
+      "target": "0x661983BCCE11405D53d00C5eF90e4b6f27F825eC",
+      "selector": "0xb3ab15fb",
+      "delayClass": 0
+    },
+    {
+      "target": "0xedFF241BE077B3A32D0976434F0022c18fd2Ebf5",
+      "selector": "0xf24c68fc",
+      "delayClass": 0
+    },
+    {
+      "target": "0xedFF241BE077B3A32D0976434F0022c18fd2Ebf5",
+      "selector": "0x9daf85ab",
+      "delayClass": 0
+    },
+    {
+      "target": "0xedFF241BE077B3A32D0976434F0022c18fd2Ebf5",
+      "selector": "0x8c17e0dc",
+      "delayClass": 0
+    },
+    {
+      "target": "0xb76cACE024B1dB326e86844Df48eF058D0A79fe3",
+      "selector": "0x87f68535",
+      "delayClass": 0
+    },
+    {
+      "target": "0xb76cACE024B1dB326e86844Df48eF058D0A79fe3",
+      "selector": "0x35577962",
+      "delayClass": 0
+    },
+    {
+      "target": "0xb76cACE024B1dB326e86844Df48eF058D0A79fe3",
+      "selector": "0x8c027eb2",
+      "delayClass": 0
+    },
+    {
+      "target": "0xb76cACE024B1dB326e86844Df48eF058D0A79fe3",
+      "selector": "0x3f4ba83a",
+      "delayClass": 1
+    },
+    {
+      "target": "0x6800F991514BFF21947Bf7B519dE7E9b38F95D2B",
+      "selector": "0x91c25bbc",
+      "delayClass": 0
+    },
+    {
+      "target": "0x6800F991514BFF21947Bf7B519dE7E9b38F95D2B",
+      "selector": "0x8344541b",
+      "delayClass": 0
+    },
+    {
+      "target": "0x6800F991514BFF21947Bf7B519dE7E9b38F95D2B",
+      "selector": "0x74d0c35f",
+      "delayClass": 0
+    },
+    {
+      "target": "0x6800F991514BFF21947Bf7B519dE7E9b38F95D2B",
+      "selector": "0x4e13a9ec",
+      "delayClass": 0
+    },
+    {
+      "target": "0x6800F991514BFF21947Bf7B519dE7E9b38F95D2B",
+      "selector": "0x96c96b4f",
+      "delayClass": 0
+    },
+    {
+      "target": "0xbDdf46156cB0576771C46Ab47158995dF289605c",
+      "selector": "0xf32d3119",
+      "delayClass": 0
+    },
+    {
+      "target": "0xbDdf46156cB0576771C46Ab47158995dF289605c",
+      "selector": "0x87009cff",
+      "delayClass": 0
+    },
+    {
+      "target": "0xbDdf46156cB0576771C46Ab47158995dF289605c",
+      "selector": "0x189099bf",
+      "delayClass": 0
+    },
+    {
+      "target": "0xbDdf46156cB0576771C46Ab47158995dF289605c",
+      "selector": "0xecb5c105",
+      "delayClass": 0
+    },
+    {
+      "target": "0x0Ac47765F2afd939899fe3BEa2fa7884a3178E43",
+      "selector": "0x3bbed4a0",
+      "delayClass": 0
+    }
+  ],
+  "stages": {
+    "governance": {
+      "gitCommit": "a6445902258a2df2fb82087728dac206824547b6",
+      "script": "packages/contracts/script/DeployGovernance.s.sol",
+      "scriptBlock": 138545518
     }
   }
 }

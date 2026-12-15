@@ -24,6 +24,26 @@
       "deployTx": "0x63fb3d7490417a8e8c39a8ed4b29790b06603c0dbc1c67d0b40d7ee6e54c698f",
       "block": 138545556
     },
+    "EcdsaVerifier": {
+      "address": "0xDf2c2B5Aa6fE5069e7EAFD3cb2b604A38229a202",
+      "deployTx": "0x3dbfb448628deeaa95d827eb7e89080d2b5d90e797d7a3fce06f51272e0e304c",
+      "block": 138547041
+    },
+    "SableKeys": {
+      "address": "0x637159017AbCdbE3f6FBF5bad2Bafc97668DaC6d",
+      "deployTx": "0x56bebfefe5f577818f897773da16102d85ecde24b956e0484058eb2c0af7b0f5",
+      "block": 138547100
+    },
+    "SableVault": {
+      "address": "0xD4f9322175A239D12E0511E53a3b685284947745",
+      "deployTx": "0x3b12c18605e3aab8bcee4d4434848a7b31fd5b1ef0acbd1f98070a9f4d058d97",
+      "block": 138547079
+    },
+    "SableVerifierRouter": {
+      "address": "0xFdCFD71549d32C9E9a7f0B88f580DAeC45676b7D",
+      "deployTx": "0xbdd3f12ed07ef56aae3770d9ff07a6f7c8d23c1ccc7d703396778e7759a09895",
+      "block": 138547067
+    },
     "LaunchRegistry": {
       "address": "0xADF1562f67CC93C9C74f62d6185E1a93f458f436",
       "deployTx": "0xbfbd13e1369d6c29456b4bed81c273d3f4e9ac73964ba779f0ae0668dbd6b7c2",
@@ -67,7 +87,9 @@
     "governor": "0xb18C33FD34E27397318dDc56B08c9A63DDE9c343",
     "guardianRoot": "0x190c6d65f29b161a73dd3c857a8b8623edc2529aae7596867072b22fbc641add",
     "governorStandardDelaySec": 172800,
-    "governorBridgeUnpauseDelaySec": 86400
+    "governorBridgeUnpauseDelaySec": 86400,
+    "routerAdmin": "0xb18C33FD34E27397318dDc56B08c9A63DDE9c343",
+    "vaultOwner": "0x78b56Dcc7b5165F7fd6aB4A406c1120A0Cf707AF"
   },
   "governorAllowlist": [
     {
@@ -176,6 +198,11 @@
       "gitCommit": "a6445902258a2df2fb82087728dac206824547b6",
       "script": "packages/contracts/script/DeployGovernance.s.sol",
       "scriptBlock": 138545518
+    },
+    "stage1": {
+      "gitCommit": "a6445902258a2df2fb82087728dac206824547b6",
+      "script": "packages/contracts/script/DeployStage1.s.sol",
+      "scriptBlock": 138547018
     }
   }
 }

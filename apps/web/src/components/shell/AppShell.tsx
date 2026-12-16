@@ -86,7 +86,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <ReadStateBar className="hidden md:flex" />
                 <HonestyBadges className="min-w-0 md:ml-2" />
                 <div className="ml-auto flex items-center gap-2">
-                  <AddressSearch className="hidden w-64 lg:block xl:w-72" />
+                  <AddressSearch placement="app" className="hidden w-64 lg:block xl:w-72" />
                   <WalletButton placement="bar" />
                 </div>
               </div>

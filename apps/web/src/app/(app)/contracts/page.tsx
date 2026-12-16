@@ -81,7 +81,7 @@ export default function ContractsPage() {
       </section>
 
       <section className="mt-12" aria-labelledby="who">
-        <h2 id="who" className="font-display text-[1.9rem] leading-tight text-bone md:text-[2.2rem]">
+        <h2 id="who" className="type-h2 text-bone">
           {c.whoTitle}
         </h2>
         <p className="mt-2 mb-6 max-w-2xl text-lichen">{c.whoNote}</p>
@@ -89,7 +89,7 @@ export default function ContractsPage() {
       </section>
 
       <section className="mt-12" aria-labelledby="queue">
-        <h2 id="queue" className="font-display text-[1.9rem] leading-tight text-bone md:text-[2.2rem]">
+        <h2 id="queue" className="type-h2 text-bone">
           {c.governorQueue}
         </h2>
         {deployment?.contracts.SableGovernor ? (

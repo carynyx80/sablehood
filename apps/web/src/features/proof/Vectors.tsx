@@ -89,7 +89,7 @@ export function VectorsPanel({
       lead={lead}
       testId="vectors"
       aside={
-        <Button variant="primary" onClick={run} disabled={!rows || rows.length === 0 || busy} data-testid="vectors-run">
+        <Button variant="solid" onClick={run} disabled={!rows || rows.length === 0 || busy} data-testid="vectors-run">
           {busy ? p.running : p.run}
         </Button>
       }

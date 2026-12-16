@@ -2,7 +2,7 @@
 
 import { LaunchRegistryAbi } from "@sablehood/abi";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { launchCopy } from "@/config";
 import { defaultSources } from "@/lib/dualRead";
 import { contractAddress } from "@/lib/deployments";
@@ -36,13 +36,14 @@ async function isListedLaunch(token: `0x${string}`): Promise<boolean | null> {
  * list opens its token page; any other address opens the exposure scan with the address filled in; anything else
  * gets an inline message under the field. The launch list is read from the chain, never assumed.
  */
-export function AddressSearch({ className }: { className?: string }) {
+// A fixed id per placement: useId drifted between server and client because the shell above renders differently.
+export function AddressSearch({ className, placement }: { className?: string; placement: "site" | "app" }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState("");
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
-  const id = useId();
+  const id = `address-search-${placement}`;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

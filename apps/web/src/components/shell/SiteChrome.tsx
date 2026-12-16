@@ -61,7 +61,7 @@ export function SiteHeader() {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2">
-            <AddressSearch className="hidden w-56 lg:block xl:w-72" />
+            <AddressSearch placement="site" className="hidden w-56 lg:block xl:w-72" />
             <div className="hidden sm:block">
               <HonestyBadges />
             </div>

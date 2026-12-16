@@ -130,8 +130,8 @@ export function RpcHealth() {
 function Cell({ k, children }: { k: string; children: React.ReactNode }) {
   return (
     <div className="flex justify-between gap-2 text-sm md:block">
-      <p className="text-xs text-lichen">{k}</p>
-      <p className="text-bone tnum">{children}</p>
+      <p className="type-label text-lichen">{k}</p>
+      <p className="type-figure text-bone">{children}</p>
     </div>
   );
 }

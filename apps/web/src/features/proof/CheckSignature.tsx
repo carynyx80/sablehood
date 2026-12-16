@@ -142,7 +142,7 @@ export function CheckSignaturePanel({
         <Field label={p.root} value={f.root} onChange={set("root")} data-testid="check-root" />
         <Field label={p.leaf} inputMode="numeric" value={f.leaf} onChange={set("leaf")} data-testid="check-leaf" />
         <AreaField label={p.sig} value={f.sig} onChange={set("sig")} rows={4} data-testid="check-sig" />
-        <Button type="submit" variant="solid" className="justify-self-start" data-testid="check-submit">
+        <Button type="submit" variant="secondary" className="justify-self-start" data-testid="check-submit">
           {p.check}
         </Button>
       </form>

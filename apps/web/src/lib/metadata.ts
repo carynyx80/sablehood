@@ -4,12 +4,12 @@ import { siteUrl } from "./env";
 
 type MetaKey = keyof typeof copy.meta;
 
-/** Per-page metadata: title, description, canonical, and a brand-driven OG image from /og. */
+/** Per-page metadata: title, description, canonical, and the brand banner as the link preview image. */
 export function pageMeta(key: MetaKey, path: string, override?: { title?: string; description?: string }): Metadata {
   const m = copy.meta[key];
   const title = override?.title ?? m.title;
   const description = override?.description ?? m.description;
-  const og = `/og?title=${encodeURIComponent(title)}&kicker=${encodeURIComponent(key === "home" ? brand.chain.name : brand.name)}`;
+  const og = brand.logo.og;
   return {
     title: key === "home" ? { absolute: title } : title,
     description,
@@ -20,7 +20,7 @@ export function pageMeta(key: MetaKey, path: string, override?: { title?: string
       url: path,
       siteName: brand.name,
       type: "website",
-      images: [{ url: og, width: 1200, height: 630, alt: title }],
+      images: [{ url: og, width: 2400, height: 1260, alt: copy.meta.home.title }],
     },
     twitter: { card: "summary_large_image", title, description, images: [og] },
   };

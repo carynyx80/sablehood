@@ -36,7 +36,7 @@ export function TokenWorkspace({ deployment, token }: { deployment: Deployment |
   const valid = isAddress(token);
   return (
     <div className="flex flex-col gap-8" data-testid="token-workspace">
-      <Link href="/launch" className="text-sm text-ash underline underline-offset-2 hover:text-bone">
+      <Link href="/launch" className="text-sm text-lichen underline underline-offset-2 hover:text-bone">
         {c.token.back}
       </Link>
       {!avail.ok ? <Unavailable a={avail} /> : !valid ? <NotListed /> : <TokenLive a={avail} token={token as Address} />}
@@ -48,7 +48,7 @@ function NotListed() {
   return (
     <section className="card flex flex-col gap-2 p-5 md:p-6" data-testid="token-not-listed">
       <h2 className="font-display text-2xl text-bone">{c.token.notListed}</h2>
-      <p className="text-ash">{c.token.notListedBody}</p>
+      <p className="text-lichen">{c.token.notListedBody}</p>
     </section>
   );
 }
@@ -76,21 +76,21 @@ function TokenLive({ a, token }: { a: Live; token: Address }) {
               <h2 id="token-title" className="font-display text-3xl text-bone">
                 {card.name}
               </h2>
-              <p className="type-label text-ash">{card.symbol}</p>
+              <p className="type-label text-lichen">{card.symbol}</p>
             </div>
             <PhaseBadge phase={card.phase} />
           </div>
-          {v.description && <p className="whitespace-pre-line leading-relaxed text-ash">{v.description}</p>}
+          {v.description && <p className="whitespace-pre-line leading-relaxed text-lichen">{v.description}</p>}
 
           <div className="flex flex-col gap-2">
             <div className="flex flex-wrap justify-between gap-2 text-sm">
-              <span className="text-ash">{c.token.progress}</span>
+              <span className="text-lichen">{c.token.progress}</span>
               <span className="text-bone tnum" data-testid="token-progress">
                 {pct(cv.progressBps)}
               </span>
             </div>
             <ProgressBar bps={cv.progressBps} label={c.token.progress} testId="token-progress-bar" />
-            <p className="text-xs text-ash tnum" data-testid="token-raised">
+            <p className="text-xs text-lichen tnum" data-testid="token-raised">
               {c.token.raised} {amount(cv.realQuoteReserve, q, q.decimals)} {c.token.of} {amount(cv.graduationThreshold, q, q.decimals)}
             </p>
           </div>
@@ -115,7 +115,7 @@ function TokenLive({ a, token }: { a: Live; token: Address }) {
                 {c.token.viewOnPons} <IconExternal width={14} height={14} />
               </a>
             )}
-            <a href={explorerAddressUrl(token)} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1.5 text-ash underline underline-offset-2 hover:text-bone">
+            <a href={explorerAddressUrl(token)} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1.5 text-lichen underline underline-offset-2 hover:text-bone">
               {c.token.explorer} <IconExternal width={14} height={14} />
             </a>
           </div>
@@ -134,7 +134,7 @@ function TokenLive({ a, token }: { a: Live; token: Address }) {
             <Callout tone="warn">{c.token.rescued}</Callout>
           ) : !address ? (
             <div className="flex flex-col items-start gap-3">
-              <p className="text-ash">{c.trade.connect}</p>
+              <p className="text-lichen">{c.trade.connect}</p>
               <WalletButton />
             </div>
           ) : v.account && v.curveAddress ? (
@@ -151,7 +151,7 @@ function TokenLive({ a, token }: { a: Live; token: Address }) {
 function AddressRow({ label, value }: { label: string; value: Address }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <span className="text-xs text-ash">{label}</span>
+      <span className="text-xs text-lichen">{label}</span>
       <span className="flex items-center gap-2">
         <a href={explorerAddressUrl(value)} target="_blank" rel="noreferrer noopener" className="font-mono text-sm text-bone underline decoration-seam underline-offset-2">
           {shortAddress(value)}
@@ -169,7 +169,7 @@ function Socials({ v }: { v: TokenView }) {
   if (entries.length === 0) return null;
   return (
     <div>
-      <p className="text-xs text-ash">{c.token.links}</p>
+      <p className="text-xs text-lichen">{c.token.links}</p>
       <ul className="mt-1 flex flex-col gap-1">
         {entries.map(([k, url]) => (
           <li key={k}>
@@ -241,7 +241,7 @@ function TradePanel({ v, curve, token, owner, signOk }: { v: TokenView; curve: A
 
   return (
     <div className="flex flex-col gap-4" data-testid="token-trade">
-      <div role="tablist" className="grid grid-cols-2 gap-1 rounded-field bg-stone p-1">
+      <div role="tablist" className="grid grid-cols-2 gap-1 rounded-field bg-peat p-1">
         {(["buy", "sell"] as const).map((s) => (
           <button
             key={s}
@@ -252,7 +252,7 @@ function TradePanel({ v, curve, token, owner, signOk }: { v: TokenView; curve: A
               setSide(s);
               setAmountIn("");
             }}
-            className={cx("h-10 rounded-sm text-sm font-medium transition-colors", side === s ? "bg-pelt text-bone" : "text-ash hover:text-bone")}
+            className={cx("h-10 rounded-sm text-sm font-medium transition-colors", side === s ? "bg-moss text-bone" : "text-lichen hover:text-bone")}
             data-testid={`trade-${s}`}
           >
             {s === "buy" ? c.trade.buy : c.trade.sell}
@@ -273,7 +273,7 @@ function TradePanel({ v, curve, token, owner, signOk }: { v: TokenView; curve: A
       />
       <Field id="trade-tol" label={c.trade.slippage} help={c.trade.slippageHelp} value={tolPct} onChange={setTolPct} inputMode="decimal" suffix="%" />
       {side === "buy" && acct.snipeBps > 0n && <Callout tone="warn">{c.trade.snipe(pct(acct.snipeBps))}</Callout>}
-      {side === "buy" && needsApproval && <p className="text-xs text-ash">{c.trade.approveFirst(q.symbol)}</p>}
+      {side === "buy" && needsApproval && <p className="text-xs text-lichen">{c.trade.approveFirst(q.symbol)}</p>}
       <div className="rounded-field border border-seam p-4" data-testid="trade-quote">
         {buyQ && tol !== null ? (
           <div className="grid grid-cols-2 gap-3">
@@ -289,11 +289,11 @@ function TradePanel({ v, curve, token, owner, signOk }: { v: TokenView; curve: A
             <Stat label={c.trade.fees} value={amount(sellQ.fees, q, q.decimals)} />
           </div>
         ) : (
-          <p className="text-sm text-ash">{c.trade.noQuote}</p>
+          <p className="text-sm text-lichen">{c.trade.noQuote}</p>
         )}
       </div>
       {overBalance && <p className="text-sm text-ember">{c.form.errors.balance}</p>}
-      {!signOk && <p className="text-xs text-ash">{perpsCopy.reads.signingOff}</p>}
+      {!signOk && <p className="text-xs text-lichen">{perpsCopy.reads.signingOff}</p>}
       <Button variant="primary" size="lg" disabled={!can} onClick={() => void submit()} data-testid="trade-submit">
         {busy ?? (needsApproval ? c.tx.approve(side === "buy" ? q.symbol : card.symbol) : side === "buy" ? c.trade.buy : c.trade.sell)}
       </Button>

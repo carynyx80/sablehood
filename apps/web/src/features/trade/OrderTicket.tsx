@@ -96,9 +96,9 @@ export function OrderTicket({
               "h-11 rounded-field border text-sm font-semibold transition-colors",
               isLong === l
                 ? l
-                  ? "border-rise bg-rise text-on-accent"
-                  : "border-ember bg-ember text-on-accent"
-                : "border-transparent bg-stone text-ash hover:text-bone",
+                  ? "border-rise bg-rise text-ink"
+                  : "border-ember bg-ember text-ink"
+                : "border-transparent bg-peat text-lichen hover:text-bone",
             )}
           >
             {l ? c.long : c.short}
@@ -110,11 +110,11 @@ export function OrderTicket({
 
       <div>
         <div className="flex items-baseline justify-between">
-          <label htmlFor="ticket-leverage" className="text-xs text-ash">
+          <label htmlFor="ticket-leverage" className="text-xs text-lichen">
             {c.leverage}
           </label>
           <span className="text-[0.98rem] font-semibold text-bone tnum">
-            {lev}× <span className="text-ash">({c.leverageMax(String(maxLev))})</span>
+            {lev}× <span className="text-lichen">({c.leverageMax(String(maxLev))})</span>
           </span>
         </div>
         <input
@@ -145,7 +145,7 @@ export function OrderTicket({
       </div>
 
       {preview && (
-        <div className="grid grid-cols-2 gap-3 rounded-field bg-stone p-4" data-testid="ticket-preview">
+        <div className="grid grid-cols-2 gap-3 rounded-field bg-peat p-4" data-testid="ticket-preview">
           <Stat label={c.size} value={`${formatSize(m.inverse, size)} ${m.inverse ? "" : c.sizeTokens}`.trim()} testId="preview-size" />
           <Stat label={c.notional} value={formatSats(preview.notional)} sub={satsToUsd(preview.notional, btcUsd) ?? undefined} />
           <Stat
@@ -157,7 +157,7 @@ export function OrderTicket({
           <Stat label={c.collateralAfter} value={formatSats(preview.collateralAfter)} sub={preview.leverageX100 !== null ? `${x100(preview.leverageX100)}×` : undefined} />
           <Stat label={c.liqPrice} value={formatLiqPrice(m.inverse, isLong, preview.liquidationPrice, c.liqNever)} testId="preview-liq" />
           <Stat label={c.acceptable} value={accept ? formatPrice(m.inverse, accept) : "–"} />
-          <p className="col-span-2 text-xs text-ash" title={c.maxPayoutHelp} data-testid="preview-max-payout">
+          <p className="col-span-2 text-xs text-lichen" title={c.maxPayoutHelp} data-testid="preview-max-payout">
             {c.maxPayout(formatSats(preview.maxPayout))}
           </p>
         </div>
@@ -173,17 +173,17 @@ export function OrderTicket({
 
       {!connected ? (
         <div className="flex flex-col items-start gap-3">
-          <p className="text-sm text-ash">{c.connect}</p>
+          <p className="text-sm text-lichen">{c.connect}</p>
           <WalletButton />
         </div>
       ) : (
         <>
-          {account && account.freeCollateral === 0n && <p className="text-sm text-ash">{c.needMargin}</p>}
+          {account && account.freeCollateral === 0n && <p className="text-sm text-lichen">{c.needMargin}</p>}
           {!signOk && <p className="text-sm text-lamp">{perpsCopy.reads.signingOff}</p>}
           <Button variant="primary" size="lg" disabled={!canSubmit || busy !== null} onClick={submit} data-testid="ticket-submit">
             {c.submit(isLong ? c.long : c.short)}
           </Button>
-          <p className="text-xs text-ash">{c.twoStep}</p>
+          <p className="text-xs text-lichen">{c.twoStep}</p>
         </>
       )}
     </section>

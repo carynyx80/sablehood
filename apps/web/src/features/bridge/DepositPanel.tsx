@@ -59,12 +59,12 @@ export function DepositPanel({
 
       <div className="mt-5">
         {!connected ? (
-          <p className="text-ash">{c.connect}</p>
+          <p className="text-lichen">{c.connect}</p>
         ) : !check ? (
           <Skeleton className="h-28 w-full" />
         ) : check.status === "not-requested" ? (
           <div className="flex flex-col items-start gap-3">
-            <p className="text-sm text-ash">{c.requestNote}</p>
+            <p className="text-sm text-lichen">{c.requestNote}</p>
             <Button
               variant="primary"
               disabled={!gate.ok || write.busy}
@@ -77,7 +77,7 @@ export function DepositPanel({
             <TxStatus state={write.state} />
           </div>
         ) : check.status === "awaiting-registration" ? (
-          <p className="flex items-center gap-2 text-ash" role="status" data-testid="awaiting-registration">
+          <p className="flex items-center gap-2 text-lichen" role="status" data-testid="awaiting-registration">
             <span className="size-2 animate-pulse rounded-full bg-lamp" aria-hidden />
             {c.waiting(check.index)}
           </p>
@@ -97,34 +97,34 @@ export function DepositPanel({
               <Badge tone="frost" dot>
                 <span data-testid="address-verified">{c.verified}</span>
               </Badge>
-              <p className="mt-3 text-xs text-ash">{c.addressLabel}</p>
+              <p className="mt-3 text-xs text-lichen">{c.addressLabel}</p>
               <p className="mt-1 flex flex-wrap items-center gap-2">
                 <span className="font-mono text-base break-all text-bone" data-testid="deposit-address">
                   {check.derived.address}
                 </span>
                 <CopyButton value={check.derived.address} label={c.copyAddress} />
               </p>
-              <p className="mt-2 text-sm text-ash">{c.oneAccount}</p>
+              <p className="mt-2 text-sm text-lichen">{c.oneAccount}</p>
               <div className="mt-2">
                 <ExplorerLinks links={addressLinks(check.derived.address)} />
               </div>
-              <details className="mt-3 text-sm text-ash">
+              <details className="mt-3 text-sm text-lichen">
                 <summary className="cursor-pointer">{c.verifiedDetail}</summary>
                 <dl className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-2 font-mono text-xs">
                   <div>
-                    <dt className="text-ash">{c.index}</dt>
+                    <dt className="text-lichen">{c.index}</dt>
                     <dd className="text-bone">{check.index}</dd>
                   </div>
                   <div>
-                    <dt className="text-ash">{c.scriptHash}</dt>
+                    <dt className="text-lichen">{c.scriptHash}</dt>
                     <dd className="break-all text-bone">{check.onChain}</dd>
                   </div>
                   <div>
-                    <dt className="text-ash">{c.witnessScript}</dt>
+                    <dt className="text-lichen">{c.witnessScript}</dt>
                     <dd className="break-all text-bone">{check.derived.witnessScript}</dd>
                   </div>
                   <div>
-                    <dt className="text-ash">{c.keys}</dt>
+                    <dt className="text-lichen">{c.keys}</dt>
                     {check.derived.pubkeys.map((k) => (
                       <dd key={k} className="break-all text-bone">
                         {k}
@@ -144,9 +144,9 @@ export function DepositPanel({
 function Limits({ o }: { o: BridgeOverview }) {
   const max = `${formatBtc(o.params.perDepositCapSats, { trim: true })} (${formatSats(o.params.perDepositCapSats)})`;
   return (
-    <div className="mt-4 rounded-field bg-stone px-4 py-3" data-testid="deposit-limits">
+    <div className="mt-4 rounded-field bg-peat px-4 py-3" data-testid="deposit-limits">
       <p className="text-sm font-medium text-bone">{c.limitsTitle}</p>
-      <ul className="mt-2 flex list-disc flex-col gap-1 pl-5 text-sm text-ash">
+      <ul className="mt-2 flex list-disc flex-col gap-1 pl-5 text-sm text-lichen">
         <li>{brand.audit.reportUrl ? c.cap(max) : c.capUnaudited(max)}</li>
         <li>{c.min(formatSats(o.params.minDepositSats))}</li>
         <li>{c.headroom(formatSats(o.mintHeadroom))}</li>

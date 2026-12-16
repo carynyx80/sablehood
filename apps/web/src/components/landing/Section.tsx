@@ -8,7 +8,7 @@ export function Section({ id, eyebrow, title, children, className }: { id: strin
         <h2 id={`${id}-title`} className="max-w-3xl font-display text-[2.25rem] leading-[0.95] text-bone md:text-[3.5rem]">
           {title}
         </h2>
-        {eyebrow && <p className="type-label mt-3 text-ash">{eyebrow}</p>}
+        {eyebrow && <p className="type-label mt-3 text-lichen">{eyebrow}</p>}
       </div>
       <div className="mt-8 md:mt-12">{children}</div>
     </section>

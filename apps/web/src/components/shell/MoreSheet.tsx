@@ -68,16 +68,16 @@ export function MoreSheet({ items, open, onClose }: { items: NavItem[]; open: bo
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
-            transition={{ type: "spring", stiffness: 420, damping: 40 }}
-            className="absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-card border-t border-seam-strong bg-pelt pb-[calc(var(--safe-bottom)+16px)] shadow-float outline-none"
+            transition={{ type: "tween", duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto overscroll-contain rounded-t-card border-t border-rule bg-sable pb-[calc(var(--safe-bottom)+16px)] shadow-float outline-none"
           >
             <div
-              className="sticky top-0 z-10 flex cursor-grab touch-none justify-center bg-pelt pt-3 pb-2 active:cursor-grabbing"
+              className="sticky top-0 z-10 flex cursor-grab touch-none justify-center bg-sable pt-3 pb-2 active:cursor-grabbing"
               onPointerDown={(e) => controls.start(e)}
               data-testid="sheet-handle"
               aria-hidden
             >
-              <span className="h-1 w-10 rounded-full bg-seam-strong" />
+              <span className="h-1 w-10 bg-rule" />
             </div>
             <p className="sr-only">{copy.shell.dragToClose}</p>
             <nav className="px-4" aria-label={copy.nav.more}>
@@ -92,14 +92,13 @@ export function MoreSheet({ items, open, onClose }: { items: NavItem[]; open: bo
                         onClick={onClose}
                         aria-current={active ? "page" : undefined}
                         className={cx(
-                          "relative flex min-h-[76px] flex-col items-start justify-end gap-1.5 rounded-field px-3 pb-2.5 text-[0.9rem] font-semibold [font-stretch:87%] transition-colors",
-                          active ? "bg-gild text-on-accent" : "bg-stone text-bone active:bg-bone/10",
+                          "relative flex min-h-[76px] flex-col items-start justify-end gap-1.5 rounded-control border px-3 pb-2.5 text-[0.9rem] font-semibold transition-colors",
+                          active ? "border-rule bg-peat text-bone" : "border-seam bg-moss text-bone active:bg-peat",
                         )}
                       >
-                        {item.soon && (
-                          <span className={cx("type-label absolute top-2.5 right-3", active ? "text-on-accent" : "text-ash")}>{copy.nav.soon}</span>
-                        )}
-                        <Icon className={active ? "text-on-accent" : "text-ash"} />
+                        {active && <span className="absolute top-3 left-3 size-1.5 bg-gild" aria-hidden />}
+                        {item.soon && <span className="type-label absolute top-2.5 right-3 text-lichen">{copy.nav.soon}</span>}
+                        <Icon className={active ? "text-bone" : "text-lichen"} />
                         {item.label}
                       </Link>
                     </li>

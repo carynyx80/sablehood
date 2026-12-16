@@ -37,7 +37,7 @@ export function PositionsPanel({
         {c.title}
       </h2>
       {account.positions.length === 0 ? (
-        <p className="text-ash" data-testid="positions-empty">
+        <p className="text-lichen" data-testid="positions-empty">
           {c.none}
         </p>
       ) : (
@@ -92,7 +92,7 @@ function PositionRow({
   const can = signOk && mark > 0n && busy === null;
 
   return (
-    <li className="rounded-card bg-stone p-4" data-testid={`position-${m.name}`}>
+    <li className="rounded-card bg-peat p-4" data-testid={`position-${m.name}`}>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <span className="font-semibold text-bone">{m.name}</span>
         <Badge tone={p.isLong ? "rise" : "ember"}>{p.isLong ? perpsCopy.ticket.long : perpsCopy.ticket.short}</Badge>
@@ -145,7 +145,7 @@ function PositionRow({
           </Button>
         </div>
       </div>
-      <p className="mt-3 text-xs text-ash">{c.closeOnlyHint}</p>
+      <p className="mt-3 text-xs text-lichen">{c.closeOnlyHint}</p>
     </li>
   );
 }

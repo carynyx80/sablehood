@@ -28,16 +28,16 @@ export function Mark({ size = 28, title, className }: { size?: number; title?: s
       <circle cx={MARK.orbit.cx} cy={MARK.orbit.cy} r={MARK.orbit.r} fill="none" stroke="var(--color-gild)" strokeWidth="1.8" />
       <circle cx={MARK.orbit.cx} cy={MARK.orbit.cy} r={MARK.orbit.dot} fill="var(--color-gild)" />
       <path d={MARK.arch} fill="var(--color-gild)" />
-      <path d={MARK.seam} stroke={t.onAccent} strokeWidth="2.8" strokeLinecap="round" />
-      <circle cx={MARK.key.cx} cy={MARK.key.cy} r={MARK.key.r} fill={t.onAccent} />
-      <path d={MARK.keyhole} fill={t.onAccent} />
+      <path d={MARK.seam} stroke={t.ink} strokeWidth="2.8" strokeLinecap="round" />
+      <circle cx={MARK.key.cx} cy={MARK.key.cy} r={MARK.key.r} fill={t.ink} />
+      <path d={MARK.keyhole} fill={t.ink} />
     </svg>
   );
 }
 
 export function Wordmark({ className = "" }: { className?: string }) {
   return (
-    <span className={`type-display text-[1.6rem] leading-none text-bone ${className}`}>
+    <span translate="no" className={`text-[1.3125rem] font-extrabold leading-none tracking-[-0.025em] text-bone ${className}`}>
       {brand.name}
     </span>
   );

@@ -37,7 +37,7 @@ const parseAddr = (s: string): Address | null => (/^0x[0-9a-fA-F]{40}$/.test(s.t
 function TxProgress({ flow }: { flow: ReturnType<typeof useTxFlow> }) {
   if (!flow.active && !flow.error) return null;
   return (
-    <div className="mt-4 rounded-field bg-stone p-4" data-testid="tx-progress" data-status={flow.status}>
+    <div className="mt-4 rounded-field bg-peat p-4" data-testid="tx-progress" data-status={flow.status}>
       {flow.active && <Stepper steps={flow.steps} label={c.tx.steps} orientation="vertical" />}
       <ErrorLine>{flow.error}</ErrorLine>
     </div>
@@ -85,7 +85,7 @@ export function SetRootPanel({ a, unlocked }: { a: ActionContext; unlocked: Unlo
       >
         {c.key.setRoot}
       </Button>
-      {!a.canSign && <p className="mt-2 text-xs text-ash">{c.reads.signingOff}</p>}
+      {!a.canSign && <p className="mt-2 text-xs text-lichen">{c.reads.signingOff}</p>}
       <TxProgress flow={flow} />
     </Panel>
   );
@@ -163,13 +163,13 @@ export function DepositPanel({ a }: { a: ActionContext }) {
   return (
     <Panel title={c.deposit.title} lead={c.deposit.lead} testId="deposit">
       {!hasRoot ? (
-        <p className="text-ash">{c.deposit.needRoot}</p>
+        <p className="text-lichen">{c.deposit.needRoot}</p>
       ) : (
         <form onSubmit={submit} className="flex flex-col gap-4">
           <fieldset className="flex flex-wrap gap-2">
-            <legend className="mb-1.5 text-sm text-ash">{c.deposit.token}</legend>
+            <legend className="mb-1.5 text-sm text-lichen">{c.deposit.token}</legend>
             {(["native", "erc20"] as const).map((k) => (
-              <label key={k} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-field border border-transparent bg-stone px-3 text-sm has-[:checked]:border-bone">
+              <label key={k} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-field border border-transparent bg-peat px-3 text-sm has-[:checked]:border-bone">
                 <input type="radio" name="deposit-kind" value={k} checked={kind === k} onChange={() => setKind(k)} className="accent-[var(--gild)]" />
                 {k === "native" ? c.deposit.native(copy.portfolio.native) : c.deposit.erc20}
               </label>
@@ -262,15 +262,15 @@ export function WithdrawPanel({ a, signer }: { a: ActionContext; signer: Signer 
   return (
     <Panel title={c.withdraw.title} lead={c.withdraw.lead} testId="withdraw">
       {!signer ? (
-        <p className="text-ash">{c.withdraw.needKey}</p>
+        <p className="text-lichen">{c.withdraw.needKey}</p>
       ) : balances.length === 0 ? (
-        <p className="text-ash">{c.withdraw.nothing}</p>
+        <p className="text-lichen">{c.withdraw.nothing}</p>
       ) : (
         <form onSubmit={submit} className="flex flex-col gap-4">
           <fieldset className="flex flex-wrap gap-2">
-            <legend className="mb-1.5 text-sm text-ash">{c.deposit.token}</legend>
+            <legend className="mb-1.5 text-sm text-lichen">{c.deposit.token}</legend>
             {balances.map((b) => (
-              <label key={b.token} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-field border border-transparent bg-stone px-3 text-sm has-[:checked]:border-bone">
+              <label key={b.token} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-field border border-transparent bg-peat px-3 text-sm has-[:checked]:border-bone">
                 <input type="radio" name="withdraw-token" checked={token === b.token} onChange={() => setToken(b.token)} className="accent-[var(--gild)]" />
                 <span className="tnum">{amountText(a.meta[b.token.toLowerCase()], b.amount)}</span>
               </label>
@@ -285,11 +285,11 @@ export function WithdrawPanel({ a, signer }: { a: ActionContext; signer: Signer 
               {c.withdraw.max}
             </Button>
           </div>
-          {nextLeaf !== null && <p className="text-sm text-ash" data-testid="withdraw-leaf">{c.withdraw.leaf(nextLeaf)}</p>}
+          {nextLeaf !== null && <p className="text-sm text-lichen" data-testid="withdraw-leaf">{c.withdraw.leaf(nextLeaf)}</p>}
           <Button type="submit" variant="primary" disabled={!a.canSign || flow.busy || !flow.ready || !meta} data-testid="withdraw-submit">
             {c.withdraw.submit}
           </Button>
-          {!a.canSign && <p className="text-xs text-ash">{c.reads.signingOff}</p>}
+          {!a.canSign && <p className="text-xs text-lichen">{c.reads.signingOff}</p>}
         </form>
       )}
       <TxProgress flow={flow} />
@@ -360,14 +360,14 @@ export function RotatePanel({
   return (
     <Panel title={c.rotate.title} lead={c.rotate.lead} testId="rotate">
       {!unlocked || !signer ? (
-        <p className="text-ash">{c.rotate.needKey}</p>
+        <p className="text-lichen">{c.rotate.needKey}</p>
       ) : (
         <>
-          <p className="text-sm text-ash">{c.rotate.epoch(unlocked.epoch + 1)}</p>
+          <p className="text-sm text-lichen">{c.rotate.epoch(unlocked.epoch + 1)}</p>
           <Button className="mt-3" onClick={rotate} disabled={!a.canSign || flow.busy || !flow.ready} data-testid="rotate-submit">
             {c.rotate.submit}
           </Button>
-          {progress && <p className="mt-2 text-sm text-ash" role="status">{progress}</p>}
+          {progress && <p className="mt-2 text-sm text-lichen" role="status">{progress}</p>}
         </>
       )}
       <TxProgress flow={flow} />
@@ -437,7 +437,7 @@ export function ExitPanel({ a, readAtMs, signer }: { a: ActionContext; readAtMs:
 
   const label = state === EXIT_STATE.LOCKED ? c.exit.locked : state === EXIT_STATE.OPEN ? c.exit.open : state === EXIT_STATE.EXPIRED ? c.exit.expired : c.exit.none;
   return (
-    <Panel title={c.exit.title} lead={c.exit.lead} testId="exit" aside={<span className="type-label text-ash" data-testid="exit-state" data-state={state}>{label}</span>}>
+    <Panel title={c.exit.title} lead={c.exit.lead} testId="exit" aside={<span className="type-label text-lichen" data-testid="exit-state" data-state={state}>{label}</span>}>
       {pending && (
         <Callout tone={state === EXIT_STATE.OPEN ? "danger" : "warn"} title={label}>
           {c.exit.alarm}
@@ -452,12 +452,12 @@ export function ExitPanel({ a, readAtMs, signer }: { a: ActionContext; readAtMs:
           {state === EXIT_STATE.LOCKED && (
             <Row k={c.exit.unlocksIn} testId="exit-unlocks-in">
               <span className="font-semibold text-lamp tnum">{formatCountdown(countdown(a.snap.exit.unlockAt, now))}</span>
-              <span className="ml-2 text-xs text-ash">{formatChainTime(a.snap.exit.unlockAt)}</span>
+              <span className="ml-2 text-xs text-lichen">{formatChainTime(a.snap.exit.unlockAt)}</span>
             </Row>
           )}
           <Row k={c.exit.expiresIn} testId="exit-expires-in">
             <span className="font-semibold text-bone tnum">{formatCountdown(countdown(a.snap.exit.expiresAt, now))}</span>
-            <span className="ml-2 text-xs text-ash">{formatChainTime(a.snap.exit.expiresAt)}</span>
+            <span className="ml-2 text-xs text-lichen">{formatChainTime(a.snap.exit.expiresAt)}</span>
           </Row>
         </dl>
       )}
@@ -474,10 +474,10 @@ export function ExitPanel({ a, readAtMs, signer }: { a: ActionContext; readAtMs:
                 </Button>
               )}
             </div>
-            {!signer && <p className="text-xs text-ash">{c.withdraw.needKey}</p>}
-            <p className="text-xs text-ash">{c.exit.advice}</p>
+            {!signer && <p className="text-xs text-lichen">{c.withdraw.needKey}</p>}
+            <p className="text-xs text-lichen">{c.exit.advice}</p>
             {state === EXIT_STATE.OPEN && (
-              <label className="flex items-start gap-2 text-sm text-ash">
+              <label className="flex items-start gap-2 text-sm text-lichen">
                 <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} className="mt-1 accent-[var(--ember)]" data-testid="exit-execute-ack" />
                 {c.exit.executeConfirm}
               </label>
@@ -487,7 +487,7 @@ export function ExitPanel({ a, readAtMs, signer }: { a: ActionContext; readAtMs:
         {state !== EXIT_STATE.OPEN && (
           <form onSubmit={request} className="flex flex-col gap-3">
             <Field label={c.exit.to} value={to} onChange={(e) => setTo(e.target.value)} error={formError} data-testid="exit-to" />
-            <label className="flex items-start gap-2 text-sm text-ash">
+            <label className="flex items-start gap-2 text-sm text-lichen">
               <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} className="mt-1 accent-[var(--gild)]" data-testid="exit-request-ack" />
               {c.exit.requestConfirm}
             </label>
@@ -512,14 +512,14 @@ export function ClosedPanel({ a }: { a: ActionContext }) {
   return (
     <Panel title={c.closed.title} lead={c.closed.body} testId="closed">
       {left.length === 0 ? (
-        <p className="text-ash" data-testid="closed-empty">{c.closed.nothingLeft}</p>
+        <p className="text-lichen" data-testid="closed-empty">{c.closed.nothingLeft}</p>
       ) : (
         <div className="flex flex-col gap-3">
           <Callout tone="warn">{c.closed.leftover}</Callout>
           <Field label={c.closed.claimTo} value={to} onChange={(e) => setTo(e.target.value)} error={to && !dest ? c.form.invalidAddress : null} />
           <ul className="flex flex-col gap-2">
             {left.map((b) => (
-              <li key={b.token} className="flex items-center justify-between gap-3 rounded-field bg-stone px-4 py-3">
+              <li key={b.token} className="flex items-center justify-between gap-3 rounded-field bg-peat px-4 py-3">
                 <span className="tnum">{amountText(a.meta[b.token.toLowerCase()], b.amount)}</span>
                 <Button
                   size="sm"
@@ -565,8 +565,8 @@ export function SignedTray({ a }: { a: ActionContext }) {
         {items.map((t) => (
           <li key={`${t.root}:${t.leaf}`} className="flex flex-wrap items-center justify-between gap-3 rounded-field border border-lamp/40 px-4 py-3">
             <span className="text-sm">
-              <span className="text-bone">{c.tray.action[t.action]}</span>, <span className="text-ash tnum">{c.tray.leaf(t.leaf)}</span>
-              <span className="block text-xs text-ash">{t.txHash ? c.tray.sent(shortAddress(t.txHash, 8, 6)) : c.tray.notSent}</span>
+              <span className="text-bone">{c.tray.action[t.action]}</span>, <span className="text-lichen tnum">{c.tray.leaf(t.leaf)}</span>
+              <span className="block text-xs text-lichen">{t.txHash ? c.tray.sent(shortAddress(t.txHash, 8, 6)) : c.tray.notSent}</span>
             </span>
             <Button
               size="sm"
@@ -611,7 +611,7 @@ export function DirectoryPanel({ a, keys }: { a: ActionContext; keys: Address })
     published === undefined || published === null ? null : published === zero ? c.directory.none : published.toLowerCase() === a.snap.root.toLowerCase() ? c.directory.announced : c.directory.stale;
   return (
     <Panel title={c.directory.title} lead={c.directory.lead} testId="directory">
-      {status && <p className="text-sm text-ash">{status}</p>}
+      {status && <p className="text-sm text-lichen">{status}</p>}
       <Button
         size="sm"
         className="mt-3"

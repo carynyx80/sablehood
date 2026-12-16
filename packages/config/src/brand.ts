@@ -12,14 +12,18 @@ export const brand = {
   // 8 decimals, so one base unit is one satoshi and every amount is still counted in sats.
   collateralToken: { name: "Coinbase Wrapped BTC", symbol: "cbBTC", decimals: 8 },
   lpToken: { name: "Sablehood Pool Share", symbol: "sLP" },
-  // Black and lime, dark only, flat ink (no glows or gradients). Roles: sable ground (true black), pelt raised panels,
-  // stone fields and wells, bone text, ash secondary text, gild lime used as a flat slab with black text on it.
-  // frost verified/post-quantum, rise gains, ember losses/burned, lamp countdowns: data meanings only.
+  // Black and lime, dark only, flat ink (no glows, gradients or translucent overlays). docs/design/DESIGN.md section 2.
+  // Neutrals are one green-black ramp taken from the lime's hue. Roles: sable ground, moss raised panels, peat fields,
+  // wells, table heads and the active nav row, seam decorative hairlines only (never a control edge), rule control
+  // borders (3:1 on sable and moss), bone text and the bone button fill, lichen secondary text, gild the lime
+  // underprint (a field with content in it, or the one primary action per screen), ink text on lime, bark secondary
+  // text on lime. rise gains/agree, ember losses/disagree, lamp countdowns/single RPC, frost verified: data meanings only.
+  // globals.css @theme mirrors these values; test/misc.test.ts checks drift and contrast.
   theme: {
-    sable: "#000000", pelt: "#121212", stone: "#1c1c1c", bone: "#ecece4", ash: "#8f8f87",
-    gild: "#c6ff3d", frost: "#6ee7d8", rise: "#3ee08f", ember: "#ff6a45", lamp: "#ffb547",
-    onAccent: "#000000",
-    fonts: { display: "Archivo", ui: "Archivo", mono: "Geist Mono" },
+    sable: "#0a0b08", moss: "#13160f", peat: "#1c2016", seam: "#2c3322", rule: "#646e57",
+    bone: "#eceee3", lichen: "#9ca290", gild: "#c6ff3d", ink: "#0a0b08", bark: "#3a4a08",
+    rise: "#3ee08f", ember: "#ff6a45", lamp: "#ffb547", frost: "#6ee7d8",
+    fonts: { display: "Libre Franklin", ui: "Libre Franklin", mono: "Martian Mono" },
   },
   chain: { id: 4663, testnetId: 46630, name: "Robinhood Chain" },
   audit: { reportUrl: null as string | null },

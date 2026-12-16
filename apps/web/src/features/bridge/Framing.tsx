@@ -19,7 +19,7 @@ export function BridgeFraming() {
         {items.map((i) => (
           <li key={i.t} className="border-t border-seam py-3">
             <p className={`text-sm font-semibold ${i.tone}`}>{i.t}</p>
-            <p className="mt-1 text-sm leading-relaxed text-ash">{i.b}</p>
+            <p className="mt-1 text-sm leading-relaxed text-lichen">{i.b}</p>
           </li>
         ))}
       </ul>

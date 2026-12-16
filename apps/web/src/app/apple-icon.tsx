@@ -14,7 +14,6 @@ export default function AppleIcon() {
           width: 180,
           height: 180,
           backgroundColor: t.sable,
-          backgroundImage: `radial-gradient(80% 60% at 50% 100%, ${t.gild}33, transparent 70%)`,
           display: "flex",
           alignItems: "flex-end",
           justifyContent: "center",
@@ -35,10 +34,10 @@ export default function AppleIcon() {
             position: "relative",
           }}
         >
-          <div style={{ position: "absolute", top: 16, left: 47, width: 6, height: 32, borderRadius: 3, background: t.onAccent, display: "flex" }} />
-          <div style={{ position: "absolute", top: 52, left: 40, width: 20, height: 20, borderRadius: 10, background: t.onAccent, display: "flex" }} />
-          <div style={{ position: "absolute", top: 66, left: 45, width: 10, height: 16, background: t.onAccent, display: "flex" }} />
-          <div style={{ position: "absolute", top: 90, left: 47, width: 6, height: 38, borderRadius: 3, background: t.onAccent, display: "flex" }} />
+          <div style={{ position: "absolute", top: 16, left: 47, width: 6, height: 32, borderRadius: 3, background: t.ink, display: "flex" }} />
+          <div style={{ position: "absolute", top: 52, left: 40, width: 20, height: 20, borderRadius: 10, background: t.ink, display: "flex" }} />
+          <div style={{ position: "absolute", top: 66, left: 45, width: 10, height: 16, background: t.ink, display: "flex" }} />
+          <div style={{ position: "absolute", top: 90, left: 47, width: 6, height: 38, borderRadius: 3, background: t.ink, display: "flex" }} />
         </div>
       </div>
     ),

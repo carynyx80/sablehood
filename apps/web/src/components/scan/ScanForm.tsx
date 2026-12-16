@@ -57,7 +57,7 @@ export function ScanForm() {
   return (
     <div className="grid gap-6">
       <form onSubmit={submit} className="card p-4 sm:p-6" noValidate>
-        <label htmlFor="scan-address" className="text-sm text-ash">
+        <label htmlFor="scan-address" className="text-sm text-lichen">
           {copy.scan.label}
         </label>
         <div className="mt-2 flex flex-col gap-3 sm:flex-row">
@@ -87,7 +87,7 @@ export function ScanForm() {
       <div aria-live="polite" className="grid gap-4">
         {busy && (
           <div className="card p-6">
-            <p className="text-sm text-ash">{copy.scan.reading}</p>
+            <p className="text-sm text-lichen">{copy.scan.reading}</p>
             <Skeleton className="mt-4 h-7 w-2/3" />
             <Skeleton className="mt-3 h-4 w-full" />
           </div>
@@ -101,7 +101,7 @@ export function ScanForm() {
         </AnimatePresence>
         {results && !ethSources && <Callout tone="info">{copy.scan.ethNotConfigured}</Callout>}
       </div>
-      <p className="text-sm text-ash">{copy.scan.limits}</p>
+      <p className="text-sm text-lichen">{copy.scan.limits}</p>
     </div>
   );
 }
@@ -112,7 +112,7 @@ function Verdict({ result }: { result: Result }) {
     return (
       <div className="card p-6" data-testid="scan-verdict" data-verdict="unavailable">
         <p className="font-display text-2xl text-bone">{copy.scan.sources.unavailable}</p>
-        <p className="type-label mt-1 text-ash">{result.chain}</p>
+        <p className="type-label mt-1 text-lichen">{result.chain}</p>
       </div>
     );
   }
@@ -120,7 +120,7 @@ function Verdict({ result }: { result: Result }) {
     return (
       <div className="card border-ember/33! p-6" data-testid="scan-verdict" data-verdict="disagree">
         <p className="text-ember">{copy.scan.sources.disagree}</p>
-        <p className="type-label mt-1 text-ash">{result.chain}</p>
+        <p className="type-label mt-1 text-lichen">{result.chain}</p>
       </div>
     );
   }
@@ -138,10 +138,10 @@ function Verdict({ result }: { result: Result }) {
       <p className={cx("font-display text-3xl", v.kind === "exposed" || v.kind === "delegated" ? "text-lamp" : v.kind === "not-seen" ? "text-frost" : "text-bone")}>
         {t.title}
       </p>
-      <p className="type-label mt-1 text-ash">{result.chain}</p>
+      <p className="type-label mt-1 text-lichen">{result.chain}</p>
       <p className="mt-2 text-bone/90">{body}</p>
-      <p className="mt-2 text-ash">{t.next}</p>
-      <p className="mt-4 text-xs text-ash">
+      <p className="mt-2 text-lichen">{t.next}</p>
+      <p className="mt-4 text-xs text-lichen">
         {r.status === "agree" ? copy.scan.sources.agree(r.sources, block) : copy.scan.sources.single(r.sources[0] ?? "", block)}
       </p>
     </div>

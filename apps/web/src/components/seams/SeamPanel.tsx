@@ -20,7 +20,7 @@ export function SeamPanel({ seam, contracts, deployment }: { seam: SeamKey; cont
     <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
       {contracts.length === 0 ? (
         <section className="card p-6 md:p-8">
-          <p className="text-ash">{"unavailable" in s ? s.unavailable : copy.notDeployed.noFake}</p>
+          <p className="text-lichen">{"unavailable" in s ? s.unavailable : copy.notDeployed.noFake}</p>
         </section>
       ) : missing ? (
         <NotDeployed contracts={contracts} />
@@ -29,7 +29,7 @@ export function SeamPanel({ seam, contracts, deployment }: { seam: SeamKey; cont
           <h2 className="mb-4 font-display text-2xl text-bone">{copy.seams.connectsTo}</h2>
           <ul className="flex flex-col gap-2">
             {found.map((c) => (
-              <li key={c.name} className="flex flex-wrap items-center justify-between gap-2 rounded-field bg-stone px-4 py-3">
+              <li key={c.name} className="flex flex-wrap items-center justify-between gap-2 rounded-field bg-peat px-4 py-3">
                 <span className="font-mono text-sm text-bone">{c.name}</span>
                 <a
                   href={explorerAddressUrl(c.address)}

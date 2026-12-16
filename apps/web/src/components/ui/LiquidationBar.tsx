@@ -31,10 +31,10 @@ export function LiquidationBar({
         aria-valuenow={Math.round(d)}
         aria-valuetext={copy.components.liqDistance(formatBps(d))}
         aria-label={copy.components.liqDistance(formatBps(d))}
-        className="relative h-2 overflow-hidden rounded-full bg-stone"
+        className="relative h-2 overflow-hidden bg-peat"
       >
         <motion.span
-          className={cx("absolute inset-y-0 left-0 rounded-full", critical ? "bg-ember" : near ? "bg-lamp" : "bg-rise")}
+          className={cx("absolute inset-y-0 left-0", critical ? "bg-ember" : near ? "bg-lamp" : "bg-rise")}
           initial={false}
           animate={{ width: `${pct * 100}%`, opacity: near ? [1, 0.55, 1] : 1 }}
           transition={{
@@ -43,7 +43,7 @@ export function LiquidationBar({
           }}
         />
       </div>
-      <p className={cx("mt-1.5 text-[0.8125rem] tnum", near ? "text-lamp" : "text-ash")}>
+      <p className={cx("mt-1.5 text-[0.8125rem] tnum", near ? "text-lamp" : "text-lichen")}>
         {copy.components.liqDistance(formatBps(d))}
         {near && <span className="ml-3 font-semibold">{copy.components.liqNear}</span>}
       </p>

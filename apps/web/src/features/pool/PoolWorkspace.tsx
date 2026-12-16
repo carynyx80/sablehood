@@ -68,7 +68,7 @@ function PoolLive({ a }: { a: PoolAddresses }) {
             </h2>
             {!address ? (
               <div className="flex flex-col items-start gap-3">
-                <p className="text-ash">{c.connect}</p>
+                <p className="text-lichen">{c.connect}</p>
                 <WalletButton />
               </div>
             ) : (
@@ -177,17 +177,17 @@ function PoolActions({ a, p, me, owner, signOk }: { a: PoolAddresses; p: PoolSna
       <div>
         <h3 className="mb-2 text-sm font-medium text-bone">{c.queue}</h3>
         {me.requests.length === 0 ? (
-          <p className="text-sm text-ash">{c.queueEmpty}</p>
+          <p className="text-sm text-lichen">{c.queueEmpty}</p>
         ) : (
           <ul className="flex flex-col gap-2" data-testid="pool-queue">
             {me.requests.map((r) => {
               const unlocked = p.blockTimestamp >= r.unlockTime;
               return (
-                <li key={r.id.toString()} className="flex flex-wrap items-center justify-between gap-2 rounded-field bg-stone px-3 py-2" data-testid={`pool-request-${r.id}`}>
+                <li key={r.id.toString()} className="flex flex-wrap items-center justify-between gap-2 rounded-field bg-peat px-3 py-2" data-testid={`pool-request-${r.id}`}>
                   <span className="text-[0.98rem] font-semibold text-bone tnum">
                     #{r.id.toString()}, {formatUnits(r.shares, p.decimals, { maxFraction: 8 })}, ≈ {formatSats(sharesToSats(p, r.shares))}
                   </span>
-                  <span className="text-xs text-ash" data-testid={`pool-request-state-${r.id}`}>
+                  <span className="text-xs text-lichen" data-testid={`pool-request-state-${r.id}`}>
                     {unlocked ? c.unlocked : c.unlock(c.utc(new Date(Number(r.unlockTime) * 1000)))}
                   </span>
                   <span className="flex gap-2">
@@ -224,14 +224,14 @@ function PoolHistory({ p }: { p: PoolSnapshot }) {
       <h2 id="pool-history" className="font-display text-2xl text-bone">
         {c.history}
       </h2>
-      <p className="mb-4 text-xs text-ash">{c.historyPeriod(formatInteger(h.fromBlock), formatInteger(h.toBlock))}</p>
+      <p className="mb-4 text-xs text-lichen">{c.historyPeriod(formatInteger(h.fromBlock), formatInteger(h.toBlock))}</p>
       {empty ? (
-        <p className="text-ash">{c.noHistory}</p>
+        <p className="text-lichen">{c.noHistory}</p>
       ) : (
         <dl className="grid gap-3 sm:grid-cols-2">
           {h.inflows.map((f) => (
-            <div key={f.kind} className="rounded-field bg-stone px-4 py-3">
-              <dt className="text-xs text-ash">{c.inflowKinds[f.kind] ?? `#${f.kind}`}</dt>
+            <div key={f.kind} className="rounded-field bg-peat px-4 py-3">
+              <dt className="text-xs text-lichen">{c.inflowKinds[f.kind] ?? `#${f.kind}`}</dt>
               <dd className="text-[0.98rem] font-semibold text-bone tnum">
                 <span className="block">
                   {formatSats(f.toLp)} {c.toLp}
@@ -242,15 +242,15 @@ function PoolHistory({ p }: { p: PoolSnapshot }) {
               </dd>
             </div>
           ))}
-          <div className="rounded-field bg-stone px-4 py-3">
-            <dt className="text-xs text-ash">{c.profitPaid}</dt>
+          <div className="rounded-field bg-peat px-4 py-3">
+            <dt className="text-xs text-lichen">{c.profitPaid}</dt>
             <dd className="text-[0.98rem] font-semibold text-bone tnum">{formatSats(h.profitPaid)}</dd>
           </div>
-          <div className="rounded-field bg-stone px-4 py-3">
-            <dt className="text-xs text-ash">{c.badDebt}</dt>
+          <div className="rounded-field bg-peat px-4 py-3">
+            <dt className="text-xs text-lichen">{c.badDebt}</dt>
             <dd className="text-[0.98rem] font-semibold text-bone tnum">
               {formatSats(h.badDebt.requested)}
-              <span className="block text-sm font-normal text-ash">{c.badDebtSplit(formatSats(h.badDebt.fromInsurance), formatSats(h.badDebt.fromLp), formatSats(h.badDebt.uncovered))}</span>
+              <span className="block text-sm font-normal text-lichen">{c.badDebtSplit(formatSats(h.badDebt.fromInsurance), formatSats(h.badDebt.fromLp), formatSats(h.badDebt.uncovered))}</span>
             </dd>
           </div>
         </dl>

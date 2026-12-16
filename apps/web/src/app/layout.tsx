@@ -4,7 +4,7 @@ import { brand } from "@/config";
 import { SoundProvider } from "@/components/providers/SoundProvider";
 import { ToastProvider } from "@/components/ui/Toast";
 import { rootMetadata } from "@/lib/metadata";
-import { archivo, geistMono } from "./fonts";
+import { franklin, franklinItalic, martian } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = rootMetadata;
@@ -24,7 +24,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={`${archivo.variable} ${geistMono.variable}`}
+      className={`${franklin.variable} ${franklinItalic.variable} ${martian.variable}`}
       data-sidebar="expanded"
       suppressHydrationWarning
     >

@@ -9,9 +9,10 @@ import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { navItems, tabItems } from "@/lib/nav";
 import { Mark } from "../ui/Mark";
 import { HonestyBadges } from "./Badges";
-import { ChainPill } from "./ChainPill";
 import { MobileTabBar } from "./MobileTabBar";
 import { MoreSheet } from "./MoreSheet";
+import { ReadStateBar } from "./ReadStateBar";
+import { ShellStateProvider } from "./ShellState";
 import { SIDEBAR_KEY, Sidebar, SidebarOverlay } from "./Sidebar";
 import { WalletButton } from "./WalletButton";
 
@@ -63,43 +64,46 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [toggle]);
 
   return (
-    <div className="relative z-[1] flex min-h-dvh">
-      <a
-        href="#main"
-        className="sr-only z-[100] rounded-field bg-gild px-4 py-2 text-on-accent focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
-      >
-        {copy.shell.skipToContent}
-      </a>
-      <Sidebar items={items} collapsed={collapsed} isDesktop={isDesktop} mounted={mounted} onToggle={toggle} />
-      <SidebarOverlay items={items} open={overlay} onClose={() => setOverlay(false)} />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header
-          className="sticky top-0 z-50 border-b border-seam bg-sable"
-          style={{ paddingTop: "var(--safe-top)" }}
+    <ShellStateProvider>
+      <div className="relative z-[1] flex min-h-dvh">
+        <a
+          href="#main"
+          className="sr-only z-[100] rounded-control bg-gild px-4 py-2 text-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
         >
-          <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-2 px-3 sm:gap-3 sm:px-4 md:h-[72px] md:px-8">
-            <Link href="/" className="flex min-h-11 items-center md:hidden" aria-label={copy.shell.homeLink}>
-              <Mark size={32} />
-            </Link>
-            <HonestyBadges className="min-w-0" />
-            <div className="ml-auto flex items-center gap-2">
-              <div className="hidden sm:block">
-                <ChainPill />
+          {copy.shell.skipToContent}
+        </a>
+        <Sidebar items={items} collapsed={collapsed} isDesktop={isDesktop} mounted={mounted} onToggle={toggle} />
+        <SidebarOverlay items={items} open={overlay} onClose={() => setOverlay(false)} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          {/* Top bar, 56 px: the read state as one line of text (a strip under the bar on phones), badges, wallet. */}
+          <header className="sticky top-0 z-50 bg-sable" style={{ paddingTop: "var(--safe-top)" }}>
+            <div className="border-b border-seam">
+              <div className="mx-auto flex h-14 max-w-[1280px] items-center gap-3 px-5 md:px-8 lg:px-10">
+                <Link href="/" className="flex min-h-11 items-center md:hidden" aria-label={copy.shell.homeLink}>
+                  <Mark size={30} />
+                </Link>
+                <ReadStateBar className="hidden md:flex" />
+                <HonestyBadges className="min-w-0 md:ml-2" />
+                <div className="ml-auto flex items-center gap-2">
+                  <WalletButton placement="bar" />
+                </div>
               </div>
-              <WalletButton />
             </div>
-          </div>
-        </header>
-        <main
-          id="main"
-          tabIndex={-1}
-          className="mx-auto w-full max-w-[1280px] flex-1 px-4 pt-8 pb-[calc(var(--tabbar-h)+var(--safe-bottom)+40px)] outline-none md:px-8 md:pt-12 md:pb-24"
-        >
-          {children}
-        </main>
+            <div className="md:hidden">
+              <ReadStateBar strip />
+            </div>
+          </header>
+          <main
+            id="main"
+            tabIndex={-1}
+            className="mx-auto w-full max-w-[1280px] flex-1 px-5 pt-8 pb-[calc(var(--tabbar-h)+var(--safe-bottom)+40px)] outline-none md:px-8 md:pt-10 md:pb-24 lg:px-10"
+          >
+            {children}
+          </main>
+        </div>
+        <MobileTabBar tabs={tabs} onMore={() => setMore(true)} moreOpen={more} />
+        <MoreSheet items={items} open={more} onClose={() => setMore(false)} />
       </div>
-      <MobileTabBar tabs={tabs} onMore={() => setMore(true)} moreOpen={more} />
-      <MoreSheet items={items} open={more} onClose={() => setMore(false)} />
-    </div>
+    </ShellStateProvider>
   );
 }

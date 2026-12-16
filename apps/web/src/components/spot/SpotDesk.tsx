@@ -111,7 +111,7 @@ export function SpotDesk() {
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:items-start">
       <section aria-label={copy.spot.title} className="card min-w-0 p-4 sm:p-6">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-sm font-medium text-ash">{copy.spot.title}</h2>
+          <h2 className="text-sm font-medium text-lichen">{copy.spot.title}</h2>
           <Button size="sm" variant="ghost" onClick={() => setSettingsOpen((o) => !o)} aria-expanded={settingsOpen} aria-controls="spot-settings" data-testid="spot-settings">
             <IconSettings width={16} height={16} />
             <span className="tnum">{formatBps(slippageBps)}</span>
@@ -141,7 +141,7 @@ export function SpotDesk() {
               setTo(fromSym);
             }}
             aria-label={`${copy.spot.from} ⇄ ${copy.spot.to}`}
-            className="grid size-11 place-items-center rounded-xl border border-seam bg-pelt text-ash transition-colors hover:text-bone disabled:opacity-50"
+            className="grid size-11 place-items-center rounded-xl border border-seam bg-moss text-lichen transition-colors hover:text-bone disabled:opacity-50"
           >
             <IconSpot className="rotate-90" />
           </button>
@@ -157,13 +157,13 @@ export function SpotDesk() {
         />
 
         <dl className="mt-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-          <dt className="text-ash">{copy.spot.route}</dt>
+          <dt className="text-lichen">{copy.spot.route}</dt>
           <dd className="text-right text-bone tnum">{quote ? copy.spot.hops(quote.route.hops.length, quote.route.hops.map((h) => formatBps(h.fee / 100)).join(" → ")) : "—"}</dd>
-          <dt className="text-ash">{copy.spot.priceImpact}</dt>
+          <dt className="text-lichen">{copy.spot.priceImpact}</dt>
           <dd className={cx("text-right tnum", impact !== null && impact > 100n ? "text-lamp" : "text-bone")}>{impact !== null ? formatBps(impact) : "—"}</dd>
-          <dt className="text-ash">{copy.spot.minReceived}</dt>
+          <dt className="text-lichen">{copy.spot.minReceived}</dt>
           <dd className="text-right text-bone tnum">{minOut !== null && decimals ? `${formatUnits(minOut, decimals.out, { maxFraction: 6 })} ${toSym}` : "—"}</dd>
-          <dt className="text-ash">{copy.spot.slippage}</dt>
+          <dt className="text-lichen">{copy.spot.slippage}</dt>
           <dd className="text-right text-bone tnum">
             {formatBps(slippageBps)}, {copy.spot.deadline(risk.spot.deadlineSec.value / 60)}
           </dd>
@@ -179,8 +179,8 @@ export function SpotDesk() {
         >
           {ready ? copy.spot.swap : copy.spot.unavailableTitle}
         </Button>
-        <p className="mt-3 text-xs text-ash">{copy.spot.approvals}</p>
-        <p className="mt-1 text-xs text-ash">{copy.spot.noFee}</p>
+        <p className="mt-3 text-xs text-lichen">{copy.spot.approvals}</p>
+        <p className="mt-1 text-xs text-lichen">{copy.spot.noFee}</p>
       </section>
 
       <div className="flex min-w-0 flex-col gap-6">
@@ -192,11 +192,11 @@ export function SpotDesk() {
                 {copy.badges.unverified}
               </Badge>
             </div>
-            <p className="mt-2 text-ash">{copy.spot.unavailableBody}</p>
-            <p className="type-label mt-5 text-ash">{copy.spot.pending}</p>
+            <p className="mt-2 text-lichen">{copy.spot.unavailableBody}</p>
+            <p className="type-label mt-5 text-lichen">{copy.spot.pending}</p>
             <ul className="mt-2 flex flex-col gap-2">
               {desk.blockers.map((b) => (
-                <li key={b.code} className="flex items-start justify-between gap-3 rounded-field bg-stone px-4 py-3 text-sm">
+                <li key={b.code} className="flex items-start justify-between gap-3 rounded-field bg-peat px-4 py-3 text-sm">
                   <span className="text-bone/90">{copy.spot.blockers[b.code]}</span>
                   <span className="type-label shrink-0 text-lamp">{b.vItems.join(", ")}</span>
                 </li>
@@ -242,8 +242,8 @@ function TokenField({
 }) {
   const id = `field-${label.replace(/\s+/g, "-").toLowerCase()}`;
   return (
-    <div className="rounded-card bg-stone p-4">
-      <label htmlFor={id} className="text-xs text-ash">
+    <div className="rounded-card bg-peat p-4">
+      <label htmlFor={id} className="text-xs text-lichen">
         {label}
       </label>
       <div className="mt-2 flex items-center gap-3">
@@ -256,14 +256,14 @@ function TokenField({
           readOnly={readOnly}
           disabled={disabled}
           onChange={(e) => onAmount?.(e.target.value.replace(/[^\d.]/g, ""))}
-          className="min-w-0 flex-1 bg-transparent font-display text-[1.9rem] text-bone outline-none placeholder:text-ash/50 disabled:cursor-not-allowed"
+          className="min-w-0 flex-1 bg-transparent font-display text-[1.9rem] text-bone outline-none placeholder:text-lichen/50 disabled:cursor-not-allowed"
         />
         <select
           aria-label={`${label}: ${copy.spot.selectToken}`}
           value={symbol}
           disabled={disabled || tokens.length === 0}
           onChange={(e) => onSymbol(e.target.value)}
-          className="h-11 shrink-0 rounded-xl border border-seam bg-pelt px-3 text-sm text-bone disabled:cursor-not-allowed disabled:opacity-60"
+          className="h-11 shrink-0 rounded-xl border border-seam bg-moss px-3 text-sm text-bone disabled:cursor-not-allowed disabled:opacity-60"
         >
           {tokens.length === 0 && <option value="">{copy.spot.selectToken}</option>}
           {tokens.map((t) => (
@@ -284,11 +284,11 @@ function SlippageSettings({ value, onChange }: { value: number; onChange: (bps: 
   const current = checkSlippage(value);
   const { min, max } = risk.spot.slippageBps;
   return (
-    <div className="mb-4 rounded-card bg-stone p-4">
+    <div className="mb-4 rounded-card bg-peat p-4">
       <p id="slip-label" className="text-sm text-bone">
         {copy.spot.slippage}
       </p>
-      <p className="mt-0.5 text-xs text-ash">{copy.spot.slippageHelp}</p>
+      <p className="mt-0.5 text-xs text-lichen">{copy.spot.slippageHelp}</p>
       <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-labelledby="slip-label">
         {PRESETS.map((p) => (
           <button
@@ -301,7 +301,7 @@ function SlippageSettings({ value, onChange }: { value: number; onChange: (bps: 
             }}
             className={cx(
               "h-11 rounded-xl border px-3.5 text-sm tnum sm:h-9",
-              value === p && !custom ? "border-gild bg-gild text-on-accent" : "border-seam text-ash hover:text-bone",
+              value === p && !custom ? "border-gild bg-gild text-ink" : "border-seam text-lichen hover:text-bone",
             )}
           >
             {formatBps(p)}
@@ -322,7 +322,7 @@ function SlippageSettings({ value, onChange }: { value: number; onChange: (bps: 
             }}
             className="w-14 bg-transparent text-right text-bone outline-none tnum"
           />
-          <span className="text-ash">%</span>
+          <span className="text-lichen">%</span>
         </label>
       </div>
       {check && !check.ok && (

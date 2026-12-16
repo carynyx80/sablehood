@@ -58,7 +58,7 @@ export function PerpsPortfolio({ deployment }: { deployment: Deployment | null }
               <Stat label={c.freeMargin} value={formatSats(me.freeCollateral)} sub={satsToUsd(me.freeCollateral, btcUsd) ?? undefined} testId="pf-free" />
               <Stat label={c.inPositions} value={formatSats(inPositions)} sub={satsToUsd(inPositions, btcUsd) ?? undefined} />
             </div>
-            <p className="text-sm text-ash">
+            <p className="text-sm text-lichen">
               {c.openPositions(me.positions.length)}, {c.pendingOrders(pending)}
             </p>
           </>
@@ -78,7 +78,7 @@ export function PerpsPortfolio({ deployment }: { deployment: Deployment | null }
               <Stat label={perpsCopy.pool.shares} value={formatUnits(mine.shares, p.decimals, { maxFraction: 8 })} testId="pf-shares" />
               <Stat label={c.lpValue} value={formatSats(sharesToSats(p, mine.shares))} sub={satsToUsd(sharesToSats(p, mine.shares), btcUsd) ?? undefined} />
             </div>
-            <p className="text-sm text-ash">{c.pendingWithdrawals(mine.requests.length)}</p>
+            <p className="text-sm text-lichen">{c.pendingWithdrawals(mine.requests.length)}</p>
           </>
         )}
         <LinkButton href="/pool" size="sm">

@@ -59,7 +59,7 @@ export function MarginPanel({
         <Stat label={c.free} value={formatSats(account.freeCollateral)} testId="free-margin" />
         <Stat label={c.wallet(symbol)} value={formatSats(account.satsBalance)} testId="wallet-sats" />
       </div>
-      <p className="text-sm text-ash" data-testid="quantum-state">
+      <p className="text-sm text-lichen" data-testid="quantum-state">
         {quantum ? c.quantumOn(formatInteger(account.usedCount)) : c.quantumOff}
       </p>
 
@@ -93,7 +93,7 @@ export function MarginPanel({
           <Field id="margin-withdraw" label={c.withdrawAmount} value={wdIn} onChange={setWd} testId="margin-withdraw" />
           <Field id="margin-to" label={c.to} value={toIn} onChange={setTo} inputMode="text" testId="margin-to" />
           {quantum ? (
-            <p className="text-sm text-ash">{c.walletOnlyBlocked}</p>
+            <p className="text-sm text-lichen">{c.walletOnlyBlocked}</p>
           ) : (
             <Button
               data-testid="margin-withdraw-submit"
@@ -126,7 +126,7 @@ export function MarginPanel({
           signOk={signOk && !account.closed}
         />
       )}
-      {quantum && <p className="text-xs text-ash">{c.exitNote}</p>}
+      {quantum && <p className="text-xs text-lichen">{c.exitNote}</p>}
     </section>
   );
 }

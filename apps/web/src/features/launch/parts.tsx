@@ -48,11 +48,11 @@ export function HowItWorks() {
           <li key={s.title} className="flex flex-col gap-2 border-t border-seam pt-4">
             <span className="type-display text-[2.75rem] text-bone">{i + 1}</span>
             <p className="mt-1 font-semibold text-bone">{s.title}</p>
-            <p className="text-sm leading-relaxed text-ash">{s.body}</p>
+            <p className="text-sm leading-relaxed text-lichen">{s.body}</p>
           </li>
         ))}
       </ol>
-      <p className="text-sm text-ash">{c.how.onlyOurs}</p>
+      <p className="text-sm text-lichen">{c.how.onlyOurs}</p>
     </section>
   );
 }
@@ -65,8 +65,8 @@ export function Unavailable({ a }: { a: Extract<LaunchpadAvailability, { ok: fal
       <h2 id="launch-unavailable" className="font-display text-2xl text-bone md:text-3xl">
         {c.unavailable.title}
       </h2>
-      <p className="type-label -mt-2 text-ash">{chain}</p>
-      <p className="max-w-2xl text-ash">{body}</p>
+      <p className="type-label -mt-2 text-lichen">{chain}</p>
+      <p className="max-w-2xl text-lichen">{body}</p>
       {a.pons && <PonsAddresses pons={a.pons} />}
     </section>
   );
@@ -80,12 +80,12 @@ function PonsAddresses({ pons }: { pons: PonsDeployment }) {
   ];
   return (
     <div>
-      <p className="type-label text-ash">{c.unavailable.addresses}</p>
+      <p className="type-label text-lichen">{c.unavailable.addresses}</p>
       <ul className="mt-2 flex flex-col gap-3">
         {rows.map((r) => (
           <li key={r.label} className="flex flex-col gap-1">
             <span className="text-sm text-bone">{r.label}</span>
-            <span className="break-all font-mono text-xs text-ash">{r.s.value}</span>
+            <span className="break-all font-mono text-xs text-lichen">{r.s.value}</span>
             <SourceTag s={r.s} />
           </li>
         ))}
@@ -104,7 +104,7 @@ export function ProgressBar({ bps, label, testId }: { bps: bigint; label: string
       aria-valuemax={100}
       aria-valuenow={Number(width.toFixed(2))}
       data-testid={testId}
-      className="h-2 w-full overflow-hidden rounded-full bg-stone"
+      className="h-2 w-full overflow-hidden rounded-full bg-peat"
     >
       <div className="h-full rounded-full bg-bone transition-[width] duration-500" style={{ width: `${width}%` }} />
     </div>
@@ -119,8 +119,8 @@ export function Monogram({ symbol, size = "md" }: { symbol: string; size?: "md" 
       aria-hidden
       className={
         size === "lg"
-          ? "grid size-14 shrink-0 place-items-center rounded-card bg-stone font-display text-xl text-bone"
-          : "grid size-10 shrink-0 place-items-center rounded-field bg-stone font-display text-base text-bone"
+          ? "grid size-14 shrink-0 place-items-center rounded-card bg-peat font-display text-xl text-bone"
+          : "grid size-10 shrink-0 place-items-center rounded-field bg-peat font-display text-base text-bone"
       }
     >
       {letters}

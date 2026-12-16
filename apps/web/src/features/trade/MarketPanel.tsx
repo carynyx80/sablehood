@@ -50,7 +50,7 @@ export function MarketList({
           onClick={() => onSelect(m.id)}
           className={cx(
             "flex min-h-11 shrink-0 items-center gap-2 rounded-field border px-3.5 py-2 text-left transition-colors",
-            m.id === selected ? "border-bone bg-stone" : "border-seam bg-pelt hover:border-seam-strong",
+            m.id === selected ? "border-bone bg-peat" : "border-seam bg-moss hover:border-rule",
           )}
         >
           <span className="text-sm font-semibold text-bone">{m.name}</span>
@@ -75,7 +75,7 @@ export function MarketPanel({ m, block, now, btcUsd }: { m: MarketSnapshot; bloc
           <h2 id="market-title" className="font-display text-3xl text-bone">
             {m.name}
           </h2>
-          <p className="text-xs text-ash">{m.inverse ? c.inverse : c.linear}</p>
+          <p className="text-xs text-lichen">{m.inverse ? c.inverse : c.linear}</p>
         </div>
         <StatusPill m={m} wrap />
       </header>
@@ -85,7 +85,7 @@ export function MarketPanel({ m, block, now, btcUsd }: { m: MarketSnapshot; bloc
           <Callout tone="warn">{c.blocked[block]}</Callout>
         </div>
       )}
-      {s !== "open" && <p className="text-sm text-ash">{c.statusHelp[s]}</p>}
+      {s !== "open" && <p className="text-sm text-lichen">{c.statusHelp[s]}</p>}
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
         {m.price.price === 0n ? (
@@ -113,9 +113,9 @@ export function MarketPanel({ m, block, now, btcUsd }: { m: MarketSnapshot; bloc
         />
         <Stat label={c.perBlockCap} value={formatSats(m.params.perBlockNotionalCapSats)} />
       </div>
-      {m.price.singleSource && <p className="text-xs text-ash">{c.capHalved}</p>}
-      <p className="text-sm text-ash">{m.inverse ? c.doubleBtc : c.pricedAgainstBtc(ticker)}</p>
-      <p className="text-xs text-ash">{c.chartNote}</p>
+      {m.price.singleSource && <p className="text-xs text-lichen">{c.capHalved}</p>}
+      <p className="text-sm text-lichen">{m.inverse ? c.doubleBtc : c.pricedAgainstBtc(ticker)}</p>
+      <p className="text-xs text-lichen">{c.chartNote}</p>
     </section>
   );
 }

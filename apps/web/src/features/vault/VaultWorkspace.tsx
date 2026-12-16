@@ -55,7 +55,7 @@ function VaultConnected({ vault, keys }: { vault: Address; keys: Address }) {
   if (chainId !== activeChainConfig.id) {
     return (
       <div className="card flex flex-col items-start gap-4 p-6">
-        <p className="text-ash">{c.wallet.wrongChain(activeChainConfig.name)}</p>
+        <p className="text-lichen">{c.wallet.wrongChain(activeChainConfig.name)}</p>
         <Button variant="primary" disabled={isPending} onClick={() => switchChain({ chainId: activeChainConfig.id })}>
           {c.wallet.switch}
         </Button>
@@ -160,7 +160,7 @@ function VaultAccount({ vault, keys, account }: { vault: Address; keys: Address;
             >
               <dl>
                 <Row k={c.account.root} testId="account-root">
-                  {rootSet ? <HexValue value={value.root} /> : <span className="text-ash">{c.account.noRoot}</span>}
+                  {rootSet ? <HexValue value={value.root} /> : <span className="text-lichen">{c.account.noRoot}</span>}
                 </Row>
                 <Row k={c.account.keyOnDevice} testId="account-key">
                   <span className="flex flex-wrap items-center gap-2">
@@ -193,7 +193,7 @@ function VaultAccount({ vault, keys, account }: { vault: Address; keys: Address;
                 </Row>
                 <Row k={c.account.balances} testId="account-balances">
                   {value.balances.length === 0 ? (
-                    <span className="text-ash">{c.account.noBalances}</span>
+                    <span className="text-lichen">{c.account.noBalances}</span>
                   ) : (
                     <ul className="flex flex-col gap-1">
                       {value.balances.map((b) => {
@@ -225,10 +225,10 @@ function VaultAccount({ vault, keys, account }: { vault: Address; keys: Address;
             {rootSet && leaves && (
               <Panel title={c.leaves.title} testId="key-meter">
                 <KeyMeter used={leaves.used} recent={leaves.highest} />
-                <p className="mt-3 text-sm text-ash" data-testid="key-meter-recent">
+                <p className="mt-3 text-sm text-lichen" data-testid="key-meter-recent">
                   {leaves.highest === null ? c.leaves.none : c.leaves.recent(leaves.highest)}
                 </p>
-                {localCount !== null && localCount > 0 && <p className="mt-1 text-xs text-ash">{c.leaves.local(localCount)}</p>}
+                {localCount !== null && localCount > 0 && <p className="mt-1 text-xs text-lichen">{c.leaves.local(localCount)}</p>}
               </Panel>
             )}
             {a && rootSet && <ExitPanel a={a} readAtMs={snap.readAtMs} signer={signer} />}

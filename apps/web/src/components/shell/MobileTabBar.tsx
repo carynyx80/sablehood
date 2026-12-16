@@ -8,13 +8,13 @@ import { isActive, type NavItem } from "@/lib/nav";
 import { IconMore } from "../icons";
 import { cx } from "../ui/cx";
 
-const slab = { type: "spring", stiffness: 480, damping: 36 } as const;
+const slab = { type: "tween", duration: 0.2, ease: [0.16, 1, 0.3, 1] } as const;
 
 /** Bottom tab bar under 768 px: a black bar on the bottom edge with three primary destinations and More. */
 export function MobileTabBar({ tabs, onMore, moreOpen }: { tabs: NavItem[]; onMore: () => void; moreOpen: boolean }) {
   const pathname = usePathname();
   const cell =
-    "relative flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-field text-[0.75rem] font-semibold [font-stretch:87%] transition-colors";
+    "relative flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-control text-[0.75rem] font-semibold transition-colors duration-150";
   return (
     <nav
       aria-label={copy.nav.primaryLabel}
@@ -28,8 +28,9 @@ export function MobileTabBar({ tabs, onMore, moreOpen }: { tabs: NavItem[]; onMo
           const active = isActive(pathname, t.href);
           return (
             <li key={t.key} className="flex flex-1">
-              <Link href={t.href} aria-current={active ? "page" : undefined} className={cx(cell, active ? "text-on-accent" : "text-ash")}>
-                {active && <motion.span layoutId="tab-active" className="absolute inset-0 rounded-field bg-gild" transition={slab} />}
+              <Link href={t.href} aria-current={active ? "page" : undefined} className={cx(cell, active ? "text-bone" : "text-lichen")}>
+                {active && <motion.span layoutId="tab-active" className="absolute inset-0 rounded-control bg-peat" transition={slab} />}
+                {active && <span className="absolute top-1.5 left-1/2 size-1.5 -translate-x-1/2 bg-gild" aria-hidden />}
                 <Icon className="relative" />
                 <span className="relative">{t.label}</span>
               </Link>
@@ -43,7 +44,7 @@ export function MobileTabBar({ tabs, onMore, moreOpen }: { tabs: NavItem[]; onMo
             aria-expanded={moreOpen}
             aria-haspopup="dialog"
             data-testid="tab-more"
-            className={cx(cell, moreOpen ? "bg-bone text-on-accent" : "text-ash")}
+            className={cx(cell, moreOpen ? "bg-peat text-bone" : "text-lichen")}
           >
             <IconMore />
             <span>{copy.nav.more}</span>

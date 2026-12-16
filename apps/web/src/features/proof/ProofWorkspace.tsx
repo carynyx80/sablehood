@@ -74,12 +74,12 @@ function VerifierPanel({ deployment }: { deployment: Deployment | null }) {
   if (missing.length === PROOF_CONTRACTS.length) {
     return (
       <Panel title={p.verifierTitle} lead={p.verifierLead} testId="verifier-info">
-        <p className="text-ash">{p.chainNotDeployed}</p>
+        <p className="text-lichen">{p.chainNotDeployed}</p>
       </Panel>
     );
   }
   const v = r && (r.status === "agree" || r.status === "single") ? r.value : null;
-  const addr = (a: Address | null) => (a && !/^0x0{40}$/i.test(a) ? <HexValue value={a} /> : <span className="text-ash">{p.none}</span>);
+  const addr = (a: Address | null) => (a && !/^0x0{40}$/i.test(a) ? <HexValue value={a} /> : <span className="text-lichen">{p.none}</span>);
   return (
     <Panel title={p.verifierTitle} lead={p.verifierLead} testId="verifier-info">
       <ReadStatus result={r} onRefresh={() => void read()} busy={busy} sourceCount={sources.length} />
@@ -101,15 +101,15 @@ function VerifierPanel({ deployment }: { deployment: Deployment | null }) {
             <Row k={p.routerAdmin}>{addr(v.routerAdmin)}</Row>
             <Row k={p.routerPending}>{addr(v.routerPendingAdmin)}</Row>
           </dl>
-          <p className="mt-5 text-sm text-ash">{p.codeHashes}</p>
+          <p className="mt-5 text-sm text-lichen">{p.codeHashes}</p>
           <dl className="mt-2">
             {Object.entries(v.codeHashes).map(([name, h]) => (
               <Row key={name} k={name}>
-                {h ? <HexValue value={h} /> : <span className="text-ash">{p.none}</span>}
+                {h ? <HexValue value={h} /> : <span className="text-lichen">{p.none}</span>}
               </Row>
             ))}
           </dl>
-          <p className="mt-3 text-xs text-ash">{p.noPublished}</p>
+          <p className="mt-3 text-xs text-lichen">{p.noPublished}</p>
         </>
       )}
     </Panel>
@@ -121,7 +121,7 @@ function GasPanel() {
   if (!g) {
     return (
       <Panel title={p.gasTitle}>
-        <p className="text-ash">{p.gasNone}</p>
+        <p className="text-lichen">{p.gasNone}</p>
       </Panel>
     );
   }

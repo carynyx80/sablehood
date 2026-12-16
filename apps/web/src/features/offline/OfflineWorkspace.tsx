@@ -197,10 +197,10 @@ export function OfflineWorkspace({ deployment }: OfflineWorkspaceProps) {
               </div>
               {generated && <Callout tone="warn">{o.generatedNote}</Callout>}
               <h3 className="mt-3 flex items-baseline gap-2.5 font-display text-xl text-bone">
-                <span className="type-display text-[2rem] text-ash">2</span>
+                <span className="type-display text-[2rem] text-lichen">2</span>
                 <span>{o.stepContext}</span>
               </h3>
-              <p className="-mt-2 text-sm text-ash">{o.contextLead}</p>
+              <p className="-mt-2 text-sm text-lichen">{o.contextLead}</p>
               <div className="grid gap-3 sm:grid-cols-[1fr_2fr_1fr]">
                 <Field label={o.chainId} inputMode="numeric" value={chainIdIn} onChange={(e) => setChainIdIn(e.target.value)} data-testid="offline-chain" />
                 <Field label={o.contract} value={contractIn} onChange={(e) => setContractIn(e.target.value)} data-testid="offline-contract" />
@@ -208,7 +208,7 @@ export function OfflineWorkspace({ deployment }: OfflineWorkspaceProps) {
               </div>
               <ErrorLine>{keyError}</ErrorLine>
               {progress && (
-                <p className="text-sm text-ash" role="status">
+                <p className="text-sm text-lichen" role="status">
                   {progress}
                 </p>
               )}
@@ -236,7 +236,7 @@ export function OfflineWorkspace({ deployment }: OfflineWorkspaceProps) {
                 <Field label={o.digest} value={digestIn} onChange={(e) => setDigestIn(e.target.value)} data-testid="offline-digest" />
                 <Field label={o.leaf} inputMode="numeric" value={leafIn} onChange={(e) => setLeafIn(e.target.value)} hint={nextLeaf !== null ? o.nextLeaf(nextLeaf) : undefined} data-testid="offline-leaf" />
                 <ErrorLine>{signError}</ErrorLine>
-                {signInfo && <p className="text-sm text-ash" role="status">{signInfo}</p>}
+                {signInfo && <p className="text-sm text-lichen" role="status">{signInfo}</p>}
                 <Button type="submit" variant="primary" disabled={busy} className="self-start" data-testid="offline-sign-submit">
                   {o.sign}
                 </Button>
@@ -247,7 +247,7 @@ export function OfflineWorkspace({ deployment }: OfflineWorkspaceProps) {
           {result && (
             <Panel step={4} title={o.stepExport} lead={o.exportLead} testId="offline-export">
               {result.ok && <Callout tone="frost" title={o.verified} />}
-              <pre className="mt-4 max-h-64 overflow-auto rounded-field bg-stone p-3 font-mono text-[0.72rem] leading-relaxed break-all whitespace-pre-wrap text-bone" data-testid="offline-json">
+              <pre className="mt-4 max-h-64 overflow-auto rounded-field bg-peat p-3 font-mono text-[0.72rem] leading-relaxed break-all whitespace-pre-wrap text-bone" data-testid="offline-json">
                 {json}
               </pre>
               <div className="mt-3 flex flex-wrap items-center gap-2">

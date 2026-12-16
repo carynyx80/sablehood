@@ -11,8 +11,14 @@ export const perpsCopy = {
     single: "Only one RPC answered. Figures are shown, signing stays off until a second RPC agrees.",
     disagree: "The RPCs returned different values. Signing is off. Check /status and your RPC settings.",
     unavailable: "No RPC answered. Nothing is shown in place of chain data.",
-    loading: "Reading the chain",
+    loading: "Reading the chain…",
     signingOff: "Signing is off until two RPCs agree.",
+    // The one-line read state in the top bar (DESIGN.md section 5): dot + words, the worst state on the screen.
+    bar: {
+      single: "Only one RPC answered. Signing is off until a second agrees.",
+      disagree: "RPCs disagree. Signing is off.",
+      unavailable: "No RPC answered. Signing is off.",
+    },
   },
   tx: {
     sent: "Transaction sent",

@@ -12,7 +12,7 @@ test("desktop sidebar collapses with the button and with [, and remembers it", a
   await expect(sidebar).toHaveAttribute("data-collapsed", "false");
   await page.getByTestId("sidebar-toggle").click();
   await expect(sidebar).toHaveAttribute("data-collapsed", "true");
-  await expect.poll(async () => (await sidebar.boundingBox())?.width).toBeLessThan(80);
+  await expect.poll(async () => (await sidebar.boundingBox())?.width).toBeLessThan(70);
 
   await page.reload();
   await expect(page.getByTestId("sidebar")).toHaveAttribute("data-collapsed", "true");
@@ -21,7 +21,7 @@ test("desktop sidebar collapses with the button and with [, and remembers it", a
   await page.locator("body").click({ position: { x: 900, y: 10 } });
   await page.keyboard.press("[");
   await expect(page.getByTestId("sidebar")).toHaveAttribute("data-collapsed", "false");
-  await expect.poll(async () => (await page.getByTestId("sidebar").boundingBox())?.width).toBeGreaterThan(250);
+  await expect.poll(async () => (await page.getByTestId("sidebar").boundingBox())?.width).toBeGreaterThan(220);
 
   // "[" is ignored while typing.
   await page.goto("/scan");

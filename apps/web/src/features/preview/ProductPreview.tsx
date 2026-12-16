@@ -31,7 +31,7 @@ export function ProductPreview({ product }: { product: Product }) {
           <h1 id="preview-title" className="type-display max-w-4xl text-[3rem] text-bone xs:text-[3.4rem] md:text-[5rem]">
             {P.headline}
           </h1>
-          <p className="mt-6 max-w-2xl text-[1.0625rem] leading-relaxed text-ash">{P.lead}</p>
+          <p className="mt-6 max-w-2xl text-[1.0625rem] leading-relaxed text-lichen">{P.lead}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <LinkButton href={`/docs/${P.docs[0]}`} variant="primary">
               {S.readDocs}
@@ -55,13 +55,13 @@ export function ProductPreview({ product }: { product: Product }) {
         </h2>
         <ol className="grid gap-px overflow-hidden rounded-card border border-seam bg-seam md:grid-cols-3">
           {P.steps.map((step, i) => (
-            <li key={step.title} className="flex gap-4 bg-pelt p-5 md:flex-col md:gap-6 md:p-6">
+            <li key={step.title} className="flex gap-4 bg-moss p-5 md:flex-col md:gap-6 md:p-6">
               <span className="type-display w-8 shrink-0 text-[2.75rem] text-bone md:w-auto md:text-[3.5rem]" aria-label={S.howStep(i + 1)}>
                 {i + 1}
               </span>
               <div className="min-w-0">
                 <h3 className="font-display text-[1.25rem] leading-tight text-bone">{step.title}</h3>
-                <p className="mt-2 max-w-sm text-[0.95rem] leading-relaxed text-ash">{step.body}</p>
+                <p className="mt-2 max-w-sm text-[0.95rem] leading-relaxed text-lichen">{step.body}</p>
               </div>
             </li>
           ))}
@@ -77,7 +77,7 @@ export function ProductPreview({ product }: { product: Product }) {
           {P.points.map((p) => (
             <li key={p.title} className="border-t border-seam py-5">
               <h3 className="font-semibold text-bone">{p.title}</h3>
-              <p className="mt-1.5 max-w-[56ch] text-[0.95rem] leading-relaxed text-ash">{p.body}</p>
+              <p className="mt-1.5 max-w-[56ch] text-[0.95rem] leading-relaxed text-lichen">{p.body}</p>
             </li>
           ))}
         </ul>
@@ -97,7 +97,7 @@ export function ProductPreview({ product }: { product: Product }) {
                 />
                 <div className="min-w-0">
                   <h3 className="font-semibold text-bone">{r.title}</h3>
-                  <p className="mt-1 text-[0.95rem] leading-relaxed text-ash">{r.body}</p>
+                  <p className="mt-1 text-[0.95rem] leading-relaxed text-lichen">{r.body}</p>
                 </div>
               </li>
             ))}
@@ -111,8 +111,8 @@ export function ProductPreview({ product }: { product: Product }) {
         <Panel id="preview-params" title={S.paramsTitle} lead={S.paramsNote}>
           <dl className="grid grid-cols-1 gap-px overflow-hidden rounded-card border border-seam bg-seam xs:grid-cols-2">
             {P.params.map((p) => (
-              <div key={p.label} className="flex flex-col gap-1 bg-pelt px-4 py-3.5">
-                <dt className="type-label text-ash">{p.label}</dt>
+              <div key={p.label} className="flex flex-col gap-1 bg-moss px-4 py-3.5">
+                <dt className="type-label text-lichen">{p.label}</dt>
                 <dd className="text-[1.05rem] font-medium text-bone tnum">{p.value}</dd>
               </div>
             ))}
@@ -145,10 +145,10 @@ export function ProductPreview({ product }: { product: Product }) {
             <li key={d.slug} className="border-t border-seam">
               <Link
                 href={`/docs/${d.slug}`}
-                className="group flex flex-col gap-1 py-4 transition-colors hover:bg-gild hover:text-on-accent sm:flex-row sm:items-baseline sm:gap-6 sm:px-3"
+                className="group flex flex-col gap-1 py-4 transition-colors hover:bg-gild hover:text-ink sm:flex-row sm:items-baseline sm:gap-6 sm:px-3"
               >
-                <span className="font-semibold text-bone group-hover:text-on-accent sm:w-64 sm:shrink-0">{d.title}</span>
-                <span className="text-[0.95rem] leading-relaxed text-ash group-hover:text-on-accent">{d.summary}</span>
+                <span className="font-semibold text-bone group-hover:text-ink sm:w-64 sm:shrink-0">{d.title}</span>
+                <span className="text-[0.95rem] leading-relaxed text-lichen group-hover:text-ink">{d.summary}</span>
               </Link>
             </li>
           ))}
@@ -165,7 +165,7 @@ function Panel({ id, title, lead, children, className }: { id: string; title: st
         <h2 id={id} className="font-display text-[1.6rem] leading-tight text-bone md:text-[1.85rem]">
           {title}
         </h2>
-        {lead && <p className="mt-1.5 max-w-xl text-[0.9rem] leading-relaxed text-ash">{lead}</p>}
+        {lead && <p className="mt-1.5 max-w-xl text-[0.9rem] leading-relaxed text-lichen">{lead}</p>}
       </header>
       {children}
     </section>
@@ -185,7 +185,7 @@ function StatusCard({ total, deployed, chain }: { total: number; deployed: numbe
           <span key={i} className={cx("h-1.5 flex-1", i < deployed ? "bg-bone" : "bg-bone/10")} />
         ))}
       </div>
-      <p className="mt-5 text-[0.9rem] leading-relaxed text-ash">{S.body(chain)}</p>
+      <p className="mt-5 text-[0.9rem] leading-relaxed text-lichen">{S.body(chain)}</p>
     </aside>
   );
 }
@@ -206,18 +206,18 @@ function Sketch({ product }: { product: Product }) {
         {product === "trade" && (
           <div className="grid grid-cols-2 gap-1 rounded-field border border-seam bg-sable p-1">
             <span className="grid h-10 place-items-center rounded-sm bg-rise/10 text-sm font-semibold text-rise">{previewCopy.long}</span>
-            <span className="grid h-10 place-items-center rounded-sm text-sm font-semibold text-ash">{previewCopy.short}</span>
+            <span className="grid h-10 place-items-center rounded-sm text-sm font-semibold text-lichen">{previewCopy.short}</span>
           </div>
         )}
         {P.sketch.rows.map((row) => (
           <div key={row} className="flex min-h-12 items-center justify-between gap-3 rounded-field border border-seam bg-sable px-4">
-            <span className="min-w-0 truncate text-[0.88rem] text-ash">{row}</span>
-            <span className="text-ash">{S.empty}</span>
+            <span className="min-w-0 truncate text-[0.88rem] text-lichen">{row}</span>
+            <span className="text-lichen">{S.empty}</span>
           </div>
         ))}
-        <span className="mt-2 grid h-12 place-items-center rounded-field bg-stone text-[0.95rem] font-semibold text-ash">{P.sketch.action}</span>
+        <span className="mt-2 grid h-12 place-items-center rounded-field bg-peat text-[0.95rem] font-semibold text-lichen">{P.sketch.action}</span>
       </div>
-      <p className="mt-4 text-[0.82rem] leading-relaxed text-ash lg:mt-auto lg:pt-4">{S.sketchNote}</p>
+      <p className="mt-4 text-[0.82rem] leading-relaxed text-lichen lg:mt-auto lg:pt-4">{S.sketchNote}</p>
     </section>
   );
 }

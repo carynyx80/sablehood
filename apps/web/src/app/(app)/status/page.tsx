@@ -62,7 +62,7 @@ export default function StatusPage() {
               <h2 id="dep-title" className="font-display text-2xl text-bone">
                 {s.deploymentsTitle}
               </h2>
-              <p className="mt-1 text-sm text-ash">{s.deploymentsNote(activeChainConfig.name)}</p>
+              <p className="mt-1 text-sm text-lichen">{s.deploymentsNote(activeChainConfig.name)}</p>
             </div>
             {deployment ? (
               <Badge tone="frost" dot>
@@ -100,16 +100,16 @@ export default function StatusPage() {
             <h2 id="cfg-title" className="font-display text-2xl text-bone">
               {s.configTitle}
             </h2>
-            <p className="mt-1 text-sm text-ash">{s.configNote}</p>
+            <p className="mt-1 text-sm text-lichen">{s.configNote}</p>
           </div>
           <ul className="divide-y divide-seam">
             {rows.map((r) => (
               <li key={`${r.group}:${r.item}`} className="grid gap-2 px-5 py-3 md:grid-cols-[1.2fr_1fr_1.4fr] md:items-center">
                 <span className="text-sm text-bone">
                   {r.item}
-                  <span className="block text-xs text-ash">{r.group}</span>
+                  <span className="block text-xs text-lichen">{r.group}</span>
                 </span>
-                <span className="font-mono text-xs break-all text-ash">{r.value}</span>
+                <span className="font-mono text-xs break-all text-lichen">{r.value}</span>
                 <span>
                   {r.src && r.src.sourceUrl ? (
                     <SourceTag s={r.src} />

@@ -1,65 +1,81 @@
 @import "tailwindcss";
 
 /*
-  Design tokens: the single source of style. Mirrored from brand.theme (packages/config/src/brand.ts);
-  test/misc.test.ts fails if the named colours drift or lose AA contrast. Direction: docs/design/direction.md.
+  Design tokens: the single source of style. Spec: docs/design/DESIGN.md ("Underprint and register").
+  Mirrored from brand.theme (packages/config/src/brand.ts); test/misc.test.ts fails if the named colours drift or
+  lose contrast. No raw hex outside this file and brand.ts.
 
-  Black and lime, flat ink. No glows, gradients, grain or grids. Token names are the brand's own; their roles:
-    sable  ground (true black)        pelt   raised panels            stone  fields, wells, table heads
-    seam   1 px border (white 12 %)   bone   text                     ash    secondary text
-    gild   lime, used as a flat slab: the hero field, primary buttons, the active nav row, selection.
-           Black text on it. Never a glow, never a gradient, never thin lime strokes as decoration.
-    rise · ember · lamp · frost  data meanings only: gains, losses, countdowns, verified.
-  Use opacity modifiers for tints (border-ember/40). No raw hex outside this file.
+  One green-black ramp taken from the lime's hue, so ground, panels and ink read as one set of inks:
+    sable  ground                     moss   raised panels (Operate)        peat  fields, wells, table heads, active nav
+    seam   hairline between rows (decorative only, never a control edge)  rule  control borders, 3:1 on sable and moss
+    bone   text, the bone button fill lichen secondary text, units, labels
+    gild   lime underprint: a field with content in it (hero ruler, genesis plate) or the one primary action per screen
+           and the "checked" mark. Never a glow, an outline, a stroke or the colour of a headline word.
+    ink    text and figures on lime   bark   secondary text on lime (source lines, captions on plates)
+    rise · ember · lamp · frost  data meanings only (gain/agree, loss/disagree, countdown/single RPC, verified),
+           always with a word or a shape beside the colour.
+  No gradients, glows, glass, blur, grain or translucent overlays.
 */
 @theme {
-  --color-sable: #000000;
-  --color-pelt: #121212;
-  --color-stone: #1c1c1c;
-  --color-seam: #ffffff1f;
-  --color-seam-strong: #ffffff33;
-  --color-bone: #ecece4;
-  --color-ash: #8f8f87;
+  --color-sable: #0a0b08;
+  --color-moss: #13160f;
+  --color-peat: #1c2016;
+  --color-seam: #2c3322;
+  --color-rule: #646e57;
+  --color-bone: #eceee3;
+  --color-lichen: #9ca290;
   --color-gild: #c6ff3d;
-  --color-frost: #6ee7d8;
+  --color-ink: #0a0b08;
+  --color-bark: #3a4a08;
   --color-rise: #3ee08f;
   --color-ember: #ff6a45;
   --color-lamp: #ffb547;
-  --color-on-accent: #000000;
+  --color-frost: #6ee7d8;
 
-  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  /* Libre Franklin for every word; Martian Mono only for figures and machine text (fonts.ts). */
+  --font-sans: var(--font-franklin), Arial, Helvetica, sans-serif;
+  --font-display: var(--font-franklin), Arial, Helvetica, sans-serif;
+  --font-quote: var(--font-franklin-italic), Georgia, serif;
+  --font-mono: var(--font-martian), ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Radius by hierarchy: panels 10 px, fields and buttons 6 px; fully round only for status dots and tags.
-     The stock scale is folded onto the same two steps. */
-  --radius-card: 10px;
-  --radius-field: 6px;
-  --radius-md: 6px;
-  --radius-lg: 6px;
-  --radius-xl: 6px;
-  --radius-2xl: 10px;
-  --radius-3xl: 10px;
+  /* Radius by hierarchy, near-square: bands and plates 0, panels 4 px, controls 2 px; only dots are round.
+     The stock scale folds onto the same two steps. */
+  --radius-panel: 4px;
+  --radius-control: 2px;
+  --radius-card: 4px;
+  --radius-field: 2px;
+  --radius-xs: 2px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
+  --radius-3xl: 4px;
 
-  /* No shadows on panels. One elevation level, for a modal or sheet. */
-  --shadow-soft: 0 0 #0000;
-  --shadow-lift: 0 0 #0000;
-  --shadow-float: 0 24px 64px #000000;
+  /* No depth on panels. One elevation, for sheets and modals, with a 1 px rule edge. */
+  --shadow-float: 0 16px 40px #000000;
 
+  /* Timing (impeccable): feedback 90–150 ms, state 150–300 ms; exits faster than entrances; no bounce. */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quad: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ease-in-out-quad: cubic-bezier(0.45, 0, 0.55, 1);
   --ease-hold: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+
   --breakpoint-xs: 22rem;
 }
 
 :root {
   color-scheme: dark;
   --sable: var(--color-sable);
-  --pelt: var(--color-pelt);
-  --stone: var(--color-stone);
+  --moss: var(--color-moss);
+  --peat: var(--color-peat);
   --seam: var(--color-seam);
+  --rule: var(--color-rule);
   --bone: var(--color-bone);
-  --ash: var(--color-ash);
+  --lichen: var(--color-lichen);
   --gild: var(--color-gild);
+  --ink: var(--color-ink);
+  --bark: var(--color-bark);
   --frost: var(--color-frost);
   --rise: var(--color-rise);
   --ember: var(--color-ember);
@@ -69,6 +85,9 @@
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
   --tabbar-h: 64px;
+  --topbar-h: 56px;
+  --rail-w: 232px;
+  --rail-collapsed-w: 64px;
 }
 
 html {
@@ -76,7 +95,9 @@ html {
   color: var(--bone);
   -webkit-text-size-adjust: 100%;
   text-rendering: optimizeLegibility;
-  scrollbar-color: var(--color-seam-strong) transparent;
+  scrollbar-color: var(--rule) transparent;
+  caret-color: var(--gild);
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -85,7 +106,7 @@ body {
   font-size: 1rem;
   line-height: 1.5;
   font-weight: 400;
-  font-stretch: 100%;
+  letter-spacing: 0.005em;
   font-variant-numeric: tabular-nums;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
@@ -93,13 +114,28 @@ body {
 }
 
 ::selection {
-  background: var(--color-gild);
-  color: var(--color-on-accent);
+  background: var(--gild);
+  color: var(--ink);
 }
 
+/* Focus: 2 px lime ring with a 2 px ground-coloured offset on dark; an ink ring on lime fields (.ground-gild). */
 :focus-visible {
   outline: 2px solid var(--gild);
-  outline-offset: 3px;
+  outline-offset: 2px;
+}
+
+select {
+  background-color: var(--peat);
+  color: var(--bone);
+}
+
+button,
+a,
+input,
+select,
+textarea,
+[role="button"] {
+  touch-action: manipulation;
 }
 
 .tnum,
@@ -109,44 +145,6 @@ output {
   font-variant-numeric: tabular-nums;
 }
 
-/*
-  Type: one family, Archivo, steered by its width axis.
-    display   wdth 62, wght 800, leading 0.86: big, condensed, ticker-board
-    heading   wdth 75, wght 700 (.font-display keeps this role for the many in-panel headings)
-    body/UI   wdth 100, wght 400/500, 16 px, leading 1.5
-    label     wdth 87, wght 600, 13 px, sentence case, no letter-spacing
-  Mono (Geist Mono) only for machine text: addresses, hashes, tx ids, raw integers in inputs.
-*/
-.type-display {
-  font-family: var(--font-display);
-  font-stretch: 62%;
-  font-weight: 800;
-  line-height: 0.86;
-  letter-spacing: -0.01em;
-}
-.font-display {
-  font-family: var(--font-display);
-  font-stretch: 75%;
-  font-weight: 700;
-  letter-spacing: -0.005em;
-}
-.type-display.font-display {
-  font-stretch: 62%;
-  font-weight: 800;
-}
-.type-label,
-.eyebrow {
-  font-family: var(--font-sans);
-  font-stretch: 87%;
-  font-weight: 600;
-  font-size: 0.8125rem;
-  line-height: 1.25;
-  letter-spacing: 0;
-  text-transform: none;
-}
-.eyebrow {
-  color: var(--ash);
-}
 h1,
 h2,
 h3 {
@@ -156,129 +154,280 @@ p {
   text-wrap: pretty;
 }
 
-/* The one orchestrated moment: on first load the hero headline compresses into place, wdth 125 to 62. */
-@keyframes headline-compress {
-  from {
-    font-variation-settings: "wdth" 125;
-  }
-  to {
-    font-variation-settings: "wdth" 62;
-  }
-}
-.headline-compress {
-  animation: headline-compress 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@media (prefers-reduced-motion: reduce) {
-  .headline-compress {
-    animation: none;
-  }
-}
-
-.hairline {
-  border-color: var(--seam);
-}
-
+/*
+  Type roles (DESIGN.md section 3). In the components layer, so a size utility on the same element still wins.
+  Sizes step from phone to desktop at 768 px. Franklin for words; Martian Mono (wdth axis) for figures and machine
+  text only, never for labels, nav, buttons or headings.
+*/
 @layer components {
-  /* Panels: plain pelt boxes with a 1 px border. No gradient, no shadow, no hover lift. */
+  .type-display-xl {
+    font-family: var(--font-display);
+    font-size: clamp(2.75rem, 6.4vw, 6rem);
+    line-height: 0.98;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  .type-display {
+    font-family: var(--font-display);
+    font-size: 2.25rem;
+    line-height: 1;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+  }
+  .type-title {
+    font-family: var(--font-display);
+    font-size: 1.875rem;
+    line-height: 1.05;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .type-h2 {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+  .type-h3 {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    line-height: 1.25;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+  .type-body {
+    font-size: 1rem;
+    line-height: 1.55;
+    letter-spacing: 0.005em;
+  }
+  .type-small {
+    font-size: 0.875rem;
+    line-height: 1.45;
+    letter-spacing: 0;
+  }
+  .type-label,
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .eyebrow {
+    color: var(--lichen);
+  }
+  .type-quote {
+    font-family: var(--font-quote);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.005em;
+  }
+
+  /* Addresses, hashes, tx ids, provenance stubs: the narrow width. */
+  .type-machine,
+  .font-mono {
+    font-stretch: 87.5%;
+    letter-spacing: 0;
+  }
+  .type-machine {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    font-weight: 400;
+  }
+
+  /* Figures: integers of sats, BTC, prices, blocks. Mono, so digits align on one grid. */
+  .type-denom {
+    font-family: var(--font-mono);
+    font-size: clamp(2.5rem, 6.4vw, 6rem);
+    line-height: 1;
+    font-weight: 700;
+    font-stretch: 112.5%;
+    letter-spacing: -0.02em;
+  }
+  .type-figure-lg {
+    font-family: var(--font-mono);
+    font-size: 1.625rem;
+    line-height: 1.1;
+    font-weight: 500;
+    font-stretch: 100%;
+    letter-spacing: 0;
+  }
+  .type-figure {
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    font-weight: 400;
+    font-stretch: 100%;
+    letter-spacing: 0;
+  }
+  /* Legacy heading hook kept for panel headings across feature pages: Franklin 700. */
+  .font-display {
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+
+  @media (min-width: 768px) {
+    .type-display {
+      font-size: 3.5rem;
+    }
+    .type-title {
+      font-size: 2.5rem;
+    }
+    .type-h2 {
+      font-size: 1.75rem;
+    }
+    .type-h3 {
+      font-size: 1.1875rem;
+    }
+    .type-body {
+      font-size: 1.0625rem;
+    }
+    .type-figure-lg {
+      font-size: 2rem;
+    }
+  }
+
+  /* Panels: moss, a 1 px seam edge, 4 px corners. No shadow, no hover lift. A panel never holds a panel. */
   .card {
-    background: var(--pelt);
+    background: var(--moss);
     border: 1px solid var(--seam);
-    border-radius: var(--radius-card);
+    border-radius: var(--radius-panel);
   }
   a.card,
   button.card {
-    transition: border-color 0.15s;
+    transition: border-color 120ms var(--ease-out-quad);
   }
   a.card:hover,
   button.card:hover {
-    border-color: color-mix(in oklab, var(--bone) 40%, transparent);
+    border-color: var(--rule);
+    transition-duration: 150ms;
   }
 
   .raised {
-    background: var(--stone);
+    background: var(--peat);
     border: 1px solid var(--seam);
   }
 
-  /* Form fields share one look. */
+  /* Lime underprint field: ink on lime, an ink focus ring, inverted selection. */
+  .ground-gild {
+    background: var(--gild);
+    color: var(--ink);
+  }
+  .ground-gild :focus-visible {
+    outline-color: var(--ink);
+  }
+  .ground-gild ::selection {
+    background: var(--ink);
+    color: var(--gild);
+  }
+
+  /* Form fields share one look: peat well, a rule edge (a control edge needs 3:1), lime edge on focus. */
   .field {
     height: 3rem;
     width: 100%;
     min-width: 0;
-    border-radius: var(--radius-field);
-    border: 1px solid var(--seam);
-    background: var(--stone);
+    border-radius: var(--radius-control);
+    border: 1px solid var(--rule);
+    background: var(--peat);
     padding: 0 1rem;
     color: var(--bone);
     outline: none;
-    transition: border-color 0.15s;
+    transition: border-color 120ms var(--ease-out-quad);
   }
   .field::placeholder {
-    color: var(--ash);
+    color: var(--lichen);
   }
   .field:hover {
-    border-color: var(--color-seam-strong);
+    border-color: var(--lichen);
   }
   .field:focus,
   .field:focus-within {
-    border-color: var(--bone);
+    border-color: var(--gild);
+  }
+
+  /* Nav rows and product entries: the underline draws on the name, 180 ms. No row fill on hover. */
+  .u-draw {
+    position: relative;
+  }
+  .u-draw::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 120ms var(--ease-out-quad);
+  }
+  :where(a, button):hover > .u-draw::after,
+  :where(a, button):focus-visible > .u-draw::after,
+  .group:hover .u-draw::after,
+  .group:focus-visible .u-draw::after,
+  a.u-draw:hover::after,
+  a.u-draw:focus-visible::after {
+    transform: scaleX(1);
+    transition-duration: 180ms;
   }
 }
 
 .prose-hold {
   color: var(--bone);
-  line-height: 1.65;
+  line-height: 1.6;
   font-size: 1.0625rem;
-  max-width: 72ch;
+  max-width: 68ch;
 }
 .prose-hold > * + * {
   margin-top: 1.1em;
 }
 .prose-hold h2 {
   font-family: var(--font-display);
-  font-stretch: 75%;
   font-weight: 700;
-  font-size: 2rem;
-  line-height: 1.05;
+  font-size: 1.75rem;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
   margin-top: 2.2em;
   scroll-margin-top: 6rem;
 }
 .prose-hold h3 {
-  font-stretch: 87%;
-  font-weight: 700;
-  font-size: 1.125rem;
+  font-weight: 600;
+  font-size: 1.1875rem;
+  line-height: 1.25;
   margin-top: 1.8em;
   scroll-margin-top: 6rem;
 }
 .prose-hold p,
 .prose-hold li {
-  color: color-mix(in oklab, var(--bone) 85%, var(--ash));
+  color: var(--bone);
 }
 .prose-hold a {
   color: var(--bone);
   font-weight: 500;
   text-decoration: underline;
-  text-decoration-color: var(--gild);
-  text-decoration-thickness: 2px;
+  text-decoration-color: var(--rule);
+  text-decoration-thickness: 1px;
   text-underline-offset: 3px;
+  transition: text-decoration-color 120ms var(--ease-out-quad);
 }
 .prose-hold a:hover {
-  background: var(--gild);
-  color: var(--color-on-accent);
-  text-decoration-color: transparent;
+  text-decoration-color: var(--bone);
 }
 .prose-hold ul {
   list-style: disc;
   padding-left: 1.2em;
 }
 .prose-hold ul > li::marker {
-  color: var(--ash);
+  color: var(--lichen);
 }
 .prose-hold ol {
   list-style: decimal;
   padding-left: 1.4em;
 }
 .prose-hold ol > li::marker {
-  color: var(--ash);
+  color: var(--lichen);
   font-weight: 600;
 }
 .prose-hold li + li {
@@ -286,19 +435,21 @@ p {
 }
 .prose-hold code {
   font-family: var(--font-mono);
-  font-size: 0.86em;
+  font-stretch: 87.5%;
+  font-size: 0.82em;
   color: var(--bone);
-  background: var(--stone);
-  border-radius: 4px;
+  background: var(--peat);
+  border-radius: var(--radius-control);
   padding: 0.08em 0.36em;
   overflow-wrap: anywhere;
 }
 .prose-hold pre {
   font-family: var(--font-mono);
-  font-size: 0.85rem;
-  background: var(--stone);
+  font-stretch: 87.5%;
+  font-size: 0.8125rem;
+  background: var(--moss);
   border: 1px solid var(--seam);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-panel);
   padding: 1rem 1.1rem;
   overflow-x: auto;
   line-height: 1.6;
@@ -315,31 +466,28 @@ p {
 }
 .prose-hold .table-wrap {
   overflow-x: auto;
-  border: 1px solid var(--seam);
-  border-radius: var(--radius-card);
-  background: var(--pelt);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
 }
 .prose-hold tbody th {
   text-align: left;
   font-weight: 600;
   font-size: 0.95rem;
   color: var(--bone);
-  padding: 0.75rem 0.95rem;
+  padding: 0.75rem 0.95rem 0.75rem 0;
   border-bottom: 1px solid var(--seam);
   vertical-align: top;
 }
 .prose-hold thead th {
   text-align: left;
-  font-stretch: 87%;
-  font-weight: 600;
-  color: var(--ash);
+  font-weight: 500;
+  color: var(--lichen);
   font-size: 0.8125rem;
-  padding: 0.75rem 0.95rem;
-  background: var(--stone);
-  border-bottom: 1px solid var(--seam);
+  padding: 0.6rem 0.95rem 0.6rem 0;
+  border-bottom: 1px solid var(--rule);
 }
 .prose-hold td {
-  padding: 0.75rem 0.95rem;
+  padding: 0.75rem 0.95rem 0.75rem 0;
   border-bottom: 1px solid var(--seam);
   vertical-align: top;
 }
@@ -348,25 +496,34 @@ p {
   border-bottom: 0;
 }
 .prose-hold blockquote {
-  border-left: 4px solid var(--bone);
-  padding: 0.2rem 0 0.2rem 1rem;
-  color: var(--ash);
+  font-family: var(--font-quote);
+  font-style: italic;
+  font-size: 1.1875rem;
+  line-height: 1.45;
+  color: var(--bone);
+  padding-left: 1.5rem;
 }
 .prose-hold strong {
   color: var(--bone);
   font-weight: 650;
 }
 
-/* Loading placeholder: a flat well that dims and returns, no sheen. */
+/* Loading placeholder: a flat well that dims and returns, no sheen. Pair it with a label (Skeleton does). */
 @keyframes skeleton-dim {
   50% {
     opacity: 0.55;
   }
 }
 .skeleton {
-  background: var(--stone);
-  border-radius: 6px;
+  background: var(--peat);
+  border-radius: var(--radius-control);
   animation: skeleton-dim 1.4s ease-in-out infinite;
+}
+
+/* Register figure (Operate): a digit that changed since the last read sits on peat for 400 ms, then fades. */
+.digit-changed {
+  background: var(--peat);
+  transition: background-color 400ms var(--ease-out-quad);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -381,13 +538,13 @@ p {
 }
 
 /* Sidebar widths before hydration come from html[data-sidebar] (set by an inline script), so the persisted
-   state renders without a flash. After hydration motion animates the width with a spring. */
+   state renders without a flash. After hydration motion animates the width. Rail 232 px, collapsed 64 px. */
 .sb-label {
   transition: opacity 0.18s var(--ease-hold);
 }
 @media (min-width: 768px) and (max-width: 1023.98px) {
   .sidebar {
-    width: 76px;
+    width: var(--rail-collapsed-w);
   }
   .sidebar .sb-label {
     opacity: 0;
@@ -396,10 +553,10 @@ p {
 }
 @media (min-width: 1024px) {
   .sidebar {
-    width: 248px;
+    width: var(--rail-w);
   }
   html[data-sidebar="collapsed"] .sidebar {
-    width: 76px;
+    width: var(--rail-collapsed-w);
   }
   html[data-sidebar="collapsed"] .sidebar .sb-label {
     opacity: 0;

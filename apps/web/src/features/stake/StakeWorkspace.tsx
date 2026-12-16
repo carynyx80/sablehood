@@ -66,7 +66,7 @@ function StakeLive({ a }: { a: StakeAddresses }) {
             <Stat label={c.total} value={`${formatUnits(s.totalStaked, s.tokenDecimals, { maxFraction: 4 })} ${s.tokenSymbol}`} testId="stake-total" />
             {!address ? (
               <div className="flex flex-col items-start gap-3">
-                <p className="text-ash">{c.connect}</p>
+                <p className="text-lichen">{c.connect}</p>
                 <WalletButton />
               </div>
             ) : (
@@ -170,10 +170,10 @@ function StakeHistory({ s, hasBuyback }: { s: StakeSnapshot; hasBuyback: boolean
         <h2 id="stake-history" className="font-display text-2xl text-bone">
           {c.distributions}
         </h2>
-        <p className="mt-1 text-xs text-ash">{c.distributionsHelp}</p>
+        <p className="mt-1 text-xs text-lichen">{c.distributionsHelp}</p>
       </div>
       {s.distributions.length === 0 ? (
-        <p className="text-ash" data-testid="stake-no-distributions">
+        <p className="text-lichen" data-testid="stake-no-distributions">
           {c.noDistributions}
         </p>
       ) : (
@@ -181,7 +181,7 @@ function StakeHistory({ s, hasBuyback }: { s: StakeSnapshot; hasBuyback: boolean
           {s.distributions.map((d) => (
             <li key={d.tx} className="flex justify-between gap-2 text-sm tnum">
               <span className="text-bone">{formatSats(d.amount)}</span>
-              <span className="text-ash">#{formatInteger(d.blockNumber)}</span>
+              <span className="text-lichen">#{formatInteger(d.blockNumber)}</span>
             </li>
           ))}
         </ul>
@@ -189,9 +189,9 @@ function StakeHistory({ s, hasBuyback }: { s: StakeSnapshot; hasBuyback: boolean
       <div>
         <h3 className="mb-2 font-medium text-bone">{c.buybacks}</h3>
         {!hasBuyback ? (
-          <p className="text-sm text-ash">{c.buybacksNotDeployed}</p>
+          <p className="text-sm text-lichen">{c.buybacksNotDeployed}</p>
         ) : !s.buybacks || s.buybacks.length === 0 ? (
-          <p className="text-sm text-ash">{c.buybacksNone}</p>
+          <p className="text-sm text-lichen">{c.buybacksNone}</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {s.buybacks.map((b) => (
@@ -199,7 +199,7 @@ function StakeHistory({ s, hasBuyback }: { s: StakeSnapshot; hasBuyback: boolean
                 <span className="text-bone">
                   {formatSats(b.satsIn)} → {formatUnits(b.burned, s.tokenDecimals, { maxFraction: 4 })} {s.tokenSymbol} {c.burned}
                 </span>
-                <span className="text-ash">#{formatInteger(b.blockNumber)}</span>
+                <span className="text-lichen">#{formatInteger(b.blockNumber)}</span>
               </li>
             ))}
           </ul>

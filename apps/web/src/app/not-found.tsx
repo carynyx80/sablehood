@@ -20,8 +20,8 @@ export default function NotFound() {
         <DoorAjar className="h-56 w-auto md:h-80" />
         <div className="max-w-md">
           <h1 className="type-display text-[3.25rem] text-bone md:text-[4.5rem]">{copy.notFound.title}</h1>
-          <p className="type-label mt-3 text-ash">404</p>
-          <p className="mt-4 text-ash">{copy.notFound.body}</p>
+          <p className="type-label mt-3 text-lichen">404</p>
+          <p className="mt-4 text-lichen">{copy.notFound.body}</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3 md:justify-start">
             <LinkButton href="/" variant="primary">
               {copy.notFound.home}

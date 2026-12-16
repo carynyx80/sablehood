@@ -75,7 +75,7 @@ function LaunchLive({ a }: { a: Live }) {
           {t && btcPairUsable(t.btc) && t.config === null && <Callout tone="warn">{c.terms.noConfig}</Callout>}
           {!address ? (
             <div className="flex flex-col items-start gap-3">
-              <p className="text-ash">{c.form.connect}</p>
+              <p className="text-lichen">{c.form.connect}</p>
               <WalletButton />
             </div>
           ) : t ? (
@@ -99,8 +99,8 @@ function TermsCard({ t }: { t: LaunchTerms | null }) {
         <h2 id="launch-terms" className="font-display text-2xl text-bone">
           {c.terms.title}
         </h2>
-        <p className="mt-1 text-xs text-ash">{c.terms.lead}</p>
-        {t && <p className="mt-2 text-sm text-ash">{t.btc.approved ? c.btc.approved(t.btc.symbol) : c.btc.lead(t.btc.symbol)}</p>}
+        <p className="mt-1 text-xs text-lichen">{c.terms.lead}</p>
+        {t && <p className="mt-2 text-sm text-lichen">{t.btc.approved ? c.btc.approved(t.btc.symbol) : c.btc.lead(t.btc.symbol)}</p>}
       </div>
       {!t ? (
         <Skeleton className="h-32 w-full" />
@@ -267,7 +267,7 @@ function LaunchFlow({ a, t, owner, signOk }: { a: Live; t: LaunchTerms; owner: A
         <Field id="launch-symbol" label={c.form.symbol} help={show("symbol") ? c.form.errors.symbol : c.form.symbolHelp} value={form.symbol} onChange={set("symbol")} inputMode="text" testId="launch-symbol" />
       </div>
       <div>
-        <label htmlFor="launch-description" className="text-xs text-ash">
+        <label htmlFor="launch-description" className="text-xs text-lichen">
           {c.form.description}
         </label>
         <textarea
@@ -279,7 +279,7 @@ function LaunchFlow({ a, t, owner, signOk }: { a: Live; t: LaunchTerms; owner: A
           aria-describedby="launch-description-help"
           className="field mt-1"
         />
-        <p id="launch-description-help" className="mt-1 text-xs text-ash">
+        <p id="launch-description-help" className="mt-1 text-xs text-lichen">
           {show("description") ? c.form.errors.description : c.form.descriptionHelp}
         </p>
       </div>
@@ -291,7 +291,7 @@ function LaunchFlow({ a, t, owner, signOk }: { a: Live; t: LaunchTerms; owner: A
           <Field id="launch-telegram" label={c.form.telegram} value={form.telegram} onChange={set("telegram")} inputMode="text" />
           <Field id="launch-website" label={c.form.website} value={form.website} onChange={set("website")} inputMode="text" />
         </div>
-        <p className="text-xs text-ash">{show("social") ? c.form.errors.social : c.form.socialHelp}</p>
+        <p className="text-xs text-lichen">{show("social") ? c.form.errors.social : c.form.socialHelp}</p>
       </fieldset>
       <Field
         id="launch-tax"
@@ -314,7 +314,7 @@ function LaunchFlow({ a, t, owner, signOk }: { a: Live; t: LaunchTerms; owner: A
         />
         <span>
           <span className="block text-bone">{c.form.buyback}</span>
-          <span className="block text-xs text-ash">{c.form.buybackHelp}</span>
+          <span className="block text-xs text-lichen">{c.form.buybackHelp}</span>
         </span>
       </label>
       {t.routerMatches && (
@@ -336,14 +336,14 @@ function LaunchFlow({ a, t, owner, signOk }: { a: Live; t: LaunchTerms; owner: A
         </div>
       )}
       {buy !== null && (
-        <p className="text-sm text-ash tnum" data-testid="launch-cost">
+        <p className="text-sm text-lichen tnum" data-testid="launch-cost">
           {c.form.cost(amount(t.launchFee, NATIVE), buy > 0n ? amount(buy, btc, btc.decimals) : null)}
         </p>
       )}
       {touched && buy !== null && !feeOk && <p className="text-sm text-ember">{c.form.errors.balance}</p>}
       {touched && buy !== null && buy > 0n && !btcOk && <p className="text-sm text-ember">{c.form.errors.btcBalance(btc.symbol)}</p>}
-      {needsRouterApproval && <p className="text-xs text-ash">{c.form.approveRouterHelp(btc.symbol)}</p>}
-      {!signOk && <p className="text-xs text-ash">{perpsCopy.reads.signingOff}</p>}
+      {needsRouterApproval && <p className="text-xs text-lichen">{c.form.approveRouterHelp(btc.symbol)}</p>}
+      {!signOk && <p className="text-xs text-lichen">{perpsCopy.reads.signingOff}</p>}
       <Button type="submit" variant="primary" size="lg" disabled={!can} data-testid="launch-submit">
         {busy ?? (needsRouterApproval ? c.form.approveRouter(btc.symbol) : c.form.submit)}
       </Button>
@@ -376,7 +376,7 @@ function ListStep({ a, t, p, busy, onList, onDismiss }: { a: Live; t: LaunchTerm
     <div className="flex flex-col gap-5" data-testid="launch-list-step">
       <div>
         <p className="font-medium text-bone">{c.resume.title}</p>
-        <p className="mt-1 text-sm text-ash">{c.resume.body(p.symbol)}</p>
+        <p className="mt-1 text-sm text-lichen">{c.resume.body(p.symbol)}</p>
       </div>
       <Stepper steps={steps} label={c.steps.label} />
       <ReadStatus r={state.data} />
@@ -413,13 +413,13 @@ export function LaunchList({ a, title = c.list.title }: { a: Live; title?: strin
           <h2 id="launch-list" className="font-display text-3xl text-bone">
             {title}
           </h2>
-          <p className="mt-1 text-sm text-ash">{c.list.lead}</p>
+          <p className="mt-1 text-sm text-lichen">{c.list.lead}</p>
         </div>
-        {p && <p className="type-label text-ash tnum">{c.list.count(formatInteger(p.total))}</p>}
+        {p && <p className="type-label text-lichen tnum">{c.list.count(formatInteger(p.total))}</p>}
       </div>
       <ReadStatus r={page.data} testId="launch-list-read" />
       {!p ? null : p.cards.length === 0 ? (
-        <p className="text-ash" data-testid="launch-list-empty">
+        <p className="text-lichen" data-testid="launch-list-empty">
           {c.list.empty}
         </p>
       ) : (
@@ -435,12 +435,12 @@ export function LaunchList({ a, title = c.list.title }: { a: Live; title?: strin
                   <Monogram symbol={card.symbol} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium text-bone">{card.name}</p>
-                    <p className="type-label truncate text-ash">{card.symbol}</p>
+                    <p className="type-label truncate text-lichen">{card.symbol}</p>
                   </div>
                   <PhaseBadge phase={card.phase} />
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <div className="flex justify-between text-xs text-ash">
+                  <div className="flex justify-between text-xs text-lichen">
                     <span>{c.list.progress}</span>
                     <span className="tnum">{pct(card.curve.progressBps)}</span>
                   </div>

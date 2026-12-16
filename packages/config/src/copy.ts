@@ -70,6 +70,8 @@ export const copy = {
     footerNote: "Nothing here is investment advice.",
     runsOn: (chain: string) => `${N} runs on ${chain}.`,
     homeLink: `${N} home`,
+    readState: "Chain reads",
+    readStateLink: "Endpoint health on the status page",
   },
 
   wallet: {
@@ -444,6 +446,11 @@ export const copy = {
     dismiss: "Dismiss",
     source: "Source",
     asOf: (d: string) => `as of ${d}`,
+    sats: (n: bigint) => (n === 1n || n === -1n ? "sat" : "sats"),
+    btc: "BTC",
+    deployedAt: (block: string) => `deployed at block ${block}`,
+    blockRange: (from: string, to: string) => `from block ${from} to block ${to}`,
+    openInExplorer: (name: string) => `${name} on the block explorer`,
   },
 
   meta: {

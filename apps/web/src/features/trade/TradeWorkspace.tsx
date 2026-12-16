@@ -67,7 +67,7 @@ function TradeLive({ a }: { a: PerpsAddresses }) {
       {t && t.markets.length === 0 && (
         <section className="card flex flex-col items-start gap-3 p-6 md:p-8" data-testid="trade-no-market">
           <h2 className="font-display text-2xl text-bone">{perpsCopy.trade.noMarkets}</h2>
-          <p className="max-w-prose text-ash">{perpsCopy.trade.noMarketsBody}</p>
+          <p className="max-w-prose text-lichen">{perpsCopy.trade.noMarketsBody}</p>
           <LinkButton href="/pool" size="sm">
             {perpsCopy.trade.noMarketsPool}
           </LinkButton>

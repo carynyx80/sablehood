@@ -7,7 +7,7 @@ import { rpcEndpoints } from "@/lib/env";
 import { formatAge, formatInteger } from "@/lib/format";
 import { Badge } from "../ui/Badge";
 import { Button } from "../ui/Button";
-import { Callout } from "../ui/Callout";
+import { StatusLine } from "../ui/StatusLine";
 import { Skeleton } from "../ui/Skeleton";
 
 interface Probe {
@@ -82,7 +82,9 @@ export function RpcHealth() {
       </div>
       {rpcEndpoints().length < 2 && (
         <div className="px-5 pt-4">
-          <Callout tone="warn">{s.rpcOneOnly}</Callout>
+          <StatusLine tone="lamp" className="text-sm text-bone" data-testid="rpc-one-only">
+            {s.rpcOneOnly}
+          </StatusLine>
         </div>
       )}
       <ul className="divide-y divide-seam" aria-busy={probes === null}>
@@ -90,10 +92,10 @@ export function RpcHealth() {
           <li key={p.url} className="grid gap-3 px-5 py-4 md:grid-cols-[1.4fr_repeat(4,1fr)] md:items-center">
             <div className="min-w-0">
               <p className="text-sm text-bone">{p.label}</p>
-              <p className="truncate font-mono text-xs text-ash" title={p.url}>
+              <p className="truncate font-mono text-xs text-lichen" title={p.url}>
                 {p.url}
               </p>
-              <p className="mt-1 text-xs text-ash">{p.origin === "env" ? s.rpcFromEnv : s.rpcFromConfig}</p>
+              <p className="mt-1 text-xs text-lichen">{p.origin === "env" ? s.rpcFromEnv : s.rpcFromConfig}</p>
             </div>
             {probes === null ? (
               <Skeleton className="h-5 w-40 md:col-span-4" />
@@ -102,7 +104,7 @@ export function RpcHealth() {
                 <Badge tone="ember" dot>
                   {s.rpcDown}
                 </Badge>
-                <p className="mt-1 text-xs break-all text-ash">{p.error}</p>
+                <p className="mt-1 text-xs break-all text-lichen">{p.error}</p>
               </div>
             ) : (
               <>
@@ -128,7 +130,7 @@ export function RpcHealth() {
 function Cell({ k, children }: { k: string; children: React.ReactNode }) {
   return (
     <div className="flex justify-between gap-2 text-sm md:block">
-      <p className="text-xs text-ash">{k}</p>
+      <p className="text-xs text-lichen">{k}</p>
       <p className="text-bone tnum">{children}</p>
     </div>
   );

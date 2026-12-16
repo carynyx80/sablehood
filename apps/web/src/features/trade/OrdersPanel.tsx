@@ -47,9 +47,9 @@ export function OrdersPanel({ a, t, account, signOk }: { a: PerpsAddresses; t: T
       <h2 id="orders-title" className="mb-1 font-display text-2xl text-bone">
         {c.title}
       </h2>
-      <p className="mb-4 text-xs text-ash">{c.refunds}</p>
+      <p className="mb-4 text-xs text-lichen">{c.refunds}</p>
       {account.orders.length === 0 ? (
-        <p className="text-ash">{c.none}</p>
+        <p className="text-lichen">{c.none}</p>
       ) : (
         <ul className="flex flex-col gap-3">
           {account.orders.map((o) => {
@@ -57,18 +57,18 @@ export function OrdersPanel({ a, t, account, signOk }: { a: PerpsAddresses; t: T
             const inverse = m?.inverse ?? false;
             const expired = o.outcome.state === "pending" && t.blockTimestamp > o.requestTime + t.globals.maxExecutionDelaySec;
             return (
-              <li key={o.id.toString()} className="rounded-card bg-stone p-4" data-testid={`order-${o.id}`} data-state={o.outcome.state}>
+              <li key={o.id.toString()} className="rounded-card bg-peat p-4" data-testid={`order-${o.id}`} data-state={o.outcome.state}>
                 <div className="mb-3 flex flex-wrap items-center gap-2">
-                  <span className="text-sm text-ash tnum">#{o.id.toString()}</span>
+                  <span className="text-sm text-lichen tnum">#{o.id.toString()}</span>
                   <span className="font-semibold text-bone">{m?.name ?? o.market}</span>
                   <Badge tone={o.isLong ? "rise" : "ember"}>{o.isLong ? perpsCopy.ticket.long : perpsCopy.ticket.short}</Badge>
                   <Badge>{o.kind === 0 ? c.increase : c.decrease}</Badge>
-                  <span className="text-xs text-ash tnum">
+                  <span className="text-xs text-lichen tnum">
                     {formatSize(inverse, o.sizeDelta)}, {formatSats(o.collateralDelta)}, {perpsCopy.ticket.acceptable} {formatPrice(inverse, o.acceptablePrice)}
                   </span>
                 </div>
                 <Stepper steps={orderSteps(o, inverse)} label={c.lifecycle(o.id.toString())} orientation="horizontal" />
-                {expired && <p className="mt-2 text-xs text-ash">{c.expiredHint(formatDuration(Number(t.globals.maxExecutionDelaySec)))}</p>}
+                {expired && <p className="mt-2 text-xs text-lichen">{c.expiredHint(formatDuration(Number(t.globals.maxExecutionDelaySec)))}</p>}
                 {o.outcome.state === "pending" && (
                   <Button
                     className="mt-3"

@@ -1,21 +1,16 @@
 import type { ReactNode } from "react";
-import { IconInfo, IconWarn } from "../icons";
 import { cx } from "./cx";
 
-// A plain panel with an icon in the tone's colour. The tone is a meaning (verified, countdown, loss), so it
-// colours the icon and the border; the ground stays flat.
+// A note in the page body: a small square mark in the tone's colour, a title in bone and the body in lichen.
+// No box, no border, no warning triangle (DESIGN.md: read state lives in the top bar, alerts are not boxes). The
+// words carry the meaning; the mark's colour repeats it. Chain read state does not use this: see StatusLine and the
+// top bar's ReadStateBar.
 type Tone = "info" | "warn" | "danger" | "frost";
-const tones: Record<Tone, string> = {
-  info: "border-seam bg-pelt",
-  frost: "border-frost/35 bg-pelt",
-  warn: "border-lamp/35 bg-pelt",
-  danger: "border-ember/40 bg-pelt",
-};
-const iconTone: Record<Tone, string> = {
-  info: "text-bone",
-  frost: "text-frost",
-  warn: "text-lamp",
-  danger: "text-ember",
+const mark: Record<Tone, string> = {
+  info: "bg-lichen",
+  frost: "bg-frost",
+  warn: "bg-lamp",
+  danger: "bg-ember",
 };
 
 export function Callout({
@@ -30,11 +25,11 @@ export function Callout({
   className?: string;
 }) {
   return (
-    <div className={cx("relative flex gap-3 rounded-card border p-4 text-bone md:px-5", tones[tone], className)}>
-      <span className={cx("mt-0.5 shrink-0", iconTone[tone])}>{tone === "warn" || tone === "danger" ? <IconWarn /> : <IconInfo />}</span>
-      <div className="min-w-0 text-[0.975rem] leading-relaxed">
+    <div className={cx("flex gap-3 text-bone", className)} data-tone={tone}>
+      <span aria-hidden className={cx("mt-[0.5em] size-1.5 shrink-0", mark[tone])} />
+      <div className="min-w-0 text-[0.9375rem] leading-relaxed">
         {title && <p className="font-semibold text-bone">{title}</p>}
-        {children && <div className={cx("text-ash", title ? "mt-1" : undefined)}>{children}</div>}
+        {children && <div className={cx(title ? "mt-0.5 text-lichen" : "text-bone")}>{children}</div>}
       </div>
     </div>
   );

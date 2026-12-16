@@ -37,7 +37,7 @@ export function WalletBalances() {
           {native.data ? (
             <span className="text-bone tnum">{formatUnits(native.data.value, native.data.decimals, { maxFraction: 6 })}</span>
           ) : native.isError ? (
-            <span className="text-sm text-ash">{copy.scan.sources.unavailable}</span>
+            <span className="text-sm text-lichen">{copy.scan.sources.unavailable}</span>
           ) : (
             <Skeleton className="h-5 w-24" />
           )}

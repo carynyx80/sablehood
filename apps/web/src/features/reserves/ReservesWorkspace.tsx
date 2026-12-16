@@ -63,7 +63,7 @@ function Live({ addrs }: { addrs: BridgeAddresses }) {
           <History v={v} />
           <CustodyCard />
           <Scripts v={v} />
-          <p className="text-xs text-ash">{r.btcSideNote}</p>
+          <p className="text-xs text-lichen">{r.btcSideNote}</p>
         </>
       )}
     </div>
@@ -72,7 +72,7 @@ function Live({ addrs }: { addrs: BridgeAddresses }) {
 
 function Check({ ok, label }: { ok: boolean; label: string }) {
   return (
-    <li className="flex min-w-0 flex-wrap items-start justify-between gap-3 rounded-field bg-stone px-3.5 py-2.5 text-sm">
+    <li className="flex min-w-0 flex-wrap items-start justify-between gap-3 rounded-field bg-peat px-3.5 py-2.5 text-sm">
       <span className="min-w-0 flex-1 text-bone">{label}</span>
       <span className="shrink-0">
         <Badge tone={ok ? "rise" : "ember"} dot>
@@ -111,7 +111,7 @@ function Health({ v }: { v: ReservesView }) {
 
       <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2">
         <div className="min-w-0">
-          <h3 className="type-label text-ash">{r.owedTitle}</h3>
+          <h3 className="type-label text-lichen">{r.owedTitle}</h3>
           <dl className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-2">
             <Field label={r.supply(brand.satsToken.symbol)} value={formatSats(v.totalSupply)} testId="sats-supply" />
             <Field label={r.unpaid} value={formatSats(v.unpaidWithdrawalSats)} />
@@ -121,7 +121,7 @@ function Health({ v }: { v: ReservesView }) {
           </dl>
         </div>
         <div className="min-w-0">
-          <h3 className="type-label text-ash">{r.attestedTitle}</h3>
+          <h3 className="type-label text-lichen">{r.attestedTitle}</h3>
           {v.latest.exists ? (
             <dl className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-2">
               <Field label={r.attested} value={formatSats(v.latest.totalSats)} testId="attested-total" />
@@ -133,11 +133,11 @@ function Health({ v }: { v: ReservesView }) {
               <Field label={r.root} value={v.latest.utxoSetRoot} mono testId="onchain-root" />
             </dl>
           ) : (
-            <p className="mt-2 text-sm text-ash">{r.noAttestation}</p>
+            <p className="mt-2 text-sm text-lichen">{r.noAttestation}</p>
           )}
         </div>
       </div>
-      <p className="mt-5 text-sm text-ash">{r.claimNote}</p>
+      <p className="mt-5 text-sm text-lichen">{r.claimNote}</p>
     </section>
   );
 }
@@ -175,9 +175,9 @@ function UtxoSection({ v, api }: { v: ReservesView; api: ApiResult<ReservesRespo
       <h2 id="utxo-title" className="font-display text-2xl text-bone">
         {r.listTitle}
       </h2>
-      <p className="mt-1 text-sm text-ash">{r.listNote}</p>
+      <p className="mt-1 text-sm text-lichen">{r.listNote}</p>
       {apiLine && (
-        <p className="mt-3 text-sm text-ash" data-testid="utxo-api-state">
+        <p className="mt-3 text-sm text-lichen" data-testid="utxo-api-state">
           {apiLine}
         </p>
       )}
@@ -192,7 +192,7 @@ function UtxoSection({ v, api }: { v: ReservesView; api: ApiResult<ReservesRespo
           <Badge tone={cmp.totalMatches ? "rise" : "ember"} dot>
             {cmp.totalMatches ? r.totalMatch : r.totalDiffer}
           </Badge>
-          <span className="w-full text-xs text-ash">
+          <span className="w-full text-xs text-lichen">
             <span className="block font-mono break-all">{cmp.root}</span>
             <span className="block tnum">{formatSats(cmp.total)}</span>
           </span>
@@ -202,7 +202,7 @@ function UtxoSection({ v, api }: { v: ReservesView; api: ApiResult<ReservesRespo
       {list && list.length > 0 && (
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[36rem] text-left text-xs" data-testid="utxo-table">
-            <thead className="text-ash">
+            <thead className="text-lichen">
               <tr>
                 <th className="py-2 pr-3 font-normal">{r.cols.outpoint}</th>
                 <th className="py-2 pr-3 font-normal">{r.cols.value}</th>
@@ -220,7 +220,7 @@ function UtxoSection({ v, api }: { v: ReservesView; api: ApiResult<ReservesRespo
                       {shortAddress(txid, 10, 8)}:{u.vout}
                     </td>
                     <td className="py-2 pr-3 text-bone tnum">{formatSats(BigInt(u.valueSats))}</td>
-                    <td className="py-2 pr-3 font-mono break-all text-ash">{a ?? shortAddress(u.script, 10, 6)}</td>
+                    <td className="py-2 pr-3 font-mono break-all text-lichen">{a ?? shortAddress(u.script, 10, 6)}</td>
                     <td className="py-2">
                       <ExplorerLinks links={[...txLinks(txid), ...(a ? addressLinks(a) : [])]} />
                     </td>
@@ -244,7 +244,7 @@ function UtxoSection({ v, api }: { v: ReservesView; api: ApiResult<ReservesRespo
         }}
       >
         <p className="text-sm font-medium text-bone">{r.pasteTitle}</p>
-        <p className="text-xs text-ash">{r.pasteHelp}</p>
+        <p className="text-xs text-lichen">{r.pasteHelp}</p>
         <label htmlFor="utxo-paste" className="sr-only">
           {r.pasteLabel}
         </label>
@@ -285,7 +285,7 @@ function Inclusion({ list, root }: { list: PublishedUtxo[] | null; root: string 
   };
   return (
     <form
-      className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-2 rounded-field bg-stone p-4"
+      className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-2 rounded-field bg-peat p-4"
       onSubmit={(e) => {
         e.preventDefault();
         run();
@@ -293,7 +293,7 @@ function Inclusion({ list, root }: { list: PublishedUtxo[] | null; root: string 
       data-testid="inclusion"
     >
       <p className="text-sm font-medium text-bone">{r.inclusionTitle}</p>
-      <p className="text-xs text-ash">{r.inclusionHelp}</p>
+      <p className="text-xs text-lichen">{r.inclusionHelp}</p>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-2 sm:grid-cols-[minmax(0,1fr)_8rem_12rem]">
         <input aria-label={r.txid} placeholder={r.txid} value={txid} onChange={(e) => setTxid(e.target.value)} spellCheck={false} autoComplete="off" className={inputClass} data-testid="inclusion-txid" />
         <input aria-label={r.vout} placeholder={r.vout} inputMode="numeric" value={vout} onChange={(e) => setVout(e.target.value)} className={inputClass} data-testid="inclusion-vout" />
@@ -307,15 +307,15 @@ function Inclusion({ list, root }: { list: PublishedUtxo[] | null; root: string 
       {result && (
         <div className="text-sm" role="status" data-testid="inclusion-result" data-status={typeof result === "string" ? result : result.status === "included" ? (result.provesAgainstChain ? "included" : "included-not-chain") : result.status}>
           {result === "no-list" ? (
-            <p className="text-ash">{r.inclusionNoList}</p>
+            <p className="text-lichen">{r.inclusionNoList}</p>
           ) : result === "invalid" ? (
             <p className="text-ember">{r.inclusionInvalid}</p>
           ) : result.status === "included" ? (
             <>
               <p className={result.provesAgainstChain ? "text-rise" : "text-ember"}>{result.provesAgainstChain ? r.inclusion.included : r.inclusion.includedNotChain}</p>
-              <p className="mt-2 text-xs text-ash">{r.leaf}</p>
+              <p className="mt-2 text-xs text-lichen">{r.leaf}</p>
               <p className="font-mono text-xs break-all text-bone">{result.leaf}</p>
-              <p className="mt-2 text-xs text-ash">{r.path(result.steps.length)}</p>
+              <p className="mt-2 text-xs text-lichen">{r.path(result.steps.length)}</p>
               <ol className="font-mono text-xs break-all text-bone">
                 {result.steps.map((s, i) => (
                   <li key={i}>
@@ -344,10 +344,10 @@ function History({ v }: { v: ReservesView }) {
       <h2 id="history-title" className="font-display text-2xl text-bone">
         {r.historyTitle}
       </h2>
-      <p className="mt-1 text-xs text-ash">{r.historyNote}</p>
+      <p className="mt-1 text-xs text-lichen">{r.historyNote}</p>
       {v.logsTruncated && <p className="mt-1 text-xs text-lamp">{bridgeCopy.tracker.logsTruncated}</p>}
       {h.length === 0 ? (
-        <p className="mt-3 text-sm text-ash">{r.historyEmpty}</p>
+        <p className="mt-3 text-sm text-lichen">{r.historyEmpty}</p>
       ) : (
         <>
           <svg viewBox={`0 0 ${W} ${H}`} className="mt-4 h-36 w-full" role="img" aria-label={r.historyChart(h.length)} preserveAspectRatio="none">
@@ -359,7 +359,7 @@ function History({ v }: { v: ReservesView }) {
           </svg>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[32rem] text-left text-xs">
-              <thead className="text-ash">
+              <thead className="text-lichen">
                 <tr>
                   <th className="py-2 pr-3 font-normal">{r.historyCols.id}</th>
                   <th className="py-2 pr-3 font-normal">{r.historyCols.height}</th>
@@ -374,7 +374,7 @@ function History({ v }: { v: ReservesView }) {
                     <td className="py-2 pr-3 text-bone tnum">{String(a.id)}</td>
                     <td className="py-2 pr-3 text-bone tnum">{formatInteger(a.btcHeight)}</td>
                     <td className="py-2 pr-3 text-bone tnum">{formatSats(a.totalSats)}</td>
-                    <td className="py-2 pr-3 font-mono text-ash">{shortAddress(a.utxoSetRoot, 10, 6)}</td>
+                    <td className="py-2 pr-3 font-mono text-lichen">{shortAddress(a.utxoSetRoot, 10, 6)}</td>
                     <td className="py-2">
                       <ChainTxLink hash={a.tx} />
                     </td>
@@ -396,36 +396,36 @@ function CustodyCard() {
         {r.custodyTitle}
       </h2>
       {custody.status === "absent" ? (
-        <p className="mt-3 text-sm text-ash">{r.custodyAbsent}</p>
+        <p className="mt-3 text-sm text-lichen">{r.custodyAbsent}</p>
       ) : custody.status === "invalid" ? (
         <Callout tone="danger" className="mt-3">
           {r.custodyInvalid(custody.error)}
         </Callout>
       ) : (
         <>
-          <p className="mt-1 text-sm text-ash">{r.custodyNote}</p>
+          <p className="mt-1 text-sm text-lichen">{r.custodyNote}</p>
           <ul className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-2">
             {custody.custody.keys.map((k, i) => (
-              <li key={k.xpub} className="rounded-field bg-stone px-3.5 py-2.5 text-xs">
+              <li key={k.xpub} className="rounded-field bg-peat px-3.5 py-2.5 text-xs">
                 <p className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-bone">{r.key(i + 1)}</span>
                   <span className="font-mono text-bone" data-testid="custody-fingerprint">
                     {r.fingerprint} {k.fingerprint}
                   </span>
                 </p>
-                <p className="mt-1 font-mono break-all text-ash">{k.xpub}</p>
-                <p className="mt-1 text-ash">
+                <p className="mt-1 font-mono break-all text-lichen">{k.xpub}</p>
+                <p className="mt-1 text-lichen">
                   {r.role}: {k.role ?? r.roleUnpublished}
                 </p>
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-xs text-ash">{r.descriptor}</p>
+          <p className="mt-4 text-xs text-lichen">{r.descriptor}</p>
           <p className="font-mono text-xs break-all text-bone" data-testid="custody-descriptor">
             {custody.custody.descriptor}
           </p>
           {custody.custody.sourceUrl && (
-            <p className="mt-2 text-xs text-ash">
+            <p className="mt-2 text-xs text-lichen">
               {r.source}:{" "}
               <a href={custody.custody.sourceUrl} target="_blank" rel="noreferrer noopener" className="break-all text-bone underline decoration-gild underline-offset-2">
                 {custody.custody.sourceUrl}
@@ -445,17 +445,17 @@ function Scripts({ v }: { v: ReservesView }) {
       <h2 id="scripts-title" className="font-display text-2xl text-bone">
         {r.scriptsTitle}
       </h2>
-      <p className="mt-1 text-sm text-ash">{r.scriptsNote}</p>
+      <p className="mt-1 text-sm text-lichen">{r.scriptsNote}</p>
       {v.scripts.length === 0 ? (
-        <p className="mt-3 text-sm text-ash">{r.scriptsEmpty}</p>
+        <p className="mt-3 text-sm text-lichen">{r.scriptsEmpty}</p>
       ) : (
         <ul className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-2">
           {v.scripts.map((s) => {
             const a = scriptAddress(s.script);
             return (
-              <li key={s.scriptKeccak} className="rounded-field bg-stone px-3.5 py-2.5 text-xs">
+              <li key={s.scriptKeccak} className="rounded-field bg-peat px-3.5 py-2.5 text-xs">
                 <p className="font-mono break-all text-bone">{a ?? s.script}</p>
-                <p className="mt-1 font-mono break-all text-ash">{s.descriptor}</p>
+                <p className="mt-1 font-mono break-all text-lichen">{s.descriptor}</p>
                 <div className="mt-1 flex flex-wrap gap-3">
                   <ChainTxLink hash={s.tx} />
                   {a && <ExplorerLinks links={addressLinks(a)} />}

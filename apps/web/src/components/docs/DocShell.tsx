@@ -27,7 +27,7 @@ export function DocShell({
     <div className="mx-auto grid max-w-[1280px] gap-10 px-4 pt-10 pb-8 md:px-8 lg:grid-cols-[240px_minmax(0,1fr)] lg:pt-16">
       <aside className="hidden lg:block">
         <nav aria-label={section} className="sticky top-24">
-          <Link href={base} className="type-label mb-4 block text-ash hover:text-bone">
+          <Link href={base} className="type-label mb-4 block text-lichen hover:text-bone">
             {section}
           </Link>
           <ul className="flex flex-col gap-0.5">
@@ -37,11 +37,12 @@ export function DocShell({
                   href={`${base}/${e.slug}`}
                   aria-current={e.slug === current.slug ? "page" : undefined}
                   className={cx(
-                    "block rounded-field px-3 py-1.5 text-[0.92rem] transition-colors",
-                    e.slug === current.slug ? "bg-gild font-semibold text-on-accent" : "font-medium text-ash hover:bg-bone/[0.06] hover:text-bone",
+                    "relative block rounded-control py-1.5 pr-3 pl-5 text-[0.92rem] transition-colors duration-150",
+                    e.slug === current.slug ? "bg-peat font-semibold text-bone" : "font-medium text-lichen hover:text-bone",
                   )}
                 >
-                  {e.title}
+                  {e.slug === current.slug && <span className="absolute top-[0.85em] left-2 size-1.5 bg-gild" aria-hidden />}
+                  <span className={cx(e.slug !== current.slug && "u-draw")}>{e.title}</span>
                 </Link>
               </li>
             ))}
@@ -49,7 +50,7 @@ export function DocShell({
         </nav>
       </aside>
       <article className="min-w-0 max-w-[46rem]">
-        <nav aria-label={section} className="mb-6 text-sm text-ash lg:hidden">
+        <nav aria-label={section} className="mb-6 text-sm text-lichen lg:hidden">
           <Link href={base} className="inline-flex min-h-11 items-center underline underline-offset-4">
             {section}
           </Link>
@@ -59,14 +60,14 @@ export function DocShell({
             {notLive && <Badge tone="lamp">{copy.docs.notLive(current.stage)}</Badge>}
           </div>
           <h1 className="type-display text-[3rem] text-bone md:text-[4.25rem]">{current.title}</h1>
-          <p className="mt-5 text-lg text-ash">{current.summary}</p>
+          <p className="mt-5 text-lg text-lichen">{current.summary}</p>
         </header>
         <div className="prose-hold">{children}</div>
-        <p className="mt-12 text-xs text-ash">{copy.docs.citeNote}</p>
+        <p className="mt-12 text-xs text-lichen">{copy.docs.citeNote}</p>
         <nav className="mt-8 grid gap-3 border-t border-seam pt-6 sm:grid-cols-2" aria-label={`${copy.docs.previous} / ${copy.docs.next}`}>
           {prev ? (
             <Link href={`${base}/${prev.slug}`} className="card block p-5">
-              <span className="text-xs text-ash">{copy.docs.previous}</span>
+              <span className="text-xs text-lichen">{copy.docs.previous}</span>
               <span className="mt-1 block font-semibold text-bone">{prev.title}</span>
             </Link>
           ) : (
@@ -74,7 +75,7 @@ export function DocShell({
           )}
           {next && (
             <Link href={`${base}/${next.slug}`} className="card block p-5 text-right">
-              <span className="text-xs text-ash">{copy.docs.next}</span>
+              <span className="text-xs text-lichen">{copy.docs.next}</span>
               <span className="mt-1 block font-semibold text-bone">{next.title}</span>
             </Link>
           )}
@@ -88,7 +89,7 @@ export function DocIndex({ base, title, lead, entries, stage }: { base: string; 
   return (
     <div className="mx-auto max-w-[1280px] px-4 pt-10 pb-8 md:px-8 md:pt-16">
       <h1 className="type-display text-[3.25rem] text-bone md:text-[5rem]">{title}</h1>
-      <p className="mt-5 max-w-2xl text-lg text-ash">{lead}</p>
+      <p className="mt-5 max-w-2xl text-lg text-lichen">{lead}</p>
       <ul className="mt-10 border-b border-seam md:mt-14">
         {entries.map((e) => (
           <li key={e.slug} className="border-t border-seam">
@@ -96,9 +97,9 @@ export function DocIndex({ base, title, lead, entries, stage }: { base: string; 
               href={`${base}/${e.slug}`}
               className="group grid min-w-0 gap-1.5 py-5 transition-colors hover:bg-gild md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)_auto] md:items-baseline md:gap-8 md:px-4"
             >
-              <span className="min-w-0 font-display text-[1.75rem] leading-tight break-words text-bone group-hover:text-on-accent">{e.title}</span>
-              <span className="text-ash group-hover:text-on-accent">{e.summary}</span>
-              <span className="md:justify-self-end">{e.stage > stage && <Badge className="group-hover:border-on-accent/50 group-hover:text-on-accent">{copy.badges.notLive}</Badge>}</span>
+              <span className="min-w-0 font-display text-[1.75rem] leading-tight break-words text-bone group-hover:text-ink">{e.title}</span>
+              <span className="text-lichen group-hover:text-ink">{e.summary}</span>
+              <span className="md:justify-self-end">{e.stage > stage && <Badge className="group-hover:border-ink/50 group-hover:text-ink">{copy.badges.notLive}</Badge>}</span>
             </Link>
           </li>
         ))}

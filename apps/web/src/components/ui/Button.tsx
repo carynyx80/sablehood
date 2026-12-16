@@ -1,63 +1,57 @@
 "use client";
 
 import Link from "next/link";
-import { motion, type HTMLMotionProps } from "motion/react";
-import { forwardRef, type ReactNode } from "react";
+import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { cx } from "./cx";
 
-type Variant = "primary" | "secondary" | "ghost" | "danger";
+type Variant = "primary" | "solid" | "secondary" | "ghost" | "danger" | "ink" | "ink-outline";
 type Size = "sm" | "md" | "lg";
 
+// primary: the lime action, one per screen (DESIGN.md: lime is the page's primary action, nothing else).
+// solid: bone fill, ink text, for the main action where lime is already spent (the home hero, beside a lime field).
+// secondary: a 1 px rule outline. ghost: text only. danger: ember fill for an irreversible step.
+// ink and ink-outline: on a lime field (ink on gild).
 const variants: Record<Variant, string> = {
-  primary:
-    "bg-gild text-on-accent shadow-glow disabled:bg-bone/10 disabled:text-ash disabled:opacity-100 hover:bg-gild-light active:bg-gild-deep hover:shadow-[0_0_0_1px_var(--color-gild),0_14px_40px_-10px_var(--color-gild)]",
-  secondary: "bg-bone/[0.035] text-bone border border-seam shadow-soft hover:border-gild/50 hover:bg-gild/[0.06] hover:text-gild",
-  ghost: "text-bone hover:bg-bone/5 hover:text-gild",
-  danger: "bg-ember text-on-accent shadow-[0_10px_28px_-12px_var(--color-ember)] hover:bg-ember/90",
+  primary: "bg-gild text-ink hover:bg-bone disabled:bg-peat disabled:text-lichen",
+  solid: "bg-bone text-ink hover:bg-lichen disabled:bg-peat disabled:text-lichen",
+  secondary: "border border-rule text-bone hover:border-bone hover:bg-peat disabled:text-lichen",
+  ghost: "text-bone hover:bg-peat disabled:text-lichen",
+  danger: "bg-ember text-ink hover:bg-bone disabled:bg-peat disabled:text-lichen",
+  ink: "bg-ink text-gild hover:bg-moss",
+  "ink-outline": "border border-ink text-ink hover:bg-ink hover:text-gild",
 };
 const sizes: Record<Size, string> = {
-  sm: "h-11 sm:h-9 px-3.5 text-sm rounded-full gap-1.5",
-  md: "h-11 px-5 text-[0.95rem] rounded-full gap-2",
-  lg: "h-13 px-7 text-base rounded-full gap-2.5",
+  sm: "h-11 sm:h-9 px-3.5 text-[0.875rem] gap-1.5",
+  md: "h-11 px-5 text-[0.9375rem] gap-2",
+  lg: "h-14 px-7 text-[1.0625rem] gap-2.5",
 };
 
+// Feedback (DESIGN.md section 7): colour swap 150 ms in, 120 ms out; press moves the button down 1 px for 90 ms.
+// No lift, no scale, no spring. A disabled button does not press.
+const base =
+  "inline-flex select-none items-center justify-center rounded-control font-semibold whitespace-nowrap " +
+  "transition-[color,background-color,border-color,transform] duration-[120ms] ease-out hover:duration-150 " +
+  "active:translate-y-px active:duration-[90ms] disabled:cursor-not-allowed disabled:active:translate-y-0";
+
 export const buttonClass = (variant: Variant = "secondary", size: Size = "md", extra?: string) =>
-  cx(
-    "inline-flex select-none items-center justify-center font-semibold tracking-[-0.01em] whitespace-nowrap transition-[background-color,border-color,box-shadow,color] duration-200 disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none",
-    variants[variant],
-    sizes[size],
-    extra,
-  );
+  cx(base, variants[variant], sizes[size], extra);
 
-const press = { scale: 0.965 };
-const spring = { type: "spring", stiffness: 520, damping: 30, mass: 0.6 } as const;
-
-export interface ButtonProps extends Omit<HTMLMotionProps<"button">, "children"> {
+export interface ButtonProps extends ComponentPropsWithoutRef<"button"> {
   variant?: Variant;
   size?: Size;
   children?: ReactNode;
 }
 
-/** Button with a spring press. */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   { variant = "secondary", size = "md", className, children, type = "button", ...rest },
   ref,
 ) {
   return (
-    <motion.button
-      ref={ref}
-      type={type}
-      whileTap={rest.disabled ? undefined : press}
-      transition={spring}
-      className={buttonClass(variant, size, className)}
-      {...rest}
-    >
+    <button ref={ref} type={type} className={buttonClass(variant, size, className)} {...rest}>
       {children}
-    </motion.button>
+    </button>
   );
 });
-
-const MotionLink = motion.create(Link);
 
 export function LinkButton({
   href,
@@ -67,12 +61,12 @@ export function LinkButton({
   children,
   ...rest
 }: { href: string; variant?: Variant; size?: Size; className?: string; children: ReactNode } & Omit<
-  HTMLMotionProps<"a">,
+  ComponentPropsWithoutRef<"a">,
   "href" | "children"
 >) {
   return (
-    <MotionLink href={href} whileTap={press} transition={spring} className={buttonClass(variant, size, className)} {...rest}>
+    <Link href={href} className={buttonClass(variant, size, className)} {...rest}>
       {children}
-    </MotionLink>
+    </Link>
   );
 }

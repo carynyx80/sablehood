@@ -1,17 +1,30 @@
 import type { ReactNode } from "react";
 
-export function PageHeader({ eyebrow, title, lead, aside }: { eyebrow?: string; title: string; lead?: ReactNode; aside?: ReactNode }) {
+/**
+ * Operate page header (DESIGN.md section 5): title (40 px, 30 on phones), one plain lead of at most 60ch, then the
+ * provenance stub (contract and address, or a block range) in machine type. Short, so work starts above the fold.
+ * `eyebrow` is kept for existing callers and renders as a quiet line under the lead, never above the title.
+ */
+export function PageHeader({
+  eyebrow,
+  title,
+  lead,
+  stub,
+  aside,
+}: {
+  eyebrow?: string;
+  title: string;
+  lead?: ReactNode;
+  stub?: ReactNode;
+  aside?: ReactNode;
+}) {
   return (
-    <header className="mb-8 flex flex-col gap-5 md:mb-12 md:flex-row md:items-end md:justify-between">
-      <div className="max-w-2xl">
-        {eyebrow && (
-          <p className="eyebrow mb-4 inline-flex items-center gap-2.5">
-            <span className="size-1.5 bg-gild shadow-[0_0_10px_var(--color-gild)]" aria-hidden />
-            {eyebrow}
-          </p>
-        )}
-        <h1 className="font-display text-[2.4rem] leading-[1] text-bone md:text-[3.6rem]">{title}</h1>
-        {lead && <p className="mt-4 max-w-xl text-[1.04rem] leading-relaxed text-ash">{lead}</p>}
+    <header className="mb-8 flex flex-col gap-5 md:mb-10 md:flex-row md:items-end md:justify-between">
+      <div className="min-w-0 max-w-3xl">
+        <h1 className="type-title text-bone">{title}</h1>
+        {lead && <p className="type-body mt-3 max-w-[60ch] text-lichen">{lead}</p>}
+        {eyebrow && <p className="type-small mt-2 text-lichen">{eyebrow}</p>}
+        {stub && <div className="type-machine mt-3 text-lichen">{stub}</div>}
       </div>
       {aside && <div className="shrink-0">{aside}</div>}
     </header>

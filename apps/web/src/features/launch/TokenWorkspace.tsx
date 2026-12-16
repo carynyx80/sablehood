@@ -12,7 +12,7 @@ import { Callout } from "@/components/ui/Callout";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { cx } from "@/components/ui/cx";
-import { Field, ReadStatus, Stat } from "@/features/trade/parts";
+import { Field, ReadStatus, Stat, Stats } from "@/features/trade/parts";
 import { explorerAddressUrl } from "@/lib/chains";
 import type { Deployment } from "@/lib/deployments";
 import { parseUnits, shortAddress } from "@/lib/format";
@@ -36,7 +36,7 @@ export function TokenWorkspace({ deployment, token }: { deployment: Deployment |
   const valid = isAddress(token);
   return (
     <div className="flex flex-col gap-8" data-testid="token-workspace">
-      <Link href="/launch" className="text-sm text-ash underline underline-offset-2 hover:text-bone">
+      <Link href="/launch" className="text-sm text-lichen underline underline-offset-2 hover:text-bone">
         {c.token.back}
       </Link>
       {!avail.ok ? <Unavailable a={avail} /> : !valid ? <NotListed /> : <TokenLive a={avail} token={token as Address} />}
@@ -47,8 +47,8 @@ export function TokenWorkspace({ deployment, token }: { deployment: Deployment |
 function NotListed() {
   return (
     <section className="card flex flex-col gap-2 p-5 md:p-6" data-testid="token-not-listed">
-      <h2 className="font-display text-2xl text-bone">{c.token.notListed}</h2>
-      <p className="text-ash">{c.token.notListedBody}</p>
+      <h2 className="type-h2 text-bone">{c.token.notListed}</h2>
+      <p className="type-body text-lichen">{c.token.notListedBody}</p>
     </section>
   );
 }
@@ -68,34 +68,34 @@ function TokenLive({ a, token }: { a: Live; token: Address }) {
   return (
     <>
       <ReadStatus r={snap.data} testId="token-read" />
-      <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
-        <section className="card flex flex-col gap-6 p-5 md:p-6" aria-labelledby="token-title">
+      <div className="grid items-start gap-6 lg:grid-cols-12 [&>*]:min-w-0">
+        <section className="card flex flex-col gap-6 p-5 md:p-6 lg:col-span-7" aria-labelledby="token-title">
           <div className="flex items-start gap-4">
             <Monogram symbol={card.symbol} size="lg" />
             <div className="min-w-0 flex-1">
-              <h2 id="token-title" className="font-display text-3xl text-bone">
+              <h2 id="token-title" className="type-h2 text-bone">
                 {card.name}
               </h2>
-              <p className="font-mono text-sm text-ash">{card.symbol}</p>
+              <p className="type-label text-lichen">{card.symbol}</p>
             </div>
             <PhaseBadge phase={card.phase} />
           </div>
-          {v.description && <p className="whitespace-pre-line leading-relaxed text-ash">{v.description}</p>}
+          {v.description && <p className="type-body max-w-[68ch] whitespace-pre-line text-lichen">{v.description}</p>}
 
           <div className="flex flex-col gap-2">
             <div className="flex flex-wrap justify-between gap-2 text-sm">
-              <span className="text-ash">{c.token.progress}</span>
-              <span className="font-mono text-bone tnum" data-testid="token-progress">
+              <span className="type-label text-lichen">{c.token.progress}</span>
+              <span className="type-figure text-bone" data-testid="token-progress">
                 {pct(cv.progressBps)}
               </span>
             </div>
             <ProgressBar bps={cv.progressBps} label={c.token.progress} testId="token-progress-bar" />
-            <p className="font-mono text-xs text-ash tnum" data-testid="token-raised">
+            <p className="text-xs text-lichen tnum" data-testid="token-raised">
               {c.token.raised} {amount(cv.realQuoteReserve, q, q.decimals)} {c.token.of} {amount(cv.graduationThreshold, q, q.decimals)}
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+          <Stats>
             <Stat label={c.token.price} value={price(card.priceX18, q)} sub={c.token.priceNote} testId="token-price" />
             <Stat label={c.terms.pairAsset} value={q.symbol} sub={c.terms.pairDecimals(q.decimals)} />
             <Stat label={c.token.sold} value={tokens(cv.launchSupply - cv.reservedTokens - cv.sellableTokens, card.decimals, undefined, 0)} />
@@ -103,7 +103,7 @@ function TokenLive({ a, token }: { a: Live; token: Address }) {
             <Stat label={c.token.fee} value={pct(cv.feeBps)} />
             <Stat label={c.token.creatorTax} value={pct(cv.creatorTaxBps)} />
             <Stat label={c.token.launchedAt} value={new Date(Number(cv.launchedAt) * 1000).toISOString().slice(0, 16).replace("T", " ") + " UTC"} />
-          </div>
+          </Stats>
 
           <AddressRow label={c.token.creator} value={card.creator} />
           <AddressRow label={c.token.contract} value={token} />
@@ -111,19 +111,19 @@ function TokenLive({ a, token }: { a: Live; token: Address }) {
 
           <div className="flex flex-wrap gap-3">
             {ponsUrl && (
-              <a href={ponsUrl} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1.5 text-gild underline underline-offset-2" data-testid="token-pons-link">
+              <a href={ponsUrl} target="_blank" rel="noreferrer noopener" className="u-draw inline-flex min-h-11 items-center gap-1.5 font-medium text-bone sm:min-h-0" data-testid="token-pons-link">
                 {c.token.viewOnPons} <IconExternal width={14} height={14} />
               </a>
             )}
-            <a href={explorerAddressUrl(token)} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1.5 text-ash underline underline-offset-2 hover:text-bone">
+            <a href={explorerAddressUrl(token)} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1.5 text-lichen underline underline-offset-2 hover:text-bone">
               {c.token.explorer} <IconExternal width={14} height={14} />
             </a>
           </div>
           <Socials v={v} />
         </section>
 
-        <section className="card flex flex-col gap-5 p-5 md:p-6" aria-labelledby="trade-title">
-          <h2 id="trade-title" className="font-display text-2xl text-bone">
+        <section className="card flex flex-col gap-5 p-5 md:p-6 lg:col-span-5" aria-labelledby="trade-title">
+          <h2 id="trade-title" className="type-h3 text-bone">
             {c.trade.title}
           </h2>
           {card.phase === 2 ? (
@@ -133,8 +133,8 @@ function TokenLive({ a, token }: { a: Live; token: Address }) {
           ) : card.phase === 3 ? (
             <Callout tone="warn">{c.token.rescued}</Callout>
           ) : !address ? (
-            <div className="flex flex-col items-start gap-3">
-              <p className="text-ash">{c.trade.connect}</p>
+            <div className="flex flex-col items-start gap-4">
+              <p className="type-body text-lichen">{c.trade.connect}</p>
               <WalletButton />
             </div>
           ) : v.account && v.curveAddress ? (
@@ -151,9 +151,9 @@ function TokenLive({ a, token }: { a: Live; token: Address }) {
 function AddressRow({ label, value }: { label: string; value: Address }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <span className="text-xs text-ash">{label}</span>
+      <span className="type-label text-lichen">{label}</span>
       <span className="flex items-center gap-2">
-        <a href={explorerAddressUrl(value)} target="_blank" rel="noreferrer noopener" className="font-mono text-sm text-bone underline decoration-seam underline-offset-2">
+        <a href={explorerAddressUrl(value)} target="_blank" rel="noreferrer noopener" className="type-machine u-draw text-bone">
           {shortAddress(value)}
         </a>
         <CopyButton value={value} />
@@ -169,7 +169,7 @@ function Socials({ v }: { v: TokenView }) {
   if (entries.length === 0) return null;
   return (
     <div>
-      <p className="text-xs text-ash">{c.token.links}</p>
+      <p className="text-xs text-lichen">{c.token.links}</p>
       <ul className="mt-1 flex flex-col gap-1">
         {entries.map(([k, url]) => (
           <li key={k}>
@@ -241,7 +241,7 @@ function TradePanel({ v, curve, token, owner, signOk }: { v: TokenView; curve: A
 
   return (
     <div className="flex flex-col gap-4" data-testid="token-trade">
-      <div role="tablist" className="grid grid-cols-2 gap-1 rounded-xl border border-transparent bg-stone/70 p-1">
+      <div role="tablist" className="grid grid-cols-2 gap-1 rounded-field bg-peat p-1">
         {(["buy", "sell"] as const).map((s) => (
           <button
             key={s}
@@ -252,7 +252,7 @@ function TradePanel({ v, curve, token, owner, signOk }: { v: TokenView; curve: A
               setSide(s);
               setAmountIn("");
             }}
-            className={cx("h-10 rounded-lg text-sm font-medium transition-colors", side === s ? "bg-pelt text-bone" : "text-ash hover:text-bone")}
+            className={cx("h-10 rounded-control text-sm font-medium transition-colors", side === s ? "bg-moss text-bone" : "text-lichen hover:text-bone")}
             data-testid={`trade-${s}`}
           >
             {s === "buy" ? c.trade.buy : c.trade.sell}
@@ -273,27 +273,27 @@ function TradePanel({ v, curve, token, owner, signOk }: { v: TokenView; curve: A
       />
       <Field id="trade-tol" label={c.trade.slippage} help={c.trade.slippageHelp} value={tolPct} onChange={setTolPct} inputMode="decimal" suffix="%" />
       {side === "buy" && acct.snipeBps > 0n && <Callout tone="warn">{c.trade.snipe(pct(acct.snipeBps))}</Callout>}
-      {side === "buy" && needsApproval && <p className="text-xs text-ash">{c.trade.approveFirst(q.symbol)}</p>}
-      <div className="rounded-xl border border-seam p-4" data-testid="trade-quote">
+      {side === "buy" && needsApproval && <p className="text-xs text-lichen">{c.trade.approveFirst(q.symbol)}</p>}
+      <div className="border-y border-seam" data-testid="trade-quote">
         {buyQ && tol !== null ? (
-          <div className="grid grid-cols-2 gap-3">
+          <Stats>
             <Stat label={c.trade.estimate} value={tokens(buyQ.tokensOut, card.decimals, card.symbol, 2)} />
             <Stat label={c.trade.receive} value={tokens(withTolerance(buyQ.tokensOut, BigInt(tolOk ? tol : 0)), card.decimals, card.symbol, 2)} />
             <Stat label={c.trade.fees} value={amount(buyQ.fees, q, q.decimals)} />
             {buyQ.refund > 0n && <Stat label={c.trade.refund} value={amount(buyQ.refund, q, q.decimals)} tone="lamp" />}
-          </div>
+          </Stats>
         ) : sellQ && tol !== null ? (
-          <div className="grid grid-cols-2 gap-3">
+          <Stats>
             <Stat label={c.trade.estimate} value={amount(sellQ.quoteOut, q, q.decimals)} />
             <Stat label={c.trade.receive} value={amount(withTolerance(sellQ.quoteOut, BigInt(tolOk ? tol : 0)), q, q.decimals)} />
             <Stat label={c.trade.fees} value={amount(sellQ.fees, q, q.decimals)} />
-          </div>
+          </Stats>
         ) : (
-          <p className="text-sm text-ash">{c.trade.noQuote}</p>
+          <p className="type-small py-2.5 text-lichen">{c.trade.noQuote}</p>
         )}
       </div>
       {overBalance && <p className="text-sm text-ember">{c.form.errors.balance}</p>}
-      {!signOk && <p className="text-xs text-ash">{perpsCopy.reads.signingOff}</p>}
+      {!signOk && <p className="text-xs text-lichen">{perpsCopy.reads.signingOff}</p>}
       <Button variant="primary" size="lg" disabled={!can} onClick={() => void submit()} data-testid="trade-submit">
         {busy ?? (needsApproval ? c.tx.approve(side === "buy" ? q.symbol : card.symbol) : side === "buy" ? c.trade.buy : c.trade.sell)}
       </Button>

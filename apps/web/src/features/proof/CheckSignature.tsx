@@ -35,12 +35,12 @@ export function ExplanationView({ x }: { x: Explanation }) {
       )}
       {x.digits.length > 0 && (
         <div>
-          <p className="text-sm text-ash">{p.digitsTitle}</p>
+          <p className="text-sm text-lichen">{p.digitsTitle}</p>
           <p className="mt-1 break-all font-mono text-xs leading-relaxed text-bone">
             {x.digits.slice(0, 64).map((d) => d.toString(16)).join("")}
-            <span className="text-gild"> · {x.digits.slice(64).map((d) => d.toString(16)).join("")}</span>
+            <span className="text-lichen"> {x.digits.slice(64).map((d) => d.toString(16)).join("")}</span>
           </p>
-          <p className="mt-1 text-xs text-ash">{p.checksum(x.checksum)}</p>
+          <p className="mt-1 text-xs text-lichen">{p.checksum(x.checksum)}</p>
         </div>
       )}
       {x.pubSeed && (
@@ -57,15 +57,15 @@ export function ExplanationView({ x }: { x: Explanation }) {
       )}
       {x.path.length > 0 && (
         <div>
-          <p className="text-sm text-ash">{p.path}</p>
+          <p className="text-sm text-lichen">{p.path}</p>
           <ol className="mt-2 flex flex-col gap-2">
             {x.path.map((s) => (
-              <li key={s.height} className="rounded-xl border border-transparent bg-stone/70 px-3 py-2">
-                <p className="flex flex-wrap justify-between gap-2 text-xs text-ash">
+              <li key={s.height} className="rounded-field bg-peat px-3 py-2">
+                <p className="flex flex-wrap justify-between gap-2 text-xs text-lichen">
                   <span>{p.level(s.height)}</span>
                   <span>{p.side[s.side]}</span>
                 </p>
-                <p className="mt-1 break-all font-mono text-[0.72rem] text-ash">
+                <p className="mt-1 break-all font-mono text-[0.72rem] text-lichen">
                   {p.sibling} {s.sibling}
                 </p>
                 <p className="break-all font-mono text-[0.72rem] text-bone">{s.node}</p>
@@ -142,13 +142,13 @@ export function CheckSignaturePanel({
         <Field label={p.root} value={f.root} onChange={set("root")} data-testid="check-root" />
         <Field label={p.leaf} inputMode="numeric" value={f.leaf} onChange={set("leaf")} data-testid="check-leaf" />
         <AreaField label={p.sig} value={f.sig} onChange={set("sig")} rows={4} data-testid="check-sig" />
-        <Button type="submit" variant="primary" className="justify-self-start" data-testid="check-submit">
+        <Button type="submit" variant="secondary" className="justify-self-start" data-testid="check-submit">
           {p.check}
         </Button>
       </form>
       {x && <ExplanationView x={x} />}
       {onChain !== undefined && (
-        <p className="mt-3 text-sm text-ash" data-testid="check-onchain">
+        <p className="mt-3 text-sm text-lichen" data-testid="check-onchain">
           {p.onChain}: {onChain === null ? <Badge>{p.unavailable}</Badge> : <Badge tone={onChain ? "rise" : "ember"}>{onChain ? p.valid : p.invalid}</Badge>}
         </p>
       )}

@@ -63,8 +63,8 @@ export function KeyMeter({
         aria-label={summary}
         className="block h-auto w-full"
       >
-        <path d={paths.free} fill="var(--color-gild)" opacity="0.16" />
-        <path d={paths.burned} fill="var(--color-ember)" opacity="0.9" />
+        <path d={paths.free} fill="var(--color-seam)" />
+        <path d={paths.burned} fill="var(--color-ember)" />
         {recent != null && recent >= 0 && recent < total && (
           <motion.rect
             key={recent}
@@ -73,13 +73,13 @@ export function KeyMeter({
             width={cell}
             height={cell}
             initial={{ fill: "var(--color-gild)", scale: 1.8, opacity: 0 }}
-            animate={{ fill: used.has(recent) ? "var(--color-ember)" : "var(--color-gild)", scale: 1, opacity: used.has(recent) ? 1 : 0.16 }}
+            animate={{ fill: used.has(recent) ? "var(--color-ember)" : "var(--color-seam)", scale: 1, opacity: 1 }}
             transition={{ type: "spring", stiffness: 300, damping: 18 }}
             style={{ transformBox: "fill-box", transformOrigin: "center" }}
           />
         )}
       </svg>
-      <figcaption className="mt-2 flex justify-between font-mono text-[0.7rem] text-ash tnum">
+      <figcaption className="mt-2 flex justify-between text-[0.8125rem] text-lichen tnum">
         <span>{summary}</span>
         <span>{copy.components.keyMeterRemaining(total - count)}</span>
       </figcaption>

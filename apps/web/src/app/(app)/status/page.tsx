@@ -14,6 +14,7 @@ import { requireGate } from "@/lib/stage";
 export const metadata = pageMeta("status", "/status");
 
 interface Row {
+  group: string;
   item: string;
   value: string;
   src: Pick<Sourced<unknown>, "verified" | "sourceUrl" | "asOf" | "vItem"> | null;
@@ -23,23 +24,24 @@ function configRows(): Row[] {
   const R = copy.status.rows;
   const rows: Row[] = [];
   for (const c of Object.values(CHAINS)) {
-    rows.push({ item: `${c.name} · ${R.chainId}`, value: String(c.id), src: c.publicRpc });
-    rows.push({ item: `${c.name} · ${R.rpc}`, value: c.publicRpc.value, src: c.publicRpc });
-    rows.push({ item: `${c.name} · ${R.explorer}`, value: c.explorer.value, src: c.explorer });
+    rows.push({ group: c.name, item: R.chainId, value: String(c.id), src: c.publicRpc });
+    rows.push({ group: c.name, item: R.rpc, value: c.publicRpc.value, src: c.publicRpc });
+    rows.push({ group: c.name, item: R.explorer, value: c.explorer.value, src: c.explorer });
   }
   for (const [id, list] of Object.entries(TOKENS))
-    for (const t of list) rows.push({ item: `${CHAINS[Number(id)]?.name ?? id} · ${t.symbol}`, value: shortAddress(t.address.value), src: t.address });
+    for (const t of list) rows.push({ group: CHAINS[Number(id)]?.name ?? id, item: t.symbol, value: shortAddress(t.address.value), src: t.address });
   for (const [id, list] of Object.entries(MARKETS))
     for (const m of list)
       rows.push({
-        item: `${CHAINS[Number(id)]?.name ?? id} · ${R.feed(m.id)}`,
+        group: CHAINS[Number(id)]?.name ?? id,
+        item: R.feed(m.id),
         value: m.primaryFeed ? shortAddress(m.primaryFeed.value) : "—",
         src: m.primaryFeed ?? { verified: false, sourceUrl: "", asOf: "", vItem: "V13" },
       });
   for (const [id, list] of Object.entries(STOCK_TOKENS))
-    rows.push({ item: `${CHAINS[Number(id)]?.name ?? id} · ${R.allowlist}`, value: String(list.length), src: list.length ? list[0]!.address : { verified: false, sourceUrl: "", asOf: "", vItem: "V5" } });
+    rows.push({ group: CHAINS[Number(id)]?.name ?? id, item: R.allowlist, value: String(list.length), src: list.length ? list[0]!.address : { verified: false, sourceUrl: "", asOf: "", vItem: "V5" } });
   for (const [id, list] of Object.entries(DEX))
-    rows.push({ item: `${CHAINS[Number(id)]?.name ?? id} · ${R.venues}`, value: String(list.length), src: list.length ? list[0]!.factory : { verified: false, sourceUrl: "", asOf: "", vItem: "V19" } });
+    rows.push({ group: CHAINS[Number(id)]?.name ?? id, item: R.venues, value: String(list.length), src: list.length ? list[0]!.factory : { verified: false, sourceUrl: "", asOf: "", vItem: "V19" } });
   return rows;
 }
 
@@ -57,14 +59,14 @@ export default function StatusPage() {
         <section className="card overflow-hidden" aria-labelledby="dep-title">
           <div className="flex flex-wrap items-start justify-between gap-3 border-b border-seam px-5 py-4">
             <div>
-              <h2 id="dep-title" className="font-display text-2xl text-bone">
+              <h2 id="dep-title" className="type-h3 text-bone">
                 {s.deploymentsTitle}
               </h2>
-              <p className="mt-1 text-sm text-ash">{s.deploymentsNote(activeChainConfig.name)}</p>
+              <p className="mt-1 text-sm text-lichen">{s.deploymentsNote(activeChainConfig.name)}</p>
             </div>
             {deployment ? (
               <Badge tone="frost" dot>
-                {Object.keys(deployment.contracts).length} · {activeChainConfig.name}
+                {s.deployedCount(Object.keys(deployment.contracts).length, activeChainConfig.name)}
               </Badge>
             ) : (
               <Badge tone="lamp" dot>
@@ -77,10 +79,10 @@ export default function StatusPage() {
               const n = g.names.filter((name) => deployment?.contracts[name]).length;
               return (
                 <li key={g.stage} className="flex flex-col gap-2.5 px-5 py-4">
-                  <span className="font-mono text-[0.78rem] tracking-[0.04em] text-bone">{s.stageCount(g.stage, n, g.names.length)}</span>
+                  <span className="type-label text-bone tnum">{s.stageCount(g.stage, n, g.names.length)}</span>
                   <span className="flex gap-1" aria-hidden>
                     {g.names.map((name, i) => (
-                      <span key={name} className={i < n ? "h-1.5 flex-1 rounded-full bg-gild" : "h-1.5 flex-1 rounded-full bg-bone/10"} />
+                      <span key={name} className={i < n ? "h-1.5 flex-1 bg-bone" : "h-1.5 flex-1 bg-seam"} />
                     ))}
                   </span>
                 </li>
@@ -88,30 +90,33 @@ export default function StatusPage() {
             })}
           </ul>
           <div className="border-t border-seam px-5 py-3">
-            <Link href="/contracts" className="inline-flex min-h-11 items-center text-sm font-medium text-gild underline-offset-4 hover:underline sm:min-h-0">
-              {s.seeContracts} →
+            <Link href="/contracts" className="inline-flex min-h-11 items-center text-sm font-medium text-bone underline decoration-rule underline-offset-4 hover:decoration-bone sm:min-h-0">
+              {s.seeContracts}
             </Link>
           </div>
         </section>
         <section className="card overflow-hidden" aria-labelledby="cfg-title" data-testid="config-verification">
           <div className="border-b border-seam px-5 py-4">
-            <h2 id="cfg-title" className="font-display text-2xl text-bone">
+            <h2 id="cfg-title" className="type-h3 text-bone">
               {s.configTitle}
             </h2>
-            <p className="mt-1 text-sm text-ash">{s.configNote}</p>
+            <p className="mt-1 text-sm text-lichen">{s.configNote}</p>
           </div>
           <ul className="divide-y divide-seam">
             {rows.map((r) => (
-              <li key={r.item} className="grid gap-2 px-5 py-3 md:grid-cols-[1.2fr_1fr_1.4fr] md:items-center">
-                <span className="text-sm text-bone">{r.item}</span>
-                <span className="font-mono text-xs break-all text-ash">{r.value}</span>
+              <li key={`${r.group}:${r.item}`} className="grid gap-2 px-5 py-3 md:grid-cols-[1.2fr_1fr_1.4fr] md:items-center">
+                <span className="text-sm text-bone">
+                  {r.item}
+                  <span className="block text-xs text-lichen">{r.group}</span>
+                </span>
+                <span className="font-mono text-xs break-all text-lichen">{r.value}</span>
                 <span>
                   {r.src && r.src.sourceUrl ? (
                     <SourceTag s={r.src} />
                   ) : (
                     <Badge tone="lamp" dot>
                       {copy.badges.unverified}
-                      {r.src?.vItem ? ` · ${r.src.vItem}` : ""}
+                      {r.src?.vItem ? ` (${r.src.vItem})` : ""}
                     </Badge>
                   )}
                 </span>

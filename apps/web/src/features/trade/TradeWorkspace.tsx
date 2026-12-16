@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import { useAccount } from "wagmi";
 import { perpsCopy } from "@/config";
-import { LinkButton } from "@/components/ui/Button";
 import { Callout } from "@/components/ui/Callout";
 import { NotDeployed } from "@/components/ui/NotDeployed";
 import { activeChainConfig } from "@/lib/chains";
@@ -12,6 +11,7 @@ import { collateralMatches, perpsAddresses, TRADE_CONTRACT_NAMES, type Address, 
 import { canSign, useDualRead, valueOf } from "@/lib/perps/hooks";
 import { configuredMarkets, marketBlock } from "@/lib/perps/policy";
 import { readAccount, readTrade } from "@/lib/perps/reads";
+import { ListingState } from "./Listing";
 import { MarginPanel } from "./MarginPanel";
 import { MarketList, MarketPanel } from "./MarketPanel";
 import { OrderTicket } from "./OrderTicket";
@@ -31,10 +31,10 @@ export interface TradeWorkspaceProps {
 export function TradeWorkspace({ deployment }: TradeWorkspaceProps) {
   const a = useMemo(() => perpsAddresses(deployment), [deployment]);
   if (!a) return <NotDeployed contracts={TRADE_CONTRACTS} />;
-  return <TradeLive a={a} />;
+  return <TradeLive a={a} deployment={deployment} />;
 }
 
-function TradeLive({ a }: { a: PerpsAddresses }) {
+function TradeLive({ a, deployment }: { a: PerpsAddresses; deployment: Deployment | null }) {
   const { address } = useAccount();
   const trade = useDualRead(["trade", a.perps], (c, b) => readTrade(c, a, b));
   const t = valueOf(trade.data);
@@ -64,15 +64,7 @@ function TradeLive({ a }: { a: PerpsAddresses }) {
       {!sameCollateral && sats && a.collateral && (
         <Callout tone="danger">{perpsCopy.margin.collateralMismatch(sats, a.collateral)}</Callout>
       )}
-      {t && t.markets.length === 0 && (
-        <section className="card flex flex-col items-start gap-3 p-6 md:p-8" data-testid="trade-no-market">
-          <h2 className="font-display text-2xl text-bone">{perpsCopy.trade.noMarkets}</h2>
-          <p className="max-w-prose text-ash">{perpsCopy.trade.noMarketsBody}</p>
-          <LinkButton href="/pool" size="sm">
-            {perpsCopy.trade.noMarketsPool}
-          </LinkButton>
-        </section>
-      )}
+      {t && t.markets.length === 0 && <ListingState deployment={deployment} />}
       {t && market && (
         <>
           <MarketList markets={t.markets} blocks={blocks} selected={market.id} onSelect={setSel} />

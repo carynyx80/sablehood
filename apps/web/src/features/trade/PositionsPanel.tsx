@@ -13,7 +13,7 @@ import { useTx } from "@/lib/perps/hooks";
 import type { AccountSnapshot, MarketSnapshot, PositionSnapshot, TradeSnapshot } from "@/lib/perps/reads";
 import { allowed, statusOf } from "@/lib/perps/status";
 import { acceptablePrice, liquidationDistanceBps } from "@/lib/perps/ticket";
-import { Field, Stat, parseInteger } from "./parts";
+import { Field, Stat, Stats, parseInteger } from "./parts";
 
 const c = perpsCopy.positions;
 const TOL = BigInt(risk.perps.acceptablePriceToleranceBps.value);
@@ -33,11 +33,11 @@ export function PositionsPanel({
 }) {
   return (
     <section className="card p-5 md:p-6" aria-labelledby="positions-title" data-testid="positions">
-      <h2 id="positions-title" className="mb-4 font-display text-2xl text-bone">
+      <h2 id="positions-title" className="type-h3 mb-4 text-bone">
         {c.title}
       </h2>
       {account.positions.length === 0 ? (
-        <p className="text-ash" data-testid="positions-empty">
+        <p className="text-lichen" data-testid="positions-empty">
           {c.none}
         </p>
       ) : (
@@ -92,29 +92,29 @@ function PositionRow({
   const can = signOk && mark > 0n && busy === null;
 
   return (
-    <li className="rounded-2xl border border-transparent bg-stone/70 p-4" data-testid={`position-${m.name}`}>
+    <li className="border-t border-seam pt-4 first:border-t-0 first:pt-0" data-testid={`position-${m.name}`}>
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <span className="font-semibold text-bone">{m.name}</span>
+        <span className="type-h3 text-bone">{m.name}</span>
         <Badge tone={p.isLong ? "rise" : "ember"}>{p.isLong ? perpsCopy.ticket.long : perpsCopy.ticket.short}</Badge>
         {h?.liquidatable && <Badge tone="ember">{c.liquidatable}</Badge>}
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <Stats className="md:columns-2 md:gap-x-10 [&>div]:break-inside-avoid">
         <Stat label={c.size} value={formatSize(m.inverse, p.size)} />
         <Stat label={c.entry} value={formatPrice(m.inverse, p.entry)} />
         <Stat label={c.mark} value={mark > 0n ? formatPrice(m.inverse, mark) : "–"} />
-        <Stat label={c.collateral} value={formatSats(p.collateral)} />
+        <Stat label={c.collateral} sats={p.collateral} />
         {h ? (
           <>
             <Stat label={c.pnl} value={signedSats(h.pnl)} sub={satsToUsd(h.pnl, btcUsd) ?? undefined} tone={h.pnl > 0n ? "rise" : h.pnl < 0n ? "ember" : undefined} testId={`pnl-${m.name}`} />
             <Stat label={c.equity} value={formatSats(h.equity)} sub={`${c.maintenance} ${formatSats(h.maintenance)}`} testId={`equity-${m.name}`} />
             <Stat label={c.fundingDue} value={signedSats(h.fundingDue)} testId={`funding-${m.name}`} />
-            <Stat label={c.borrowDue} value={formatSats(h.borrowDue)} testId={`borrow-${m.name}`} />
+            <Stat label={c.borrowDue} sats={h.borrowDue} testId={`borrow-${m.name}`} />
             <Stat label={c.liqPrice} value={formatLiqPrice(m.inverse, p.isLong, h.liquidationPrice, perpsCopy.ticket.liqNever)} testId={`liq-${m.name}`} />
           </>
         ) : (
-          <p className="col-span-2 text-sm text-lamp sm:col-span-4">{c.healthUnavailable}</p>
+          <p className="type-small py-2.5 text-lamp">{c.healthUnavailable}</p>
         )}
-      </div>
+      </Stats>
       {dist !== null && (
         <div className="mt-3">
           <LiquidationBar distanceBps={dist} />
@@ -145,7 +145,7 @@ function PositionRow({
           </Button>
         </div>
       </div>
-      <p className="mt-3 text-xs text-ash">{c.closeOnlyHint}</p>
+      <p className="mt-3 text-xs text-lichen">{c.closeOnlyHint}</p>
     </li>
   );
 }

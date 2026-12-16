@@ -16,11 +16,3 @@ for (const route of [...STAGE1_ROUTES, ...PREVIEW_ROUTES, "/docs/trust", "/guide
     expect(bad.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 4).join(", ")}`)).toEqual([]);
   });
 }
-
-test("intro dialog is accessible", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByTestId("intro-enter")).toBeVisible({ timeout: 8_000 });
-  const r = await new AxeBuilder({ page }).include("[data-testid=intro]").analyze();
-  const bad = r.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-  expect(bad.map((v) => v.id)).toEqual([]);
-});

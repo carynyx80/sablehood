@@ -30,7 +30,7 @@ export default function ContractsPage() {
           return (
             <section key={group.stage} className="card overflow-hidden" aria-labelledby={`stage-${group.stage}`}>
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-seam px-5 py-4">
-                <h2 id={`stage-${group.stage}`} className="font-display text-2xl text-bone">
+                <h2 id={`stage-${group.stage}`} className="type-h3 text-bone">
                   {c.expectedByStage(group.stage)}
                 </h2>
                 {!live && <Badge>{c.stageNotLive}</Badge>}
@@ -47,7 +47,7 @@ export default function ContractsPage() {
                             href={explorerAddressUrl(d.address)}
                             target="_blank"
                             rel="noreferrer noopener"
-                            className="inline-flex min-h-11 items-center gap-1 font-mono text-sm text-gild"
+                            className="inline-flex min-h-11 items-center gap-1 font-mono text-sm text-bone underline decoration-rule underline-offset-4 hover:decoration-bone"
                           >
                             {shortAddress(d.address)} <IconExternal width={12} height={12} />
                           </a>
@@ -71,33 +71,33 @@ export default function ContractsPage() {
         <h2 id="explorer" className="sr-only">
           {activeChainConfig.name}
         </h2>
-        {!activeChainConfig.explorer.verified && <p className="mb-2 text-sm text-ash">{c.explorerUnverified}</p>}
+        {!activeChainConfig.explorer.verified && <p className="mb-2 text-sm text-lichen">{c.explorerUnverified}</p>}
         <SourceTag s={activeChainConfig.explorer} />
         {deployment?.commit && (
-          <p className="mt-3 font-mono text-xs text-ash">
+          <p className="mt-3 font-mono text-xs text-lichen">
             {c.commit}: {deployment.commit}
           </p>
         )}
       </section>
 
       <section className="mt-12" aria-labelledby="who">
-        <h2 id="who" className="font-display text-[1.9rem] leading-tight text-bone md:text-[2.2rem]">
+        <h2 id="who" className="type-h2 text-bone">
           {c.whoTitle}
         </h2>
-        <p className="mt-2 mb-6 max-w-2xl text-ash">{c.whoNote}</p>
+        <p className="mt-2 mb-6 max-w-2xl text-lichen">{c.whoNote}</p>
         <TrustTable />
       </section>
 
       <section className="mt-12" aria-labelledby="queue">
-        <h2 id="queue" className="font-display text-[1.9rem] leading-tight text-bone md:text-[2.2rem]">
+        <h2 id="queue" className="type-h2 text-bone">
           {c.governorQueue}
         </h2>
         {deployment?.contracts.SableGovernor ? (
           <div className="card mt-6 flex flex-col gap-4 p-5 md:flex-row md:items-center md:justify-between md:p-6">
             <div className="min-w-0">
-              <p className="font-mono text-[0.7rem] tracking-[0.16em] text-ash uppercase">{c.governorAt}</p>
-              <p className="mt-1.5 max-w-2xl text-[0.94rem] leading-relaxed text-ash">{c.governorQueueNote}</p>
-              <Link href="/govern" className="mt-2 inline-flex min-h-11 items-center text-sm text-gild" data-testid="govern-link">
+              <p className="type-label text-lichen">{c.governorAt}</p>
+              <p className="mt-1.5 max-w-2xl text-[0.94rem] leading-relaxed text-lichen">{c.governorQueueNote}</p>
+              <Link href="/govern" className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-bone underline decoration-rule underline-offset-4 hover:decoration-bone" data-testid="govern-link">
                 {governCopy.link}
               </Link>
             </div>
@@ -107,7 +107,7 @@ export default function ContractsPage() {
                 target="_blank"
                 rel="noreferrer noopener"
                 title={c.openExplorer}
-                className="inline-flex min-h-11 items-center gap-1 font-mono text-sm text-gild"
+                className="inline-flex min-h-11 items-center gap-1 font-mono text-sm text-bone underline decoration-rule underline-offset-4 hover:decoration-bone"
               >
                 {shortAddress(deployment.contracts.SableGovernor.address)} <IconExternal width={12} height={12} />
               </a>
@@ -115,7 +115,7 @@ export default function ContractsPage() {
             </span>
           </div>
         ) : (
-          <p className="mt-2 text-ash">{c.governorPending}</p>
+          <p className="mt-2 text-lichen">{c.governorPending}</p>
         )}
       </section>
     </>

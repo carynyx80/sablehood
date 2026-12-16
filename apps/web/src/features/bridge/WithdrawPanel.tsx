@@ -58,7 +58,7 @@ export function WithdrawPanel({
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
       <section aria-labelledby="withdraw-title" className="card p-5 md:p-6" data-testid="withdraw-panel">
-        <h2 id="withdraw-title" className="font-display text-2xl text-bone">
+        <h2 id="withdraw-title" className="type-h3 text-bone">
           {w.title}
         </h2>
         {paused && (
@@ -72,7 +72,7 @@ export function WithdrawPanel({
           </dl>
         )}
         {!connected ? (
-          <p className="mt-4 text-ash">{w.connect}</p>
+          <p className="mt-4 text-lichen">{w.connect}</p>
         ) : !review ? (
           <form
             className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4"
@@ -83,7 +83,7 @@ export function WithdrawPanel({
           >
             <div>
               <div className="flex items-end justify-between gap-2">
-                <label htmlFor="w-amount" className="text-xs text-ash">
+                <label htmlFor="w-amount" className="text-xs text-lichen">
                   {w.amount}
                 </label>
                 <div role="radiogroup" aria-label={w.unitLabel} className="flex gap-1">
@@ -94,7 +94,7 @@ export function WithdrawPanel({
                       role="radio"
                       aria-checked={unit === u}
                       onClick={() => setUnit(u)}
-                      className={cx("min-h-11 rounded-lg px-3 text-xs sm:min-h-8", unit === u ? "bg-gild text-on-accent" : "bg-stone text-ash")}
+                      className={cx("min-h-11 rounded-sm px-3 text-xs sm:min-h-8", unit === u ? "bg-bone text-ink" : "bg-peat text-lichen")}
                     >
                       {u === "sats" ? w.unitSats : w.unitBtc}
                     </button>
@@ -102,14 +102,14 @@ export function WithdrawPanel({
                 </div>
               </div>
               <input id="w-amount" inputMode="decimal" autoComplete="off" value={amount} onChange={(e) => setAmount(e.target.value)} className={cx(inputClass, "mt-1")} data-testid="withdraw-amount" />
-              {sats !== null && unit === "btc" && <p className="mt-1 text-xs text-ash tnum">{formatSats(sats)}</p>}
+              {sats !== null && unit === "btc" && <p className="mt-1 text-xs text-lichen tnum">{formatSats(sats)}</p>}
             </div>
             <div>
-              <label htmlFor="w-address" className="text-xs text-ash">
+              <label htmlFor="w-address" className="text-xs text-lichen">
                 {w.address}
               </label>
               <input id="w-address" spellCheck={false} autoComplete="off" value={address} onChange={(e) => setAddress(e.target.value)} className={cx(inputClass, "mt-1")} data-testid="withdraw-address" />
-              <p className={cx("mt-1 text-xs", parsed.ok ? "text-rise" : parsed.reason === "empty" ? "text-ash" : "text-ember")} data-testid="address-check" data-ok={parsed.ok}>
+              <p className={cx("mt-1 text-xs", parsed.ok ? "text-rise" : parsed.reason === "empty" ? "text-lichen" : "text-ember")} data-testid="address-check" data-ok={parsed.ok}>
                 {parsed.ok
                   ? w.addressOk(parsed.type.toUpperCase())
                   : parsed.reason === "empty"
@@ -120,11 +120,11 @@ export function WithdrawPanel({
               </p>
             </div>
             <div>
-              <label htmlFor="w-fee" className="text-xs text-ash">
+              <label htmlFor="w-fee" className="text-xs text-lichen">
                 {w.feeCap}
               </label>
               <input id="w-fee" inputMode="numeric" autoComplete="off" value={fee} onChange={(e) => setFee(e.target.value)} className={cx(inputClass, "mt-1")} data-testid="withdraw-fee" />
-              <p className="mt-1 text-xs text-ash">{w.feeHelp}</p>
+              <p className="mt-1 text-xs text-lichen">{w.feeHelp}</p>
               <p className="mt-1 text-xs text-lamp">{w.feeNoEstimate}</p>
             </div>
             {touched && problems.length > 0 && (
@@ -156,7 +156,7 @@ export function WithdrawPanel({
                 <Field label={w.to} value={address.trim()} mono />
                 <Field label={w.feeCap} value={formatSats(maxFee)} />
               </dl>
-              <p className="text-sm text-ash">{w.burnNote}</p>
+              <p className="text-sm text-lichen">{w.burnNote}</p>
               <div className="flex flex-wrap gap-2">
                 <Button
                   variant="primary"
@@ -195,11 +195,11 @@ export function WithdrawPanel({
 function WithdrawalList({ list, overview, chainTime }: { list: WithdrawalView[]; overview: BridgeOverview; chainTime: bigint }) {
   return (
     <section aria-labelledby="wl-title" className="card p-5 md:p-6" data-testid="withdrawal-list">
-      <h2 id="wl-title" className="font-display text-2xl text-bone">
+      <h2 id="wl-title" className="type-h3 text-bone">
         {w.listTitle}
       </h2>
       {list.length === 0 ? (
-        <p className="mt-3 text-sm text-ash">{w.empty}</p>
+        <p className="mt-3 text-sm text-lichen">{w.empty}</p>
       ) : (
         <ul className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-3">
           {list.map((x) => {
@@ -222,10 +222,10 @@ function WithdrawalList({ list, overview, chainTime }: { list: WithdrawalView[];
               },
             ];
             return (
-              <li key={String(x.id)} className="rounded-xl border border-transparent bg-stone/70 p-4" data-testid="withdrawal-item" data-state={overdue ? "overdue" : x.state}>
+              <li key={String(x.id)} className="rounded-field bg-peat p-4" data-testid="withdrawal-item" data-state={overdue ? "overdue" : x.state}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-base text-bone tnum">
-                    #{String(x.id)} · {formatSats(x.sats)}
+                    #{String(x.id)}, {formatSats(x.sats)}
                   </span>
                   {x.state === "paid" ? (
                     <Badge tone="rise" dot>
@@ -242,14 +242,14 @@ function WithdrawalList({ list, overview, chainTime }: { list: WithdrawalView[];
                   )}
                 </div>
                 {x.queue && (
-                  <p className="mt-1 text-xs text-ash" data-testid="queue-position">
+                  <p className="mt-1 text-xs text-lichen" data-testid="queue-position">
                     {x.queue.status === "exact" ? w.queueExact(x.queue.ahead) : w.queueAtLeast(x.queue.ahead)}
                   </p>
                 )}
                 <div className="mt-3">
                   <Stepper steps={steps} label={`#${String(x.id)}`} orientation="horizontal" />
                 </div>
-                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ash">
+                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-lichen">
                   <span>
                     {w.requestTx}: <ChainTxLink hash={x.requestTx} />
                   </span>
@@ -261,7 +261,7 @@ function WithdrawalList({ list, overview, chainTime }: { list: WithdrawalView[];
                 </div>
                 {btcTxid && (
                   <div className="mt-2">
-                    <p className="font-mono text-xs break-all text-ash" data-testid="payout-txid">
+                    <p className="font-mono text-xs break-all text-lichen" data-testid="payout-txid">
                       {w.payoutTxid}: {btcTxid}
                     </p>
                     <ExplorerLinks links={txLinks(btcTxid)} />

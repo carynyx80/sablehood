@@ -22,7 +22,7 @@ export function CopyButton({ value, label, className }: { value: string; label?:
         }
       }}
       className={cx(
-        "relative inline-grid size-11 place-items-center rounded-lg text-ash transition-colors hover:bg-bone/4 hover:text-bone sm:size-8",
+        "relative inline-grid size-11 place-items-center rounded-control text-lichen transition-colors hover:bg-peat hover:text-bone sm:size-8",
         className,
       )}
       aria-label={done ? copy.components.copied : (label ?? copy.components.copy)}

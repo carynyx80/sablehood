@@ -30,7 +30,7 @@ export function useProofVectors(): { rows: ProofVectorRow[] | null; warning: str
 const tone: Record<VectorOutcome, "rise" | "ember" | "neutral"> = { pass: "rise", fail: "ember", unavailable: "neutral" };
 
 function Outcome({ o }: { o: VectorOutcome | undefined }) {
-  if (!o) return <span className="text-ash">–</span>;
+  if (!o) return <span className="text-lichen">–</span>;
   return <Badge tone={tone[o]}>{p[o]}</Badge>;
 }
 
@@ -89,12 +89,12 @@ export function VectorsPanel({
       lead={lead}
       testId="vectors"
       aside={
-        <Button variant="primary" onClick={run} disabled={!rows || rows.length === 0 || busy} data-testid="vectors-run">
+        <Button variant="solid" onClick={run} disabled={!rows || rows.length === 0 || busy} data-testid="vectors-run">
           {busy ? p.running : p.run}
         </Button>
       }
     >
-      {rows && rows.length === 0 && <p className="text-ash">{p.noVectors}</p>}
+      {rows && rows.length === 0 && <p className="text-lichen">{p.noVectors}</p>}
       {(ls || cs) && (
         <p className="mb-4 flex flex-wrap gap-4 text-sm">
           {ls && (
@@ -109,12 +109,12 @@ export function VectorsPanel({
           )}
         </p>
       )}
-      {!verifier && !localOnly && <p className="mb-3 text-xs text-ash">{p.chainNotDeployed}</p>}
+      {!verifier && !localOnly && <p className="mb-3 text-xs text-lichen">{p.chainNotDeployed}</p>}
       {rows && rows.length > 0 && (
         // Focusable so keyboard users can scroll the table when it has no buttons in it (axe scrollable-region-focusable).
         <div className="max-h-[28rem] overflow-auto rounded-xl border border-seam" tabIndex={0} role="region" aria-label={title}>
           <table className="w-full min-w-[34rem] text-left text-sm">
-            <thead className="sticky top-0 bg-pelt text-xs text-ash">
+            <thead className="sticky top-0 bg-moss text-xs text-lichen">
               <tr>
                 <th className="px-3 py-2 font-normal">{p.no}</th>
                 <th className="px-3 py-2 font-normal">{p.corruption}</th>
@@ -126,16 +126,16 @@ export function VectorsPanel({
             <tbody>
               {rows.map((v, i) => (
                 <tr key={v.no} className="border-t border-seam">
-                  <td className="px-3 py-2 font-mono text-ash tnum">
+                  <td className="px-3 py-2 text-lichen tnum">
                     {onLoad ? (
-                      <button type="button" className="min-h-11 text-gild underline-offset-2 hover:underline sm:min-h-0" onClick={() => onLoad(v)} aria-label={p.loadVector(v.no)}>
+                      <button type="button" className="min-h-11 text-bone underline decoration-rule underline-offset-4 hover:decoration-bone sm:min-h-0" onClick={() => onLoad(v)} aria-label={p.loadVector(v.no)}>
                         {v.no}
                       </button>
                     ) : (
                       v.no
                     )}
                   </td>
-                  <td className="px-3 py-2 text-bone/90">{v.corruption}</td>
+                  <td className="px-3 py-2 text-bone">{v.corruption}</td>
                   <td className={cx("px-3 py-2", v.expected ? "text-rise" : "text-ember")}>{v.expected ? p.valid : p.invalid}</td>
                   <td className="px-3 py-2">
                     <Outcome o={local?.[i]?.outcome} />
@@ -151,7 +151,7 @@ export function VectorsPanel({
           </table>
         </div>
       )}
-      {warning && <p className="mt-3 text-xs text-ash">{p.seedNote}</p>}
+      {warning && <p className="mt-3 text-xs text-lichen">{p.seedNote}</p>}
     </Panel>
   );
 }

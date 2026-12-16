@@ -1,6 +1,7 @@
 import { governCopy } from "@/config";
 import { GovernWorkspace } from "@/features/govern/GovernWorkspace";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { DeployedStub } from "@/components/ui/Provenance";
 import { getDeployment } from "@/lib/deployments";
 import { pageMeta } from "@/lib/metadata";
 import { requireGate } from "@/lib/stage";
@@ -10,10 +11,11 @@ export const metadata = { ...pageMeta("govern", "/govern"), robots: { index: fal
 
 export default function Page() {
   requireGate(1);
+  const deployment = getDeployment();
   return (
     <>
-      <PageHeader title={governCopy.title} lead={governCopy.lead} />
-      <GovernWorkspace deployment={getDeployment()} />
+      <PageHeader title={governCopy.title} lead={governCopy.lead} stub={<DeployedStub contracts={deployment?.contracts} name="SableGovernor" />} />
+      <GovernWorkspace deployment={deployment} />
     </>
   );
 }

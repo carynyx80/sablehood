@@ -1,14 +1,16 @@
 import type { ReactNode } from "react";
 import { cx } from "./cx";
 
+// A status tag: a square-cornered peat chip with the words in the state's colour, and an optional round dot.
+// The words carry the meaning; colour only repeats it. No pill, no tinted outline.
 type Tone = "neutral" | "gild" | "frost" | "rise" | "ember" | "lamp";
-const tones: Record<Tone, string> = {
-  neutral: "text-ash border-seam bg-bone/[0.03]",
-  gild: "text-gild border-gild/25 bg-gild/10",
-  frost: "text-frost border-frost/25 bg-frost/10",
-  rise: "text-rise border-rise/25 bg-rise/10",
-  ember: "text-ember border-ember/25 bg-ember/10",
-  lamp: "text-lamp border-lamp/25 bg-lamp/10",
+const tones: Record<Tone, { text: string; dot: string }> = {
+  neutral: { text: "text-bone", dot: "bg-lichen" },
+  gild: { text: "text-gild", dot: "bg-gild" },
+  frost: { text: "text-frost", dot: "bg-frost" },
+  rise: { text: "text-rise", dot: "bg-rise" },
+  ember: { text: "text-ember", dot: "bg-ember" },
+  lamp: { text: "text-lamp", dot: "bg-lamp" },
 };
 
 export function Badge({
@@ -28,12 +30,12 @@ export function Badge({
     <span
       title={title}
       className={cx(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[0.74rem] font-semibold leading-5 whitespace-nowrap",
-        tones[tone],
+        "type-label inline-flex h-6 items-center gap-1.5 rounded-control bg-peat px-2 whitespace-nowrap",
+        tones[tone].text,
         className,
       )}
     >
-      {dot && <span className="size-1.5 rounded-full bg-current shadow-[0_0_8px_currentColor]" aria-hidden />}
+      {dot && <span className={cx("size-1.5 shrink-0 rounded-full", tones[tone].dot)} aria-hidden />}
       {children}
     </span>
   );

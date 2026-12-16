@@ -184,8 +184,8 @@ export function KeyPanel({ ctx, scope, onChainRoot, record, onUnlocked }: KeyPan
             {k.unlock}
           </Button>
         </form>
-        {progress && <p className="mt-3 text-sm text-ash" role="status">{progress}</p>}
-        <p className="mt-4 text-xs text-ash">{k.where}</p>
+        {progress && <p className="mt-3 text-sm text-lichen" role="status">{progress}</p>}
+        <p className="mt-4 text-xs text-lichen">{k.where}</p>
         <div className="mt-4 flex flex-wrap gap-2">
           <Button size="sm" variant="ghost" onClick={() => setMode("restore")}>
             {k.restore}
@@ -216,7 +216,7 @@ export function KeyPanel({ ctx, scope, onChainRoot, record, onUnlocked }: KeyPan
               {k.importFile}
             </Button>
           </div>
-          <p className="text-xs text-ash">{k.where}</p>
+          <p className="text-xs text-lichen">{k.where}</p>
         </div>
       )}
 
@@ -227,8 +227,8 @@ export function KeyPanel({ ctx, scope, onChainRoot, record, onUnlocked }: KeyPan
           </Callout>
           <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4" data-testid="phrase-words">
             {phrase.split(" ").map((w, i) => (
-              <li key={i} className="flex items-baseline gap-2 rounded-lg border border-transparent bg-stone/70 px-3 py-2 font-mono text-sm">
-                <span className="w-5 text-right text-xs text-ash tnum">{i + 1}</span>
+              <li key={i} className="flex items-baseline gap-2 rounded-field bg-peat px-3 py-2 font-mono text-sm">
+                <span className="w-5 text-right text-xs text-lichen tnum">{i + 1}</span>
                 <span className="text-bone">{w}</span>
               </li>
             ))}
@@ -274,9 +274,9 @@ export function KeyPanel({ ctx, scope, onChainRoot, record, onUnlocked }: KeyPan
 
       {mode === "import" && (
         <form onSubmit={submitImport} className="flex flex-col gap-3">
-          <label className="flex flex-col gap-1.5 text-sm text-ash">
+          <label className="flex flex-col gap-1.5 text-sm text-lichen">
             {k.filePick}
-            <input ref={fileRef} type="file" accept="application/json,.json" onChange={() => setError(null)} className="text-sm text-bone file:mr-3 file:rounded-lg file:border file:border-seam file:bg-stone file:px-3 file:py-2 file:text-bone" data-testid="import-file" />
+            <input ref={fileRef} type="file" accept="application/json,.json" onChange={() => setError(null)} className="text-sm text-bone file:mr-3 file:rounded-lg file:border file:border-seam file:bg-peat file:px-3 file:py-2 file:text-bone" data-testid="import-file" />
           </label>
           <ErrorLine>{error}</ErrorLine>
           <div className="flex gap-2">
@@ -296,7 +296,7 @@ export function KeyPanel({ ctx, scope, onChainRoot, record, onUnlocked }: KeyPan
           {needNewPassword && <Field label={k.passwordRepeat} type="password" value={password2} onChange={(e) => setPassword2(e.target.value)} data-testid="key-password2" />}
           <ErrorLine>{error}</ErrorLine>
           {progress && (
-            <p className="text-sm text-ash" role="status" data-testid="key-progress">
+            <p className="text-sm text-lichen" role="status" data-testid="key-progress">
               {progress}
             </p>
           )}

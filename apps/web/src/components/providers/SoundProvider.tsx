@@ -48,7 +48,7 @@ export function useSound(name: SoundName) {
 const noop = () => () => {};
 const noopSubscribe = () => () => {};
 
-/** Mute state and the user-gesture start, for toggles and the intro's Enter. */
+/** Mute state and the user-gesture start, for the sound toggles. */
 export function useSoundControls() {
   const { engine } = useContext(Ctx);
   const subscribe = useCallback((fn: () => void) => (engine ? engine.subscribe(fn) : noop()), [engine]);

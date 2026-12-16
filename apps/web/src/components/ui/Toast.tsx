@@ -46,7 +46,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.98 }}
               transition={{ type: "spring", stiffness: 420, damping: 34 }}
-              className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-[14px] border border-seam bg-stone/95 px-4 py-3 shadow-float backdrop-blur-xl"
+              className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-card border border-rule bg-peat px-4 py-3 shadow-float"
               role="status"
             >
               <span
@@ -62,12 +62,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium text-bone">{t.title}</p>
-                {t.body && <p className="mt-0.5 text-sm text-ash">{t.body}</p>}
+                {t.body && <p className="mt-0.5 text-sm text-lichen">{t.body}</p>}
               </div>
               <button
                 type="button"
                 onClick={() => dismiss(t.id)}
-                className="-m-2 grid size-11 shrink-0 place-items-center rounded-lg text-ash hover:text-bone"
+                className="-m-2 grid size-11 shrink-0 place-items-center rounded-lg text-lichen hover:text-bone"
                 aria-label={copy.components.dismiss}
               >
                 <IconClose width={16} height={16} />

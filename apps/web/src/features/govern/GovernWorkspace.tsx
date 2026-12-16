@@ -72,7 +72,7 @@ export function GovernWorkspace({ deployment }: { deployment: Deployment | null 
   const governor = deployment?.contracts.SableGovernor?.address ?? null;
   const calls = useMemo(() => deployment?.perps?.governorCalls ?? [], [deployment]);
   if (!governor || !deployment?.contracts.SableMultisig) return <NotDeployed contracts={GOVERN_CONTRACTS} />;
-  if (calls.length === 0) return <p className="card p-6 text-ash" data-testid="govern-none">{g.none}</p>;
+  if (calls.length === 0) return <p className="card type-body p-5 text-lichen md:p-6" data-testid="govern-none">{g.none}</p>;
   return <GovernLive governor={governor} calls={calls} />;
 }
 
@@ -94,6 +94,16 @@ function GovernLive({ governor, calls }: { governor: Address; calls: GovernorCal
   }, []);
   // Chain time when it is ahead of this clock, so steps never open early.
   const clock = s && s.blockTimestamp > now ? s.blockTimestamp : now;
+  // One lime action per screen: the first step with work waiting leads; the others show their actions as outlines.
+  const lead: 1 | 2 | 3 | null = !s
+    ? null
+    : s.calls.some((c) => callStep(c, clock) === "propose")
+      ? 1
+      : s.calls.some((c) => callStep(c, clock) === "queue")
+        ? 2
+        : s.calls.some((c) => callStep(c, clock) === "execute")
+          ? 3
+          : null;
 
   return (
     <div className="flex flex-col gap-6" data-testid="govern-workspace">
@@ -101,9 +111,9 @@ function GovernLive({ governor, calls }: { governor: Address; calls: GovernorCal
       {s && (
         <>
           <CallList s={s} clock={clock} />
-          <OwnersStep s={s} governor={governor} clock={clock} signOk={signOk} />
-          <GuardianStep s={s} governor={governor} clock={clock} signOk={signOk} />
-          <ExecuteStep s={s} governor={governor} clock={clock} signOk={signOk} />
+          <OwnersStep s={s} governor={governor} clock={clock} signOk={signOk} lead={lead === 1} />
+          <GuardianStep s={s} governor={governor} clock={clock} signOk={signOk} lead={lead === 2} />
+          <ExecuteStep s={s} governor={governor} clock={clock} signOk={signOk} lead={lead === 3} />
         </>
       )}
     </div>
@@ -127,19 +137,19 @@ function callName(call: GovernorCall): string {
 function CallList({ s, clock }: { s: GovernSnapshot; clock: bigint }) {
   return (
     <Panel title={g.calls} testId="govern-calls">
-      <ol className="flex flex-col gap-4">
+      <ol className="flex flex-col divide-y divide-seam">
         {s.calls.map((c, i) => {
           const step = callStep(c, clock);
           const p = c.proposal;
           return (
-            <li key={i} className="rounded-2xl border border-transparent bg-stone/70 p-4" data-testid={`govern-call-${i}`} data-step={step}>
+            <li key={i} className="py-4 first:pt-0 last:pb-0" data-testid={`govern-call-${i}`} data-step={step}>
               <div className="mb-2 flex flex-wrap items-center gap-2">
-                <span className="text-xs text-ash">{g.call(i + 1)}</span>
-                <span className="font-mono text-sm font-semibold break-all text-bone">{callName(c.call)}</span>
+                <span className="type-label text-lichen">{g.call(i + 1)}</span>
+                <span className="type-machine break-all text-bone">{callName(c.call)}</span>
                 <Badge tone={stepTone[step]} dot>
                   {g.state[step]}
                 </Badge>
-                {p && <span className="font-mono text-xs text-ash">{g.proposal(p.id.toString())}</span>}
+                {p && <span className="type-small text-lichen tnum">{g.proposal(p.id.toString())}</span>}
               </div>
               <dl>
                 <Row k={g.target}>
@@ -147,20 +157,20 @@ function CallList({ s, clock }: { s: GovernSnapshot; clock: bigint }) {
                 </Row>
                 <Row k={g.calldata}>
                   <details>
-                    <summary className="cursor-pointer font-mono text-xs text-ash">{shortAddress(c.call.data, 10, 8)}</summary>
+                    <summary className="type-machine cursor-pointer text-lichen">{shortAddress(c.call.data, 10, 8)}</summary>
                     <HexValue value={c.call.data} />
                   </details>
                 </Row>
                 {p && (p.state === "proposed" || p.state === "queued") && (
                   <Row k={g.eta}>
                     {g.utc(new Date(Number(p.eta) * 1000))}
-                    {clock < p.eta && <span className="ml-2 text-ash">· {g.remaining(formatDuration(Number(p.eta - clock)))}</span>}
+                    {clock < p.eta && <span className="block text-sm text-lichen sm:ml-3 sm:inline">{g.remaining(formatDuration(Number(p.eta - clock)))}</span>}
                   </Row>
                 )}
               </dl>
-              {step === "notAllowed" && <p className="mt-2 text-sm text-ash">{g.notAllowedBody}</p>}
-              {step === "propose" && p?.state === "proposed" && <p className="mt-2 text-sm text-ash">{g.windowClosed}</p>}
-              {step === "propose" && p?.state === "cancelled" && <p className="mt-2 text-sm text-ash">{g.cancelled}</p>}
+              {step === "notAllowed" && <p className="type-small mt-2 text-lichen">{g.notAllowedBody}</p>}
+              {step === "propose" && p?.state === "proposed" && <p className="type-small mt-2 text-lichen">{g.windowClosed}</p>}
+              {step === "propose" && p?.state === "cancelled" && <p className="type-small mt-2 text-lichen">{g.cancelled}</p>}
             </li>
           );
         })}
@@ -169,9 +179,9 @@ function CallList({ s, clock }: { s: GovernSnapshot; clock: bigint }) {
   );
 }
 
-// ------------------------------------------------------------------ 1 · owners
+// ------------------------------------------------------------------ 1. owners
 
-function OwnersStep({ s, governor, clock, signOk }: { s: GovernSnapshot; governor: Address; clock: bigint; signOk: boolean }) {
+function OwnersStep({ s, governor, clock, signOk, lead }: { s: GovernSnapshot; governor: Address; clock: bigint; signOk: boolean; lead: boolean }) {
   const config = useConfig();
   const { address, chainId } = useAccount();
   const { send, busy } = useTx();
@@ -277,44 +287,44 @@ function OwnersStep({ s, governor, clock, signOk }: { s: GovernSnapshot; governo
   };
 
   return (
-    <Panel title={g.owners.title} lead={g.owners.lead(s.threshold.toString(), String(s.owners.length))} testId="govern-owners">
+    <Panel step={1} title={g.owners.title} lead={g.owners.lead(s.threshold.toString(), String(s.owners.length))} testId="govern-owners">
       {pending.length === 0 ? (
-        <p className="text-sm text-ash">{g.owners.proposed}</p>
+        <p className="type-small text-lichen">{g.owners.proposed}</p>
       ) : (
         <div className="flex flex-col gap-4">
           <dl>
             <Row k={g.owners.nonce}>{formatInteger(s.nonce)}</Row>
             {deadline !== null && <Row k={g.owners.deadline}>{g.utc(new Date(Number(deadline) * 1000))}</Row>}
-            <Row k={g.owners.signer}>{address ? <span className="font-mono text-sm">{shortAddress(address)}</span> : <WalletButton />}</Row>
+            <Row k={g.owners.signer}>{address ? <span className="type-machine">{shortAddress(address)}</span> : lead ? <WalletButton /> : <span className="type-small text-lichen">{g.connect}</span>}</Row>
           </dl>
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col divide-y divide-seam border-y border-seam">
             {pending.map((p) => (
-              <li key={p.digest} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-stone/70 px-3 py-2" data-testid="govern-owner-sigs">
-                <span className="font-mono text-sm break-all text-bone">{callName(p.status.call)}</span>
-                <span className="text-xs text-ash tnum">
+              <li key={p.digest} className="flex flex-wrap items-center justify-between gap-2 py-2.5" data-testid="govern-owner-sigs">
+                <span className="type-machine break-all text-bone">{callName(p.status.call)}</span>
+                <span className="text-xs text-lichen tnum">
                   {g.owners.signed(have(p).length, Number(s.threshold))}
-                  {have(p).length > 0 && ` · ${g.owners.signedBy} ${have(p).map((x) => shortAddress(x.signer)).join(", ")}`}
+                  {have(p).length > 0 && <span className="block sm:text-right">{`${g.owners.signedBy} ${have(p).map((x) => shortAddress(x.signer)).join(", ")}`}</span>}
                 </span>
               </li>
             ))}
           </ul>
-          {address && !isOwner && <p className="text-sm text-ash">{g.owners.notOwner}</p>}
+          {address && !isOwner && <p className="type-small text-lichen">{g.owners.notOwner}</p>}
           <div className="flex flex-wrap gap-2">
             {isOwner && toSign.length > 0 && (
-              <Button variant="primary" disabled={!signOk} onClick={signAll} data-testid="govern-sign">
+              <Button variant={lead ? "primary" : "secondary"} disabled={!signOk} onClick={signAll} data-testid="govern-sign">
                 {g.owners.signAll(toSign.length)}
               </Button>
             )}
             {sendable.length > 0 && (
-              <Button variant="primary" disabled={!signOk || !address || busy !== null} onClick={sendAll} data-testid="govern-propose">
+              <Button variant={lead && !(isOwner && toSign.length > 0) ? "primary" : "secondary"} disabled={!signOk || !address || busy !== null} onClick={sendAll} data-testid="govern-propose">
                 {g.owners.sendAll(sendable.length)}
               </Button>
             )}
           </div>
           <details>
-            <summary className="cursor-pointer text-sm text-ash">{g.owners.paste}</summary>
+            <summary className="type-small cursor-pointer text-lichen">{g.owners.paste}</summary>
             <div className="mt-2 flex flex-col gap-2">
-              <p className="text-xs text-ash">{g.owners.pasteHelp}</p>
+              <p className="type-small text-lichen">{g.owners.pasteHelp}</p>
               <textarea
                 rows={2}
                 value={paste}
@@ -335,11 +345,11 @@ function OwnersStep({ s, governor, clock, signOk }: { s: GovernSnapshot; governo
   );
 }
 
-// ------------------------------------------------------------------ 2 · guardian
+// ------------------------------------------------------------------ 2. guardian
 
 type Built = { epoch: number; seeds: Seeds; tree: Tree };
 
-function GuardianStep({ s, governor, clock, signOk }: { s: GovernSnapshot; governor: Address; clock: bigint; signOk: boolean }) {
+function GuardianStep({ s, governor, clock, signOk, lead }: { s: GovernSnapshot; governor: Address; clock: bigint; signOk: boolean; lead: boolean }) {
   const { address } = useAccount();
   const { send, busy } = useTx();
   const [phrase, setPhrase] = useState("");
@@ -421,14 +431,14 @@ function GuardianStep({ s, governor, clock, signOk }: { s: GovernSnapshot; gover
   };
 
   return (
-    <Panel title={g.guardian.title} lead={g.guardian.lead} testId="govern-guardian">
+    <Panel step={2} title={g.guardian.title} lead={g.guardian.lead} testId="govern-guardian">
       {waiting.length === 0 && !built ? (
-        <p className="text-sm text-ash">{g.guardian.nothing}</p>
+        <p className="type-small text-lichen">{g.guardian.nothing}</p>
       ) : (
         <div className="flex flex-col gap-3">
           {!built && (
             <>
-              <label htmlFor="guardian-phrase" className="text-xs text-ash">
+              <label htmlFor="guardian-phrase" className="type-label text-lichen">
                 {g.guardian.phrase}
               </label>
               <textarea
@@ -444,7 +454,7 @@ function GuardianStep({ s, governor, clock, signOk }: { s: GovernSnapshot; gover
                 aria-describedby="guardian-phrase-help"
                 className="field h-auto p-3 font-mono text-sm"
               />
-              <p id="guardian-phrase-help" className="text-xs text-ash">
+              <p id="guardian-phrase-help" className="type-small text-lichen">
                 {g.guardian.phraseHelp}
               </p>
               <Button className="self-start" onClick={build} disabled={progress !== null || phrase.trim() === ""} data-testid="guardian-build">
@@ -459,11 +469,11 @@ function GuardianStep({ s, governor, clock, signOk }: { s: GovernSnapshot; gover
               </p>
               <div className="flex flex-wrap gap-2">
                 {waiting.length > 0 ? (
-                  <Button variant="primary" disabled={!signOk || !address || busy !== null} onClick={queueAll} data-testid="guardian-queue">
+                  <Button variant={lead ? "primary" : "secondary"} disabled={!signOk || !address || busy !== null} onClick={queueAll} data-testid="guardian-queue">
                     {g.guardian.queueAll(waiting.length)}
                   </Button>
                 ) : (
-                  <p className="text-sm text-ash">{g.guardian.nothing}</p>
+                  <p className="type-small text-lichen">{g.guardian.nothing}</p>
                 )}
                 <Button variant="ghost" onClick={() => setBuilt(null)}>
                   {g.guardian.forget}
@@ -471,13 +481,13 @@ function GuardianStep({ s, governor, clock, signOk }: { s: GovernSnapshot; gover
               </div>
             </>
           )}
-          {!address && <p className="text-sm text-ash">{g.connect}</p>}
+          {!address && <p className="type-small text-lichen">{g.connect}</p>}
           {used.map((l) => (
-            <p key={l} className="text-xs text-ash">
+            <p key={l} className="text-xs text-lichen">
               {g.guardian.leaf(l)}
             </p>
           ))}
-          <p className="text-xs text-ash">{g.guardian.ledger}</p>
+          <p className="text-xs text-lichen">{g.guardian.ledger}</p>
           {error && <Callout tone="danger">{error}</Callout>}
         </div>
       )}
@@ -485,9 +495,9 @@ function GuardianStep({ s, governor, clock, signOk }: { s: GovernSnapshot; gover
   );
 }
 
-// ------------------------------------------------------------------ 3 · execute
+// ------------------------------------------------------------------ 3. execute
 
-function ExecuteStep({ s, governor, clock, signOk }: { s: GovernSnapshot; governor: Address; clock: bigint; signOk: boolean }) {
+function ExecuteStep({ s, governor, clock, signOk, lead }: { s: GovernSnapshot; governor: Address; clock: bigint; signOk: boolean; lead: boolean }) {
   const { address } = useAccount();
   const { send, busy } = useTx();
   const ready = s.calls.filter((c) => callStep(c, clock) === "execute");
@@ -499,13 +509,13 @@ function ExecuteStep({ s, governor, clock, signOk }: { s: GovernSnapshot; govern
     }
   };
   return (
-    <Panel title={g.execute.title} lead={g.execute.lead} testId="govern-execute">
+    <Panel step={3} title={g.execute.title} lead={g.execute.lead} testId="govern-execute">
       {ready.length === 0 ? (
-        <p className="text-sm text-ash">{g.execute.nothing}</p>
+        <p className="type-small text-lichen">{g.execute.nothing}</p>
       ) : (
         <div className="flex flex-col items-start gap-3">
-          {!address && <WalletButton />}
-          <Button variant="primary" disabled={!signOk || !address || busy !== null} onClick={run} data-testid="govern-execute-all">
+          {!address && (lead ? <WalletButton /> : <p className="type-small text-lichen">{g.connect}</p>)}
+          <Button variant={lead && address ? "primary" : "secondary"} disabled={!signOk || !address || busy !== null} onClick={run} data-testid="govern-execute-all">
             {ready.length === 1 ? g.execute.one : g.execute.all(ready.length)}
           </Button>
         </div>

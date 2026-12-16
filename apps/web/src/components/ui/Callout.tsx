@@ -1,19 +1,16 @@
 import type { ReactNode } from "react";
-import { IconInfo, IconWarn } from "../icons";
 import { cx } from "./cx";
 
+// A note in the page body: a small square mark in the tone's colour, a title in bone and the body in lichen.
+// No box, no border, no warning triangle (DESIGN.md: read state lives in the top bar, alerts are not boxes). The
+// words carry the meaning; the mark's colour repeats it. Chain read state does not use this: see StatusLine and the
+// top bar's ReadStateBar.
 type Tone = "info" | "warn" | "danger" | "frost";
-const tones: Record<Tone, string> = {
-  info: "border-seam bg-pelt text-bone shadow-soft",
-  frost: "border-frost/20 bg-sky",
-  warn: "border-lamp/25 bg-butter",
-  danger: "border-ember/25 bg-peach",
-};
-const iconTone: Record<Tone, string> = {
-  info: "text-gild bg-gild/10",
-  frost: "text-frost bg-frost/10",
-  warn: "text-lamp bg-lamp/10",
-  danger: "text-ember bg-ember/10",
+const mark: Record<Tone, string> = {
+  info: "bg-lichen",
+  frost: "bg-frost",
+  warn: "bg-lamp",
+  danger: "bg-ember",
 };
 
 export function Callout({
@@ -28,13 +25,11 @@ export function Callout({
   className?: string;
 }) {
   return (
-    <div className={cx("relative flex gap-3.5 overflow-hidden rounded-[16px] border p-4 md:p-5", tones[tone], className)}>
-      <span className={cx("grid size-8 shrink-0 place-items-center rounded-[10px]", iconTone[tone])}>
-        {tone === "warn" || tone === "danger" ? <IconWarn /> : <IconInfo />}
-      </span>
-      <div className="min-w-0 self-center text-[0.95rem] leading-relaxed">
+    <div className={cx("flex gap-3 text-bone", className)} data-tone={tone}>
+      <span aria-hidden className={cx("mt-[0.5em] size-1.5 shrink-0", mark[tone])} />
+      <div className="min-w-0 text-[0.9375rem] leading-relaxed">
         {title && <p className="font-semibold text-bone">{title}</p>}
-        {children && <div className={cx("text-ash", title ? "mt-1" : undefined)}>{children}</div>}
+        {children && <div className={cx(title ? "mt-0.5 text-lichen" : "text-bone")}>{children}</div>}
       </div>
     </div>
   );

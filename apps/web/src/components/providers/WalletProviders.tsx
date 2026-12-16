@@ -11,17 +11,17 @@ import { wagmiConfig } from "@/lib/wagmi";
 
 const theme = darkTheme({
   accentColor: brand.theme.gild,
-  accentColorForeground: brand.theme.onAccent,
-  borderRadius: "large",
-  overlayBlur: "small",
+  accentColorForeground: brand.theme.ink,
+  borderRadius: "small",
+  overlayBlur: "none",
   fontStack: "system",
 });
-theme.colors.modalBackground = brand.theme.pelt;
-theme.colors.modalBorder = "var(--color-seam)";
-theme.colors.generalBorder = "var(--color-seam)";
+theme.colors.modalBackground = brand.theme.moss;
+theme.colors.modalBorder = brand.theme.rule;
+theme.colors.generalBorder = brand.theme.seam;
 theme.colors.modalText = brand.theme.bone;
-theme.colors.modalTextSecondary = brand.theme.ash;
-theme.fonts.body = "var(--font-geist-sans), system-ui, sans-serif";
+theme.colors.modalTextSecondary = brand.theme.lichen;
+theme.fonts.body = "var(--font-franklin), Arial, sans-serif";
 
 export function WalletProviders({ children }: { children: ReactNode }) {
   const [client] = useState(

@@ -7,12 +7,12 @@ import { perpsCopy } from "@/config";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Callout } from "@/components/ui/Callout";
-import { formatInteger, formatSats } from "@/lib/format";
+import { formatInteger } from "@/lib/format";
 import type { Address, PerpsAddresses } from "@/lib/perps/addresses";
 import { useTx } from "@/lib/perps/hooks";
 import type { AccountSnapshot } from "@/lib/perps/reads";
 import { KeyWithdraw } from "./KeyWithdraw";
-import { Field, Stat, parseInteger } from "./parts";
+import { Field, Stat, Stats, parseInteger } from "./parts";
 
 const c = perpsCopy.margin;
 const ZERO_ROOT = `0x${"00".repeat(32)}`;
@@ -47,7 +47,7 @@ export function MarginPanel({
   return (
     <section className="card flex flex-col gap-5 p-5 md:p-6" aria-labelledby="margin-title" data-testid="margin">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="margin-title" className="font-display text-2xl text-bone">
+        <h2 id="margin-title" className="type-h3 text-bone">
           {c.title}
         </h2>
         <Badge tone={quantum ? "frost" : "neutral"} dot>
@@ -55,17 +55,17 @@ export function MarginPanel({
         </Badge>
       </header>
       {account.closed && <Callout tone="danger">{c.closed}</Callout>}
-      <div className="grid grid-cols-2 gap-4">
-        <Stat label={c.free} value={formatSats(account.freeCollateral)} testId="free-margin" />
-        <Stat label={c.wallet(symbol)} value={formatSats(account.satsBalance)} testId="wallet-sats" />
-      </div>
-      <p className="text-sm text-ash" data-testid="quantum-state">
+      <Stats>
+        <Stat label={c.free} sats={account.freeCollateral} testId="free-margin" />
+        <Stat label={c.wallet(symbol)} sats={account.satsBalance} testId="wallet-sats" />
+      </Stats>
+      <p className="type-small text-lichen" data-testid="quantum-state">
         {quantum ? c.quantumOn(formatInteger(account.usedCount)) : c.quantumOff}
       </p>
 
       <div className="grid gap-5 md:grid-cols-2">
         <div className="flex flex-col gap-2">
-          <Field id="margin-deposit" label={`${c.deposit} · ${c.amount}`} value={depIn} onChange={setDep} testId="margin-deposit" />
+          <Field id="margin-deposit" label={c.depositAmount} value={depIn} onChange={setDep} testId="margin-deposit" />
           {needsApproval ? (
             <Button
               data-testid="margin-approve"
@@ -76,7 +76,6 @@ export function MarginPanel({
             </Button>
           ) : (
             <Button
-              variant="primary"
               data-testid="margin-deposit-submit"
               disabled={!can || !dep || dep > account.satsBalance}
               onClick={async () => {
@@ -90,10 +89,10 @@ export function MarginPanel({
           )}
         </div>
         <div className="flex flex-col gap-2">
-          <Field id="margin-withdraw" label={`${c.withdraw} · ${c.amount}`} value={wdIn} onChange={setWd} testId="margin-withdraw" />
+          <Field id="margin-withdraw" label={c.withdrawAmount} value={wdIn} onChange={setWd} testId="margin-withdraw" />
           <Field id="margin-to" label={c.to} value={toIn} onChange={setTo} inputMode="text" testId="margin-to" />
           {quantum ? (
-            <p className="text-sm text-ash">{c.walletOnlyBlocked}</p>
+            <p className="text-sm text-lichen">{c.walletOnlyBlocked}</p>
           ) : (
             <Button
               data-testid="margin-withdraw-submit"
@@ -126,7 +125,7 @@ export function MarginPanel({
           signOk={signOk && !account.closed}
         />
       )}
-      {quantum && <p className="text-xs text-ash">{c.exitNote}</p>}
+      {quantum && <p className="text-xs text-lichen">{c.exitNote}</p>}
     </section>
   );
 }

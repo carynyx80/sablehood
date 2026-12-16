@@ -60,13 +60,13 @@ function StakeLive({ a }: { a: StakeAddresses }) {
       {s && (
         <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
           <section className="card flex flex-col gap-5 p-5 md:p-6" aria-labelledby="stake-you">
-            <h2 id="stake-you" className="font-display text-2xl text-bone">
+            <h2 id="stake-you" className="type-h3 text-bone">
               {c.yours}
             </h2>
             <Stat label={c.total} value={`${formatUnits(s.totalStaked, s.tokenDecimals, { maxFraction: 4 })} ${s.tokenSymbol}`} testId="stake-total" />
             {!address ? (
               <div className="flex flex-col items-start gap-3">
-                <p className="text-ash">{c.connect}</p>
+                <p className="text-lichen">{c.connect}</p>
                 <WalletButton />
               </div>
             ) : (
@@ -108,7 +108,7 @@ function StakeActions({ a, s, me, owner, signOk }: { a: StakeAddresses; s: Stake
         />
       </div>
       <div className="flex flex-col gap-2">
-        <Field id="stake-amount" label={`${c.stake} · ${c.amount}`} value={stakeIn} onChange={setStake} inputMode="decimal" suffix={s.tokenSymbol} testId="stake-amount" />
+        <Field id="stake-amount" label={c.stakeAmount} value={stakeIn} onChange={setStake} inputMode="decimal" suffix={s.tokenSymbol} testId="stake-amount" />
         {needsApproval ? (
           <Button data-testid="stake-approve" disabled={!can} onClick={() => amt && send(c.approve, { address: a.token, abi: SableTokenAbi, functionName: "approve", args: [a.staking, amt] })}>
             {c.approve}
@@ -131,7 +131,7 @@ function StakeActions({ a, s, me, owner, signOk }: { a: StakeAddresses; s: Stake
       <div className="flex flex-col gap-2">
         <Field
           id="unstake-amount"
-          label={`${c.requestUnstake} · ${c.amount}`}
+          label={c.unstakeAmount}
           help={c.unstakeHelp(formatDuration(Number(s.cooldownSec)))}
           value={unIn}
           onChange={setUn}
@@ -167,13 +167,13 @@ function StakeHistory({ s, hasBuyback }: { s: StakeSnapshot; hasBuyback: boolean
   return (
     <section className="card flex flex-col gap-5 p-5 md:p-6" aria-labelledby="stake-history">
       <div>
-        <h2 id="stake-history" className="font-display text-2xl text-bone">
+        <h2 id="stake-history" className="type-h3 text-bone">
           {c.distributions}
         </h2>
-        <p className="mt-1 text-xs text-ash">{c.distributionsHelp}</p>
+        <p className="mt-1 text-xs text-lichen">{c.distributionsHelp}</p>
       </div>
       {s.distributions.length === 0 ? (
-        <p className="text-ash" data-testid="stake-no-distributions">
+        <p className="text-lichen" data-testid="stake-no-distributions">
           {c.noDistributions}
         </p>
       ) : (
@@ -181,7 +181,7 @@ function StakeHistory({ s, hasBuyback }: { s: StakeSnapshot; hasBuyback: boolean
           {s.distributions.map((d) => (
             <li key={d.tx} className="flex justify-between gap-2 text-sm tnum">
               <span className="text-bone">{formatSats(d.amount)}</span>
-              <span className="text-ash">#{formatInteger(d.blockNumber)}</span>
+              <span className="text-lichen">#{formatInteger(d.blockNumber)}</span>
             </li>
           ))}
         </ul>
@@ -189,9 +189,9 @@ function StakeHistory({ s, hasBuyback }: { s: StakeSnapshot; hasBuyback: boolean
       <div>
         <h3 className="mb-2 font-medium text-bone">{c.buybacks}</h3>
         {!hasBuyback ? (
-          <p className="text-sm text-ash">{c.buybacksNotDeployed}</p>
+          <p className="text-sm text-lichen">{c.buybacksNotDeployed}</p>
         ) : !s.buybacks || s.buybacks.length === 0 ? (
-          <p className="text-sm text-ash">{c.buybacksNone}</p>
+          <p className="text-sm text-lichen">{c.buybacksNone}</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {s.buybacks.map((b) => (
@@ -199,13 +199,13 @@ function StakeHistory({ s, hasBuyback }: { s: StakeSnapshot; hasBuyback: boolean
                 <span className="text-bone">
                   {formatSats(b.satsIn)} → {formatUnits(b.burned, s.tokenDecimals, { maxFraction: 4 })} {s.tokenSymbol} {c.burned}
                 </span>
-                <span className="text-ash">#{formatInteger(b.blockNumber)}</span>
+                <span className="text-lichen">#{formatInteger(b.blockNumber)}</span>
               </li>
             ))}
           </ul>
         )}
       </div>
-      <a href={explorerAddressUrl(s.stakeToken)} target="_blank" rel="noreferrer noopener" className="text-xs text-gild">
+      <a href={explorerAddressUrl(s.stakeToken)} target="_blank" rel="noreferrer noopener" className="text-xs text-bone underline decoration-rule underline-offset-4 hover:decoration-bone">
         {s.tokenSymbol}
       </a>
     </section>

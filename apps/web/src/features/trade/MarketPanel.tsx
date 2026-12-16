@@ -4,12 +4,12 @@ import { perpsCopy } from "@/config";
 import { Badge } from "@/components/ui/Badge";
 import { Callout } from "@/components/ui/Callout";
 import { cx } from "@/components/ui/cx";
-import { formatAge, formatSats } from "@/lib/format";
+import { formatAge } from "@/lib/format";
 import { formatPrice, formatSize, fundingPerHour, linearPriceUsd, ratioPct, satsPerUsd } from "@/lib/perps/format";
 import type { MarketBlock } from "@/lib/perps/policy";
 import type { MarketSnapshot } from "@/lib/perps/reads";
 import { reasonKeys, statusOf, type MarketStatus } from "@/lib/perps/status";
-import { Stat } from "./parts";
+import { Stat, Stats } from "./parts";
 
 const c = perpsCopy.trade;
 const tone: Record<MarketStatus, "rise" | "lamp" | "ember"> = { open: "rise", closeOnly: "lamp", frozen: "ember" };
@@ -19,7 +19,7 @@ export function StatusPill({ m, wrap = false }: { m: MarketSnapshot; wrap?: bool
   const s = statusOf(m.price.status);
   const reasons = reasonKeys(m.price.reasons).map((k) => c.reasons[k]);
   return (
-    <Badge tone={tone[s]} dot title={c.statusHelp[s]} className={wrap ? "max-w-full whitespace-normal! rounded-2xl" : undefined}>
+    <Badge tone={tone[s]} dot title={c.statusHelp[s]} className={wrap ? "h-auto min-h-6 max-w-full whitespace-normal! py-0.5" : undefined}>
       <span data-testid={`status-${m.name}`} data-status={s}>
         {c.status[s]}
         {s !== "open" && reasons.length > 0 ? `: ${reasons.join(", ")}` : ""}
@@ -49,8 +49,8 @@ export function MarketList({
           aria-pressed={m.id === selected}
           onClick={() => onSelect(m.id)}
           className={cx(
-            "flex min-h-11 shrink-0 items-center gap-2 rounded-2xl border px-3.5 py-2 text-left transition-colors",
-            m.id === selected ? "border-gild/40 bg-gild/8 shadow-soft" : "border-seam bg-pelt hover:border-seam-strong",
+            "flex min-h-11 shrink-0 items-center gap-2 rounded-field border px-3.5 py-2 text-left transition-colors",
+            m.id === selected ? "border-bone bg-peat" : "border-seam bg-moss hover:border-rule",
           )}
         >
           <span className="text-sm font-semibold text-bone">{m.name}</span>
@@ -72,10 +72,10 @@ export function MarketPanel({ m, block, now, btcUsd }: { m: MarketSnapshot; bloc
     <section className="card flex flex-col gap-5 p-5 md:p-6" aria-labelledby="market-title" data-testid="market-panel">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 id="market-title" className="font-display text-3xl text-bone">
+          <h2 id="market-title" className="type-h2 text-bone">
             {m.name}
           </h2>
-          <p className="text-xs text-ash">{m.inverse ? c.inverse : c.linear}</p>
+          <p className="type-small mt-1 text-lichen">{m.inverse ? c.inverse : c.linear}</p>
         </div>
         <StatusPill m={m} wrap />
       </header>
@@ -85,9 +85,9 @@ export function MarketPanel({ m, block, now, btcUsd }: { m: MarketSnapshot; bloc
           <Callout tone="warn">{c.blocked[block]}</Callout>
         </div>
       )}
-      {s !== "open" && <p className="text-sm text-ash">{c.statusHelp[s]}</p>}
+      {s !== "open" && <p className="type-small text-lichen">{c.statusHelp[s]}</p>}
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+      <Stats>
         {m.price.price === 0n ? (
           <Stat label={c.price} value={c.noPrice} testId="market-price" />
         ) : m.inverse ? (
@@ -102,20 +102,20 @@ export function MarketPanel({ m, block, now, btcUsd }: { m: MarketSnapshot; bloc
         />
         <Stat label={`${c.funding} (${perpsCopy.units.perHour})`} value={fundingPerHour(m.fundingRate)} sub={c.fundingNote} testId="market-funding" />
         <Stat
-          label={`${c.oi} · ${c.oiLong}`}
+          label={c.oiLongLabel}
           value={formatSize(m.inverse, m.longOI)}
-          sub={`${c.cap} ${formatSize(m.inverse, capL)} · ${ratioPct(m.longOI, capL)}`}
+          sub={`${c.cap} ${formatSize(m.inverse, capL)} (${ratioPct(m.longOI, capL)})`}
         />
         <Stat
-          label={`${c.oi} · ${c.oiShort}`}
+          label={c.oiShortLabel}
           value={formatSize(m.inverse, m.shortOI)}
-          sub={`${c.cap} ${formatSize(m.inverse, capS)} · ${ratioPct(m.shortOI, capS)}`}
+          sub={`${c.cap} ${formatSize(m.inverse, capS)} (${ratioPct(m.shortOI, capS)})`}
         />
-        <Stat label={c.perBlockCap} value={formatSats(m.params.perBlockNotionalCapSats)} />
-      </div>
-      {m.price.singleSource && <p className="text-xs text-ash">{c.capHalved}</p>}
-      <p className="text-sm text-ash">{m.inverse ? c.doubleBtc : c.pricedAgainstBtc(ticker)}</p>
-      <p className="text-xs text-ash">{c.chartNote}</p>
+        <Stat label={c.perBlockCap} sats={m.params.perBlockNotionalCapSats} />
+      </Stats>
+      {m.price.singleSource && <p className="text-xs text-lichen">{c.capHalved}</p>}
+      <p className="type-small text-lichen">{m.inverse ? c.doubleBtc : c.pricedAgainstBtc(ticker)}</p>
+      <p className="text-xs text-lichen">{c.chartNote}</p>
     </section>
   );
 }

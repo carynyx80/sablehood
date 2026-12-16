@@ -2,42 +2,84 @@
 
 import type { ReactNode } from "react";
 import { perpsCopy } from "@/config";
-import { Callout } from "@/components/ui/Callout";
+import { useReportRead } from "@/components/shell/ShellState";
+import { StatusLine } from "@/components/ui/StatusLine";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { SatsFigure } from "@/components/ui/Figure";
 import { cx } from "@/components/ui/cx";
 import type { DualReadResult } from "@/lib/dualRead";
 import { formatInteger } from "@/lib/format";
 
-/** Honest state of a dual read: who agreed at which block, or why signing is off. */
+/**
+ * Honest state of a dual read, as one quiet line next to the figures it covers: which block the figures were read
+ * at, or why signing is off. The same state feeds the one-line read state in the top bar, so this line stays small.
+ */
 export function ReadStatus({ r, testId }: { r: DualReadResult<unknown> | undefined; testId?: string }) {
   const c = perpsCopy.reads;
+  useReportRead(r);
   if (!r) return <Skeleton className="h-5 w-48" label={c.loading} />;
   if (r.status === "agree")
     return (
-      <p data-testid={testId} data-read="agree" className="font-mono text-xs text-ash tnum">
+      <StatusLine tone="rise" data-testid={testId} data-read="agree" className="type-small text-lichen">
         {c.agree(r.sources.length, formatInteger(r.blockNumber))}
-      </p>
+      </StatusLine>
     );
   const text = r.status === "single" ? c.single : r.status === "disagree" ? c.disagree : c.unavailable;
   return (
-    <div data-testid={testId} data-read={r.status}>
-      <Callout tone={r.status === "single" ? "warn" : "danger"}>{text}</Callout>
+    <StatusLine as="div" tone={r.status === "single" ? "lamp" : "ember"} data-testid={testId} data-read={r.status} className="type-small text-lichen">
+      {text}
+    </StatusLine>
+  );
+}
+
+const toneText = { rise: "text-rise", ember: "text-ember", lamp: "text-lamp" } as const;
+
+/**
+ * One register row (DESIGN.md section 5): label left in Franklin, the figure right in Martian Mono on the panel's
+ * digit grid, a note beneath it in 12 px lichen. Pass `sats` for an amount of sats: it renders as the register
+ * figure (integer sats, BTC beneath). Rows sit in a `Stats` list, which draws the rules between them.
+ */
+export function Stat({
+  label,
+  value,
+  sub,
+  testId,
+  tone,
+  sats,
+  words,
+}: {
+  label: string;
+  value?: ReactNode;
+  sub?: ReactNode;
+  testId?: string;
+  tone?: "rise" | "ember" | "lamp";
+  sats?: bigint | null;
+  /** The value is words (a state, a name), set in Franklin rather than the figure face. */
+  words?: boolean;
+}) {
+  return (
+    <div className="flex min-h-10 items-baseline justify-between gap-4 py-2.5">
+      <dt className="type-label min-w-0 flex-1 text-lichen">{label}</dt>
+      <dd className="flex min-w-0 max-w-[62%] flex-col items-end text-right">
+        {sats !== undefined ? (
+          <SatsFigure sats={sats} testId={testId} />
+        ) : (
+          <span data-testid={testId} className={cx(words ? "text-[0.9375rem] font-medium" : "type-figure", "max-w-full break-words", tone ? toneText[tone] : "text-bone")}>
+            {value}
+          </span>
+        )}
+        {sub && <span className="mt-0.5 text-[0.75rem] leading-4 text-lichen">{sub}</span>}
+      </dd>
     </div>
   );
 }
 
-export function Stat({ label, value, sub, testId, tone }: { label: string; value: ReactNode; sub?: ReactNode; testId?: string; tone?: "rise" | "ember" | "lamp" }) {
+/** The rows of a register: a definition list with a seam rule between rows. */
+export function Stats({ children, className, testId }: { children: ReactNode; className?: string; testId?: string }) {
   return (
-    <div className="min-w-0">
-      <p className="text-xs text-ash">{label}</p>
-      <p
-        data-testid={testId}
-        className={cx("mt-0.5 truncate text-[1.02rem] font-semibold tnum", tone === "rise" ? "text-rise" : tone === "ember" ? "text-ember" : tone === "lamp" ? "text-lamp" : "text-bone")}
-      >
-        {value}
-      </p>
-      {sub && <p className="mt-0.5 truncate text-xs text-ash tnum">{sub}</p>}
-    </div>
+    <dl className={cx("divide-y divide-seam", className)} data-testid={testId}>
+      {children}
+    </dl>
   );
 }
 
@@ -65,11 +107,11 @@ export function Field({
   disabled?: boolean;
 }) {
   return (
-    <div>
-      <label htmlFor={id} className="text-xs text-ash">
+    <div className="min-w-0">
+      <label htmlFor={id} className="type-label text-lichen">
         {label}
       </label>
-      <div className="field mt-1 flex h-auto items-center px-0">
+      <div className="field mt-1.5 flex h-auto items-center px-0">
         <input
           id={id}
           data-testid={testId}
@@ -81,12 +123,12 @@ export function Field({
           placeholder={placeholder}
           onChange={(e) => onChange(e.target.value)}
           aria-describedby={help ? `${id}-help` : undefined}
-          className="h-12 min-w-0 flex-1 bg-transparent px-4 text-[1.02rem] font-medium text-bone tnum outline-none placeholder:text-ash/60 disabled:opacity-50"
+          className="type-figure h-12 min-w-0 flex-1 bg-transparent px-4 text-bone outline-none placeholder:text-lichen disabled:cursor-not-allowed disabled:text-lichen"
         />
-        {suffix && <span className="pr-3 text-sm text-ash">{suffix}</span>}
+        {suffix && <span className="type-small pr-4 text-lichen">{suffix}</span>}
       </div>
       {help && (
-        <p id={`${id}-help`} className="mt-1 text-xs text-ash">
+        <p id={`${id}-help`} className="type-small mt-1.5 text-lichen">
           {help}
         </p>
       )}

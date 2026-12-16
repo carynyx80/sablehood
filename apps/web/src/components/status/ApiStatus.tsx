@@ -43,10 +43,10 @@ export function ApiStatus() {
         <section className="card overflow-hidden" aria-labelledby="api-title" data-testid="api-status" data-state={state?.status ?? "loading"}>
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-seam px-5 py-4">
             <div>
-              <h2 id="api-title" className="font-display text-2xl text-bone">
+              <h2 id="api-title" className="type-h3 text-bone">
                 {copy.status.apiTitle}
               </h2>
-              {state?.status === "ok" && <p className="mt-1 font-mono text-xs text-ash">{copy.status.apiSource(state.base)}</p>}
+              {state?.status === "ok" && <p className="mt-1 font-mono text-xs text-lichen">{copy.status.apiSource(state.base)}</p>}
             </div>
             <div className="flex items-center gap-2">
               {state?.status === "ok" && (
@@ -86,12 +86,15 @@ export function ApiStatus() {
   );
 }
 
-function Row({ k, children, tone }: { k: string; children: ReactNode; tone?: "rise" | "lamp" | "ember" | "neutral" }) {
+function Row({ k, sub, children, tone }: { k: string; sub?: string; children: ReactNode; tone?: "rise" | "lamp" | "ember" | "neutral" }) {
   return (
     <div className="flex flex-col gap-1 px-5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
-      <dt className="text-sm text-bone">{k}</dt>
-      <dd className="flex flex-wrap items-center gap-2 font-mono text-xs break-all text-ash">
-        {tone && <span className={`size-2 rounded-full ${tone === "rise" ? "bg-rise" : tone === "lamp" ? "bg-lamp" : tone === "ember" ? "bg-ember" : "bg-ash"}`} aria-hidden />}
+      <dt className="min-w-0 text-sm text-bone">
+        {k}
+        {sub && <span className="block font-mono text-xs break-all text-lichen">{sub}</span>}
+      </dt>
+      <dd className="flex flex-wrap items-center gap-2 text-sm break-all text-lichen tnum">
+        {tone && <span className={`size-2 rounded-full ${tone === "rise" ? "bg-rise" : tone === "lamp" ? "bg-lamp" : tone === "ember" ? "bg-ember" : "bg-lichen"}`} aria-hidden />}
         {children}
       </dd>
     </div>
@@ -101,7 +104,7 @@ function Row({ k, children, tone }: { k: string; children: ReactNode; tone?: "ri
 function Section({ title, children, testId }: { title: string; children: ReactNode; testId?: string }) {
   return (
     <div data-testid={testId}>
-      <h3 className="eyebrow px-5 pt-4">{title}</h3>
+      <h3 className="type-label px-5 pt-4 text-lichen">{title}</h3>
       <dl className="divide-y divide-seam">{children}</dl>
     </div>
   );
@@ -113,7 +116,7 @@ function Body({ b }: { b: StatusBody }) {
   const tone = bridgeTone(b.bridge);
   return (
     <div className="pb-3">
-      <p className="px-5 pt-3 text-xs text-ash">{s.checkedAt(b.at)}</p>
+      <p className="px-5 pt-3 text-xs text-lichen">{s.checkedAt(b.at)}</p>
       <Section title={s.sections.contracts}>
         <Row k={`chain ${b.chainId}`} tone={b.contracts === "deployed" ? "rise" : "lamp"}>
           {b.contracts === "deployed" ? s.deployed : s.notDeployed}
@@ -126,8 +129,8 @@ function Body({ b }: { b: StatusBody }) {
           </Row>
         ) : (
           b.rpc.map((p) => (
-            <Row key={p.name} k={`${p.name} · ${p.host}`} tone={p.ok ? "rise" : "ember"}>
-              {p.ok ? `${s.block(p.blockNumber ?? "?")} · ${s.latency(p.latencyMs)}` : `${s.down}: ${p.error ?? ""}`}
+            <Row key={p.name} k={p.name} sub={p.host} tone={p.ok ? "rise" : "ember"}>
+              {p.ok ? `${s.block(p.blockNumber ?? "?")}, ${s.latency(p.latencyMs)}` : `${s.down}: ${p.error ?? ""}`}
             </Row>
           ))
         )}
@@ -137,7 +140,7 @@ function Body({ b }: { b: StatusBody }) {
           const x = b.bitcoin[k];
           return (
             <Row key={k} k={k} tone={x.ok ? "rise" : x.error === "not-configured" ? "lamp" : "ember"}>
-              {x.ok ? `${s.height(x.height ?? 0)} · ${s.latency(x.latencyMs ?? 0)}` : x.error === "not-configured" ? s.notConfigured : `${s.down}: ${x.error ?? ""}`}
+              {x.ok ? `${s.height(x.height ?? 0)}, ${s.latency(x.latencyMs ?? 0)}` : x.error === "not-configured" ? s.notConfigured : `${s.down}: ${x.error ?? ""}`}
             </Row>
           );
         })}
@@ -166,7 +169,7 @@ function Body({ b }: { b: StatusBody }) {
       {b.balances.length > 0 && (
         <Section title={s.sections.balances}>
           {b.balances.map((x) => (
-            <Row key={`${x.service}:${x.address}`} k={`${x.service} · ${x.address}`} tone={x.balanceWei ? "neutral" : "ember"}>
+            <Row key={`${x.service}:${x.address}`} k={x.service} sub={x.address} tone={x.balanceWei ? "neutral" : "ember"}>
               {x.balanceWei ? s.wei(x.balanceWei) : `${s.down}: ${x.error ?? ""}`}
             </Row>
           ))}

@@ -28,7 +28,7 @@ export function OverviewPanel({ o }: { o: BridgeOverview }) {
   return (
     <section aria-labelledby="bridge-overview" className="card p-5 md:p-6" data-testid="bridge-overview">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="bridge-overview" className="font-display text-2xl text-bone">
+        <h2 id="bridge-overview" className="type-h3 text-bone">
           {c.title}
         </h2>
         {pause.paused ? (
@@ -60,13 +60,13 @@ export function OverviewPanel({ o }: { o: BridgeOverview }) {
             <span data-testid="bridge-unhealthy">{c.unhealthy}</span>
           </Callout>
         )}
-        {!pause.paused && o.blocker !== "none" && <p className="text-sm text-ash" data-testid="mint-blocker">{c.blocker[o.blocker]}</p>}
+        {!pause.paused && o.blocker !== "none" && <p className="text-sm text-lichen" data-testid="mint-blocker">{c.blocker[o.blocker]}</p>}
       </div>
 
       <div className="mt-5" data-testid="mint-bucket">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <p className="text-sm text-bone">{c.bucket}</p>
-          <p className="text-xs text-ash tnum">{bucket.secondsToFull === 0 ? c.bucketFull : c.bucketRefills(remaining(bucket.secondsToFull))}</p>
+          <p className="text-xs text-lichen tnum">{bucket.secondsToFull === 0 ? c.bucketFull : c.bucketRefills(remaining(bucket.secondsToFull))}</p>
         </div>
         <div
           role="meter"
@@ -75,18 +75,18 @@ export function OverviewPanel({ o }: { o: BridgeOverview }) {
           aria-valuemax={Number(bucket.capacity)}
           aria-valuenow={Number(bucket.available)}
           aria-valuetext={`${sats(bucket.available)} / ${sats(bucket.capacity)}`}
-          className="mt-2 h-2.5 overflow-hidden rounded-full border border-transparent bg-stone/70"
+          className="mt-2 h-2.5 overflow-hidden rounded-control bg-peat"
         >
-          <div className="h-full rounded-full bg-gild transition-[width] duration-500" style={{ width: `${Math.round(bucket.fill * 100)}%` }} />
+          <div className="h-full rounded-control bg-bone transition-[width] duration-500" style={{ width: `${Math.round(bucket.fill * 100)}%` }} />
         </div>
-        <p className="mt-2 text-xs text-ash tnum">{c.bucketDetail(sats(o.params.mintLimitPer24hSats), sats(bucket.refillPerHour))}</p>
+        <p className="mt-2 text-xs text-lichen tnum">{c.bucketDetail(sats(o.params.mintLimitPer24hSats), sats(bucket.refillPerHour))}</p>
       </div>
 
       <dl className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-2 sm:grid-cols-2 xl:grid-cols-3">
         <Field label={c.available} value={sats(bucket.available)} testId="available-capacity" />
         <Field label={c.headroom} value={<span title={c.headroomNote}>{sats(o.mintHeadroom)}</span>} />
         <Field label={c.supply(brand.satsToken.symbol)} value={`${sats(o.totalSupply)} / ${sats(o.params.globalSupplyCapSats)}`} />
-        <Field label={c.perDeposit} value={`${formatBtc(o.params.perDepositCapSats, { trim: true })} · ${sats(o.params.perDepositCapSats)}`} />
+        <Field label={c.perDeposit} value={`${formatBtc(o.params.perDepositCapSats, { trim: true })} (${sats(o.params.perDepositCapSats)})`} />
         <Field label={c.minDeposit} value={sats(o.params.minDepositSats)} />
         <Field label={c.minWithdrawal} value={sats(o.params.minWithdrawalSats)} />
         <Field label={c.minConf} value={formatInteger(o.params.minConf)} />

@@ -24,7 +24,7 @@ const lower = (h: string) => h.toLowerCase();
 function confText(cs: Confirmations): string {
   if (cs.status === "unknown-block") return t.unknownBlock;
   if (cs.status === "not-in-best-chain") return t.staleBlock;
-  return `${cs.status === "confirmed" ? t.confirmed(cs.confirmations) : t.confirming(cs.confirmations, cs.needed)} · ${t.atHeight(cs.height)}`;
+  return `${cs.status === "confirmed" ? t.confirmed(cs.confirmations) : t.confirming(cs.confirmations, cs.needed)}, ${t.atHeight(cs.height)}`;
 }
 
 const confs = (b: BlockView | undefined, bestHeight: bigint, minConf: number): Confirmations =>
@@ -66,20 +66,20 @@ export function DepositTracker({
 
   return (
     <section aria-labelledby="tracker-title" className="card p-5 md:p-6" data-testid="deposit-tracker">
-      <h2 id="tracker-title" className="font-display text-2xl text-bone">
+      <h2 id="tracker-title" className="type-h3 text-bone">
         {t.title}
       </h2>
       {account.logsTruncated && <p className="mt-2 text-xs text-lamp">{t.logsTruncated}</p>}
 
-      <h3 className="eyebrow mt-5">{t.observedTitle}</h3>
-      <p className="mt-1 text-xs text-ash">{t.observedNote}</p>
+      <h3 className="type-label mt-5 text-lichen">{t.observedTitle}</h3>
+      <p className="mt-1 text-xs text-lichen">{t.observedNote}</p>
       <div className="mt-3" data-testid="observed-payments" data-api={api?.status ?? "loading"}>
         {api === null ? null : api.status === "not-configured" ? (
-          <p className="text-sm text-ash">{t.apiOff}</p>
+          <p className="text-sm text-lichen">{t.apiOff}</p>
         ) : api.status !== "ok" ? (
-          <p className="text-sm text-ash">{t.apiFailed(api.status === "http-error" ? `HTTP ${api.httpStatus}${api.code ? ` ${api.code}` : ""}` : api.status === "unreachable" ? api.error : api.error)}</p>
+          <p className="text-sm text-lichen">{t.apiFailed(api.status === "http-error" ? `HTTP ${api.httpStatus}${api.code ? ` ${api.code}` : ""}` : api.status === "unreachable" ? api.error : api.error)}</p>
         ) : observed.length === 0 ? (
-          <p className="text-sm text-ash">{t.observedEmpty}</p>
+          <p className="text-sm text-lichen">{t.observedEmpty}</p>
         ) : (
           <ul className="grid grid-cols-[minmax(0,1fr)] gap-3">
             {observed.map((p) => {
@@ -93,8 +93,8 @@ export function DepositTracker({
               ];
               const txid = displayHash(p.txid);
               return (
-                <li key={`${p.txid}:${p.vout}`} className="rounded-xl border border-transparent bg-stone/70 p-4">
-                  <p className="font-mono text-xs break-all text-ash">
+                <li key={`${p.txid}:${p.vout}`} className="rounded-field bg-peat p-4">
+                  <p className="font-mono text-xs break-all text-lichen">
                     {txid}:{p.vout}
                   </p>
                   {!p.agreed && <p className="mt-1 text-xs text-lamp">{t.notAgreed}</p>}
@@ -116,14 +116,14 @@ export function DepositTracker({
 
       <ul className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-3" data-testid="proven-deposits">
         {account.deposits.length === 0 ? (
-          <li className="text-sm text-ash">{t.empty}</li>
+          <li className="text-sm text-lichen">{t.empty}</li>
         ) : (
           account.deposits.map((d) => <DepositItem key={String(d.id)} d={d} addrs={addrs} bestHeight={bestHeight} minConf={minConf} gate={gate} onChanged={onChanged} />)
         )}
       </ul>
 
       <form
-        className="mt-6 rounded-xl border border-transparent bg-stone/70 p-4"
+        className="mt-6 rounded-field bg-peat p-4"
         onSubmit={(e) => {
           e.preventDefault();
           onCheck();
@@ -131,8 +131,8 @@ export function DepositTracker({
         data-testid="check-block"
       >
         <p className="text-sm font-medium text-bone">{t.checkTitle}</p>
-        <p className="mt-1 text-xs text-ash">{t.checkHelp}</p>
-        <label className="mt-3 block text-xs text-ash" htmlFor="check-hash">
+        <p className="mt-1 text-xs text-lichen">{t.checkHelp}</p>
+        <label className="mt-3 block text-xs text-lichen" htmlFor="check-hash">
           {t.checkLabel}
         </label>
         <div className="mt-1 flex flex-col gap-2 sm:flex-row">
@@ -180,14 +180,14 @@ function DepositItem({ d, addrs, bestHeight, minConf, gate, onChanged }: { d: De
   ];
   const tone = d.state === "minted" ? "rise" : d.state === "queued" ? "lamp" : d.state === "refunded" ? "neutral" : "ember";
   return (
-    <li className="rounded-xl border border-transparent bg-stone/70 p-4" data-testid="deposit-item" data-state={d.state}>
+    <li className="rounded-field bg-peat p-4" data-testid="deposit-item" data-state={d.state}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-base text-bone tnum">{formatSats(d.sats)}</span>
         <Badge tone={tone} dot>
           {t.state[d.state]}
         </Badge>
       </div>
-      <p className="mt-1 font-mono text-xs break-all text-ash">
+      <p className="mt-1 font-mono text-xs break-all text-lichen">
         {t.txid}: {txid}:{d.vout}
       </p>
       <div className="mt-3">
@@ -196,7 +196,7 @@ function DepositItem({ d, addrs, bestHeight, minConf, gate, onChanged }: { d: De
       <div className="mt-3">
         <Stepper steps={steps} label={txid} />
       </div>
-      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ash">
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-lichen">
         <span>
           {t.proofTx}: <ChainTxLink hash={d.proofTx} />
         </span>
@@ -209,10 +209,10 @@ function DepositItem({ d, addrs, bestHeight, minConf, gate, onChanged }: { d: De
       </div>
       {d.state === "queued" && (
         <div className="mt-3 flex flex-col items-start gap-2">
-          <p className="text-xs text-ash">{t.mintQueuedNote}</p>
+          <p className="text-xs text-lichen">{t.mintQueuedNote}</p>
           <Button
             size="sm"
-            variant="primary"
+            variant="solid"
             disabled={!gate.ok || d.blocker !== "none" || write.busy}
             onClick={() => void write.send({ address: addrs.bridge, abi: SableBridgeAbi, functionName: "mintQueued", args: [d.id] })}
             data-testid="mint-queued"
@@ -240,11 +240,11 @@ function Refund({ d, addrs, gate, onChanged }: { d: DepositView; addrs: BridgeAd
     void write.send({ address: addrs.bridge, abi: SableBridgeAbi, functionName: "setRefundScript", args: [d.id, parsed.scriptHex, feeSats] });
   }, [parsed, feeSats, write, addrs.bridge, d.id]);
   if (d.state === "refunded") return <p className="mt-3 text-sm text-rise">{t.refundPaid}</p>;
-  if (d.refund) return <p className="mt-3 text-sm text-ash">{t.refundSet(formatSats(d.refund.maxFeeSats))}</p>;
+  if (d.refund) return <p className="mt-3 text-sm text-lichen">{t.refundSet(formatSats(d.refund.maxFeeSats))}</p>;
   return (
     <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-2">
       <p className="text-sm font-medium text-bone">{t.refundTitle}</p>
-      <p className="text-xs text-ash">{t.refundHelp}</p>
+      <p className="text-xs text-lichen">{t.refundHelp}</p>
       <input
         aria-label={bridgeCopy.withdraw.address}
         value={address}
@@ -260,7 +260,7 @@ function Refund({ d, addrs, gate, onChanged }: { d: DepositView; addrs: BridgeAd
         onChange={(e) => setFee(e.target.value)}
         className="field h-11 w-auto px-3 font-mono text-sm"
       />
-      <Button size="sm" variant="primary" disabled={!gate.ok || !valid || write.busy} onClick={submit}>
+      <Button size="sm" variant="solid" disabled={!gate.ok || !valid || write.busy} onClick={submit}>
         {t.refundSubmit}
       </Button>
       <GateNotice gate={gate} />

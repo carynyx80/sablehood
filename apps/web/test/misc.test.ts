@@ -10,18 +10,44 @@ import { isDelegationCode, normalizeScanInput, verdictFrom } from "@/lib/scan";
 
 const t = brand.theme;
 
-describe("palette contrast (WCAG AA, 4.5:1 for body text)", () => {
-  const texts = ["bone", "ash", "gild", "frost", "rise", "ember", "lamp"] as const;
-  const surfaces = ["sable", "pelt", "stone"] as const;
+describe("palette contrast (WCAG 2.x; DESIGN.md section 2)", () => {
+  // Text colours on every ground they can meet: AA body text, 4.5:1.
+  const texts = ["bone", "lichen", "gild", "frost", "rise", "ember", "lamp"] as const;
+  const surfaces = ["sable", "moss", "peat"] as const;
   for (const fg of texts)
     for (const bg of surfaces)
       it(`${fg} on ${bg}`, () => {
         expect(contrastRatio(t[fg], t[bg])).toBeGreaterThanOrEqual(4.5);
       });
-  for (const bg of ["gild", "lamp", "bone"] as const)
-    it(`sable on ${bg} (filled buttons and badges)`, () => {
-      expect(contrastRatio(t.sable, t[bg])).toBeGreaterThanOrEqual(4.5);
+
+  // Ink on the filled grounds: lime fields and primary buttons, the bone button, state fills and badges.
+  for (const bg of ["gild", "bone", "rise", "ember", "lamp", "frost"] as const)
+    it(`ink on ${bg}`, () => {
+      expect(contrastRatio(t.ink, t[bg])).toBeGreaterThanOrEqual(4.5);
     });
+  it("bark on gild (source lines on lime)", () => {
+    expect(contrastRatio(t.bark, t.gild)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // Control borders need 3:1 against the grounds they sit on (non-text contrast).
+  for (const bg of ["sable", "moss"] as const)
+    it(`rule on ${bg} (control borders)`, () => {
+      expect(contrastRatio(t.rule, t[bg])).toBeGreaterThanOrEqual(3);
+    });
+
+  // The figures DESIGN.md states for its pairs, so the table and the tokens cannot drift apart.
+  it("matches the ratios DESIGN.md states", () => {
+    const stated: [keyof typeof t, keyof typeof t, number][] = [
+      ["bone", "sable", 16.82],
+      ["lichen", "sable", 7.5],
+      ["ink", "gild", 16.7],
+      ["bark", "gild", 8.22],
+      ["rule", "sable", 3.67],
+      ["rule", "moss", 3.4],
+      ["seam", "sable", 1.51],
+    ];
+    for (const [fg, bg, ratio] of stated) expect(contrastRatio(t[fg] as string, t[bg] as string), `${fg} on ${bg}`).toBeCloseTo(ratio, 1);
+  });
 
   it("computes known reference ratios", () => {
     expect(contrastRatio("#000000", "#ffffff")).toBeCloseTo(21, 5);
@@ -29,27 +55,12 @@ describe("palette contrast (WCAG AA, 4.5:1 for body text)", () => {
     expect(hexToRgb("#abc")).toEqual([0xaa, 0xbb, 0xcc]);
   });
 
-  for (const bg of ["gild", "rise", "ember", "frost"] as const)
-    it(`on-accent text on ${bg} (filled buttons)`, () => {
-      expect(contrastRatio(t.onAccent, t[bg])).toBeGreaterThanOrEqual(4.5);
-    });
-  for (const [name, wash] of Object.entries(t.pastel))
-    it(`ink and accent text stay readable on the ${name} wash`, () => {
-      expect(contrastRatio(t.bone, wash)).toBeGreaterThanOrEqual(4.5);
-      expect(contrastRatio(t.ash, wash)).toBeGreaterThanOrEqual(4.5);
-    });
-
   it("globals.css mirrors the palette in brand.ts", () => {
     const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
-    const tokens: [string, string][] = [
-      ...[...texts, ...surfaces].map((n) => [n, t[n]] as [string, string]),
-      ["on-accent", t.onAccent],
-      ["sun", t.sun],
-      ...Object.entries(t.pastel),
-    ];
-    for (const [name, hex] of tokens) {
+    const names = ["sable", "moss", "peat", "seam", "rule", "bone", "lichen", "gild", "ink", "bark", "rise", "ember", "lamp", "frost"] as const;
+    for (const name of names) {
       const m = css.match(new RegExp(`--color-${name}:\\s*(#[0-9a-fA-F]{6})`));
-      expect(m?.[1]?.toLowerCase(), name).toBe(hex.toLowerCase());
+      expect(m?.[1]?.toLowerCase(), name).toBe(t[name].toLowerCase());
     }
   });
 });

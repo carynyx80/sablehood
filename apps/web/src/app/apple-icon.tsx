@@ -29,7 +29,7 @@ export default function AppleIcon() {
             height: 128,
             borderTopLeftRadius: 50,
             borderTopRightRadius: 50,
-            background: `linear-gradient(170deg, ${t.sun}, ${t.gild} 55%, ${t.gildDeep})`,
+            background: t.gild,
             display: "flex",
             justifyContent: "center",
             position: "relative",

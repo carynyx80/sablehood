@@ -79,7 +79,7 @@ export function KeyMeter({
           />
         )}
       </svg>
-      <figcaption className="mt-2 flex justify-between font-mono text-[0.7rem] text-ash tnum">
+      <figcaption className="mt-2 flex justify-between text-[0.8125rem] text-ash tnum">
         <span>{summary}</span>
         <span>{copy.components.keyMeterRemaining(total - count)}</span>
       </figcaption>

@@ -61,7 +61,6 @@ export const copy = {
     soundOn: "Sound on",
     soundOff: "Sound off",
     sound: "Sound",
-    replayIntro: "Replay intro",
     menu: "Menu",
     close: "Close",
     dragToClose: "Drag down to close",
@@ -69,6 +68,7 @@ export const copy = {
     chainConfigUnverified: "Network settings not yet verified",
     chainConfigVerified: "Network settings verified",
     footerNote: "Nothing here is investment advice.",
+    runsOn: (chain: string) => `${N} runs on ${chain}.`,
     homeLink: `${N} home`,
   },
 
@@ -79,30 +79,6 @@ export const copy = {
     account: "Account",
     disconnect: "Disconnect",
     connectPrompt: "Connect a wallet to see balances on this network.",
-  },
-
-  intro: {
-    region: "Introduction",
-    exampleLabel: "Example · Bitcoin genesis block header, height 0",
-    liveLabel: (height: number) => `Bitcoin block header · height ${height.toLocaleString("en-US")}`,
-    fields: { version: "version", prev: "prev", merkle: "merkle", time: "time", bits: "bits", nonce: "nonce" },
-    headerTitle: "80-byte header",
-    hashLabel: "sha256d",
-    hashNote: "Double SHA-256 of the header above: the block's hash.",
-    boot: [
-      { k: "network", v: brand.chain.name },
-      { k: "unit", v: "BTC · 1 BTC = 100,000,000 sats" },
-      { k: "launch", v: "paired with cbBTC" },
-      { k: "vault", v: "wallet + one-time WOTS+ key" },
-    ],
-    pillars: ["Launch", "Hold", "Trade"],
-    steps: ["Header", "Hash", "Mark", "Enter"],
-    enter: "Enter",
-    enterHint: "Press Enter",
-    skip: "Skip",
-    soundOn: "Sound on",
-    soundOff: "Sound off",
-    soundHint: "Sound starts only when you enter. Turn it off here or later in the menu.",
   },
 
   landing: {

@@ -31,7 +31,7 @@ export function RailTooltip({ label, enabled, children, className }: { label: st
           <span
             role="tooltip"
             style={{ left: pos.x, top: pos.y }}
-            className="pointer-events-none fixed z-[90] -translate-y-1/2 rounded-xl bg-bone px-3 py-1.5 text-[0.82rem] font-medium whitespace-nowrap text-on-accent shadow-lift"
+            className="pointer-events-none fixed z-[90] -translate-y-1/2 rounded-field bg-bone px-3 py-1.5 text-[0.875rem] font-medium whitespace-nowrap text-on-accent"
           >
             {label}
           </span>,

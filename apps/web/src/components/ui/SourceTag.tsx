@@ -8,7 +8,7 @@ export function SourceTag({ s }: { s: Pick<Sourced<unknown>, "verified" | "sourc
     <span className="inline-flex flex-wrap items-center gap-2">
       <Badge tone={s.verified ? "frost" : "lamp"} dot>
         {s.verified ? copy.badges.verified : copy.badges.unverified}
-        {s.vItem ? ` · ${s.vItem}` : ""}
+        {s.vItem ? ` (${s.vItem})` : ""}
       </Badge>
       <a
         href={s.sourceUrl}

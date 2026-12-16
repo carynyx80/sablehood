@@ -51,7 +51,7 @@ export async function GET(req: Request) {
             height: 410,
             borderTopLeftRadius: 150,
             borderTopRightRadius: 150,
-            background: `linear-gradient(170deg, ${t.sun}, ${t.gild} 50%, ${t.gildDeep})`,
+            background: t.gild,
             display: "flex",
           }}
         />

@@ -33,19 +33,12 @@ describe("palette contrast (WCAG AA, 4.5:1 for body text)", () => {
     it(`on-accent text on ${bg} (filled buttons)`, () => {
       expect(contrastRatio(t.onAccent, t[bg])).toBeGreaterThanOrEqual(4.5);
     });
-  for (const [name, wash] of Object.entries(t.pastel))
-    it(`ink and accent text stay readable on the ${name} wash`, () => {
-      expect(contrastRatio(t.bone, wash)).toBeGreaterThanOrEqual(4.5);
-      expect(contrastRatio(t.ash, wash)).toBeGreaterThanOrEqual(4.5);
-    });
 
   it("globals.css mirrors the palette in brand.ts", () => {
     const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
     const tokens: [string, string][] = [
       ...[...texts, ...surfaces].map((n) => [n, t[n]] as [string, string]),
       ["on-accent", t.onAccent],
-      ["sun", t.sun],
-      ...Object.entries(t.pastel),
     ];
     for (const [name, hex] of tokens) {
       const m = css.match(new RegExp(`--color-${name}:\\s*(#[0-9a-fA-F]{6})`));

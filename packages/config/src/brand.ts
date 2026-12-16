@@ -12,15 +12,14 @@ export const brand = {
   // 8 decimals, so one base unit is one satoshi and every amount is still counted in sats.
   collateralToken: { name: "Coinbase Wrapped BTC", symbol: "cbBTC", decimals: 8 },
   lpToken: { name: "Sablehood Pool Share", symbol: "sLP" },
-  // Black and lime, dark only. Roles: sable canvas · pelt surface · stone inset · bone ink · ash muted · gild lime accent ·
-  // frost verified/post-quantum · rise gains · ember losses/burned · lamp warnings · pastel = deep tinted grounds (never text).
+  // Black and lime, dark only, flat ink (no glows or gradients). Roles: sable ground (true black), pelt raised panels,
+  // stone fields and wells, bone text, ash secondary text, gild lime used as a flat slab with black text on it.
+  // frost verified/post-quantum, rise gains, ember losses/burned, lamp countdowns: data meanings only.
   theme: {
-    sable: "#050505", pelt: "#0e0f0d", stone: "#161815", bone: "#f3f5ee", ash: "#9a9f93",
-    gild: "#c6ff3d", gildDeep: "#a6e01a", frost: "#6ee7d8", rise: "#3ee08f", ember: "#ff6a45", lamp: "#ffb547",
-    onAccent: "#050505",
-    pastel: { lilac: "#11160a", mint: "#0a1710", peach: "#1b0f0b", sky: "#0a1616", butter: "#19140a" },
-    sun: "#e6ffa8", // illustration only (glow highlights), never behind text
-    fonts: { display: "Geist", ui: "Geist", mono: "Geist Mono" },
+    sable: "#000000", pelt: "#121212", stone: "#1c1c1c", bone: "#ecece4", ash: "#8f8f87",
+    gild: "#c6ff3d", frost: "#6ee7d8", rise: "#3ee08f", ember: "#ff6a45", lamp: "#ffb547",
+    onAccent: "#000000",
+    fonts: { display: "Archivo", ui: "Archivo", mono: "Geist Mono" },
   },
   chain: { id: 4663, testnetId: 46630, name: "Robinhood Chain" },
   audit: { reportUrl: null as string | null },

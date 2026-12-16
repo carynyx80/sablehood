@@ -2,53 +2,50 @@
 
 /*
   Design tokens: the single source of style. Mirrored from brand.theme (packages/config/src/brand.ts);
-  test/misc.test.ts fails if the named colours drift or lose AA contrast.
+  test/misc.test.ts fails if the named colours drift or lose AA contrast. Direction: docs/design/direction.md.
 
-  Black and lime. Dark only. Token names are the brand's own; their roles:
-    sable  canvas (page ground, near-black)   pelt   surface (cards, sheets)    stone  inset (fields, wells, chips)
-    seam   hairline (white 8 %)               bone   ink (primary text)         ash    muted text
-    gild   lime: primary accent (CTAs, focus, live)                             frost  verified / post-quantum (aqua)
-    rise   gains, long, healthy (emerald, apart from lime)                      ember  losses, short, burned keys
-    lamp   warnings, countdowns
-    lilac · mint · peach · sky · butter  deep tinted grounds for panels (lime, rise, ember, frost, lamp); never text
-  Use opacity modifiers for tints (bg-gild/10, border-ember/30). No raw hex outside this file.
+  Black and lime, flat ink. No glows, gradients, grain or grids. Token names are the brand's own; their roles:
+    sable  ground (true black)        pelt   raised panels            stone  fields, wells, table heads
+    seam   1 px border (white 12 %)   bone   text                     ash    secondary text
+    gild   lime, used as a flat slab: the hero field, primary buttons, the active nav row, selection.
+           Black text on it. Never a glow, never a gradient, never thin lime strokes as decoration.
+    rise · ember · lamp · frost  data meanings only: gains, losses, countdowns, verified.
+  Use opacity modifiers for tints (border-ember/40). No raw hex outside this file.
 */
 @theme {
-  --color-sable: #050505;
-  --color-pelt: #0e0f0d;
-  --color-stone: #161815;
-  --color-seam: #ffffff14;
-  --color-seam-strong: #ffffff29;
-  --color-bone: #f3f5ee;
-  --color-ash: #9a9f93;
+  --color-sable: #000000;
+  --color-pelt: #121212;
+  --color-stone: #1c1c1c;
+  --color-seam: #ffffff1f;
+  --color-seam-strong: #ffffff33;
+  --color-bone: #ecece4;
+  --color-ash: #8f8f87;
   --color-gild: #c6ff3d;
-  --color-gild-light: #dcff86;
-  --color-gild-deep: #a6e01a;
-  --color-gild-soft: #141a08;
   --color-frost: #6ee7d8;
   --color-rise: #3ee08f;
   --color-ember: #ff6a45;
   --color-lamp: #ffb547;
-  --color-on-accent: #050505;
+  --color-on-accent: #000000;
 
-  --color-lilac: #11160a;
-  --color-mint: #0a1710;
-  --color-peach: #1b0f0b;
-  --color-sky: #0a1616;
-  --color-butter: #19140a;
-  --color-sun: #e6ffa8;
-
-  --font-display: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
-  --font-pixel: var(--font-geist-pixel-square), var(--font-geist-mono), ui-monospace, monospace;
 
-  --radius-card: 18px;
-  --radius-field: 12px;
-  --shadow-soft: 0 1px 0 0 #ffffff0a inset, 0 1px 2px 0 #00000066;
-  --shadow-lift: 0 1px 0 0 #ffffff0d inset, 0 18px 40px -18px #000000cc;
-  --shadow-float: 0 1px 0 0 #ffffff0f inset, 0 30px 70px -24px #000000e6, 0 0 0 1px #ffffff0a;
-  --shadow-glow: 0 0 0 1px #c6ff3d33, 0 10px 34px -10px #c6ff3d80;
+  /* Radius by hierarchy: panels 10 px, fields and buttons 6 px; fully round only for status dots and tags.
+     The stock scale is folded onto the same two steps. */
+  --radius-card: 10px;
+  --radius-field: 6px;
+  --radius-md: 6px;
+  --radius-lg: 6px;
+  --radius-xl: 6px;
+  --radius-2xl: 10px;
+  --radius-3xl: 10px;
+
+  /* No shadows on panels. One elevation level, for a modal or sheet. */
+  --shadow-soft: 0 0 #0000;
+  --shadow-lift: 0 0 #0000;
+  --shadow-float: 0 24px 64px #000000;
+
   --ease-hold: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
   --breakpoint-xs: 22rem;
@@ -67,13 +64,11 @@
   --rise: var(--color-rise);
   --ember: var(--color-ember);
   --lamp: var(--color-lamp);
-  --glow: color-mix(in oklab, var(--color-gild) 55%, transparent);
-  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
-  --tabbar-h: 68px;
+  --tabbar-h: 64px;
 }
 
 html {
@@ -87,37 +82,14 @@ html {
 body {
   min-height: 100dvh;
   font-family: var(--font-sans);
-  font-size: 0.97rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 400;
+  font-stretch: 100%;
   font-variant-numeric: tabular-nums;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-
-/* Lime light leaking in from the top edge, a faint measuring grid that fades out, and film grain. No image files. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0 0 auto 0;
-  height: 720px;
-  pointer-events: none;
-  z-index: 0;
-  background:
-    radial-gradient(46rem 18rem at 50% -9rem, color-mix(in oklab, var(--color-gild) 16%, transparent), transparent 70%),
-    radial-gradient(30rem 14rem at 92% -6rem, color-mix(in oklab, var(--color-gild) 7%, transparent), transparent 70%),
-    linear-gradient(to right, var(--color-seam) 1px, transparent 1px) 0 0 / 72px 72px,
-    linear-gradient(to bottom, var(--color-seam) 1px, transparent 1px) 0 0 / 72px 72px;
-  mask-image: linear-gradient(to bottom, #000 0%, transparent 85%);
-  opacity: 0.9;
-}
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 300;
-  background-image: var(--grain);
-  opacity: 0.03;
 }
 
 ::selection {
@@ -137,19 +109,43 @@ output {
   font-variant-numeric: tabular-nums;
 }
 
-/* Type scale: a tight grotesk for display and hero figures, the same family for UI, mono for numbers. */
+/*
+  Type: one family, Archivo, steered by its width axis.
+    display   wdth 62, wght 800, leading 0.86: big, condensed, ticker-board
+    heading   wdth 75, wght 700 (.font-display keeps this role for the many in-panel headings)
+    body/UI   wdth 100, wght 400/500, 16 px, leading 1.5
+    label     wdth 87, wght 600, 13 px, sentence case, no letter-spacing
+  Mono (Geist Mono) only for machine text: addresses, hashes, tx ids, raw integers in inputs.
+*/
+.type-display {
+  font-family: var(--font-display);
+  font-stretch: 62%;
+  font-weight: 800;
+  line-height: 0.86;
+  letter-spacing: -0.01em;
+}
 .font-display {
   font-family: var(--font-display);
+  font-stretch: 75%;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+}
+.type-display.font-display {
+  font-stretch: 62%;
+  font-weight: 800;
+}
+.type-label,
+.eyebrow {
+  font-family: var(--font-sans);
+  font-stretch: 87%;
   font-weight: 600;
-  letter-spacing: -0.045em;
+  font-size: 0.8125rem;
+  line-height: 1.25;
+  letter-spacing: 0;
+  text-transform: none;
 }
-.font-display em,
-.font-display i {
-  font-style: normal;
-  color: var(--gild);
-}
-.font-pixel {
-  font-family: var(--font-pixel);
+.eyebrow {
+  color: var(--ash);
 }
 h1,
 h2,
@@ -160,42 +156,22 @@ p {
   text-wrap: pretty;
 }
 
-/* Lime text that glows faintly, for live figures and hero accents. */
-.text-glow {
-  color: var(--gild);
-  text-shadow: 0 0 24px color-mix(in oklab, var(--color-gild) 45%, transparent);
+/* The one orchestrated moment: on first load the hero headline compresses into place, wdth 125 to 62. */
+@keyframes headline-compress {
+  from {
+    font-variation-settings: "wdth" 125;
+  }
+  to {
+    font-variation-settings: "wdth" 62;
+  }
 }
-
-/* Fine scanlines for terminal surfaces; decorative only. */
-.scanlines {
-  background-image: repeating-linear-gradient(to bottom, #ffffff06 0 1px, transparent 1px 3px);
+.headline-compress {
+  animation: headline-compress 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-
-/* Corner ticks: four 10 px lime brackets on a box, like a viewfinder. */
-.ticks {
-  position: relative;
-}
-.ticks::before,
-.ticks::after {
-  content: "";
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  pointer-events: none;
-  border-color: var(--gild);
-  opacity: 0.8;
-}
-.ticks::before {
-  top: -1px;
-  left: -1px;
-  border-top: 1px solid;
-  border-left: 1px solid;
-}
-.ticks::after {
-  right: -1px;
-  bottom: -1px;
-  border-right: 1px solid;
-  border-bottom: 1px solid;
+@media (prefers-reduced-motion: reduce) {
+  .headline-compress {
+    animation: none;
+  }
 }
 
 .hairline {
@@ -203,149 +179,107 @@ p {
 }
 
 @layer components {
-/* Surfaces: layered near-blacks with a 1 px hairline and a faint top highlight. */
-.card {
-  background: linear-gradient(180deg, color-mix(in oklab, var(--bone) 2.5%, var(--pelt)), var(--pelt) 40%);
-  border: 1px solid var(--seam);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-soft);
-}
-a.card,
-button.card {
-  transition:
-    box-shadow 0.25s var(--ease-out-soft),
-    transform 0.25s var(--ease-out-soft),
-    border-color 0.2s,
-    background-color 0.2s;
-}
-a.card:hover,
-button.card:hover {
-  border-color: color-mix(in oklab, var(--gild) 45%, transparent);
-  box-shadow: var(--shadow-lift), 0 0 0 1px color-mix(in oklab, var(--gild) 12%, transparent), 0 18px 50px -30px var(--glow);
-  transform: translateY(-2px);
-}
+  /* Panels: plain pelt boxes with a 1 px border. No gradient, no shadow, no hover lift. */
+  .card {
+    background: var(--pelt);
+    border: 1px solid var(--seam);
+    border-radius: var(--radius-card);
+  }
+  a.card,
+  button.card {
+    transition: border-color 0.15s;
+  }
+  a.card:hover,
+  button.card:hover {
+    border-color: color-mix(in oklab, var(--bone) 40%, transparent);
+  }
 
-.raised {
-  background: var(--stone);
-  border: 1px solid var(--seam);
-}
+  .raised {
+    background: var(--stone);
+    border: 1px solid var(--seam);
+  }
 
-/* Tinted panel: a lime glow from one corner on a near-black surface, for hero cards and highlights. */
-.wash {
-  background:
-    radial-gradient(90% 120% at 0% 0%, color-mix(in oklab, var(--color-gild) 10%, transparent), transparent 60%),
-    radial-gradient(80% 100% at 100% 100%, color-mix(in oklab, var(--color-frost) 5%, transparent), transparent 60%),
-    var(--pelt);
-}
-
-.seam-line {
-  background: linear-gradient(180deg, transparent, var(--gild) 20%, var(--gild) 80%, transparent);
-  box-shadow: 0 0 12px var(--glow);
-}
-
-.eyebrow {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--gild);
-}
-
-/* Form fields share one look. */
-.field {
-  height: 3rem;
-  width: 100%;
-  min-width: 0;
-  border-radius: var(--radius-field);
-  border: 1px solid var(--seam);
-  background: var(--sable);
-  padding: 0 1rem;
-  color: var(--bone);
-  outline: none;
-  box-shadow: inset 0 1px 2px #00000080;
-  transition:
-    border-color 0.15s,
-    box-shadow 0.15s;
-}
-.field::placeholder {
-  color: color-mix(in oklab, var(--ash) 70%, transparent);
-}
-.field:hover {
-  border-color: var(--color-seam-strong);
-}
-.field:focus,
-.field:focus-within {
-  border-color: color-mix(in oklab, var(--gild) 70%, transparent);
-  box-shadow:
-    0 0 0 3px color-mix(in oklab, var(--gild) 14%, transparent),
-    0 0 24px -6px var(--glow);
-}
+  /* Form fields share one look. */
+  .field {
+    height: 3rem;
+    width: 100%;
+    min-width: 0;
+    border-radius: var(--radius-field);
+    border: 1px solid var(--seam);
+    background: var(--stone);
+    padding: 0 1rem;
+    color: var(--bone);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .field::placeholder {
+    color: var(--ash);
+  }
+  .field:hover {
+    border-color: var(--color-seam-strong);
+  }
+  .field:focus,
+  .field:focus-within {
+    border-color: var(--bone);
+  }
 }
 
 .prose-hold {
   color: var(--bone);
-  line-height: 1.75;
-  font-size: 1.02rem;
+  line-height: 1.65;
+  font-size: 1.0625rem;
+  max-width: 72ch;
 }
 .prose-hold > * + * {
   margin-top: 1.1em;
 }
 .prose-hold h2 {
   font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  font-size: 1.85rem;
-  line-height: 1.18;
+  font-stretch: 75%;
+  font-weight: 700;
+  font-size: 2rem;
+  line-height: 1.05;
   margin-top: 2.2em;
   scroll-margin-top: 6rem;
 }
 .prose-hold h3 {
-  font-weight: 650;
-  font-size: 1.06rem;
+  font-stretch: 87%;
+  font-weight: 700;
+  font-size: 1.125rem;
   margin-top: 1.8em;
   scroll-margin-top: 6rem;
 }
 .prose-hold p,
 .prose-hold li {
-  color: color-mix(in oklab, var(--bone) 82%, var(--ash));
+  color: color-mix(in oklab, var(--bone) 85%, var(--ash));
 }
 .prose-hold a {
-  color: var(--gild);
-  font-weight: 550;
+  color: var(--bone);
+  font-weight: 500;
   text-decoration: underline;
-  text-decoration-color: color-mix(in oklab, var(--gild) 35%, transparent);
+  text-decoration-color: var(--gild);
+  text-decoration-thickness: 2px;
   text-underline-offset: 3px;
 }
 .prose-hold a:hover {
-  text-decoration-color: var(--gild);
+  background: var(--gild);
+  color: var(--color-on-accent);
+  text-decoration-color: transparent;
 }
 .prose-hold ul {
-  list-style: none;
-  padding-left: 0;
+  list-style: disc;
+  padding-left: 1.2em;
 }
-.prose-hold ul > li {
-  position: relative;
-  padding-left: 1.3em;
-}
-.prose-hold ul > li::before {
-  content: "";
-  position: absolute;
-  left: 0.15em;
-  top: 0.7em;
-  width: 0.4em;
-  height: 0.4em;
-  background: var(--gild);
-  border-radius: 1px;
+.prose-hold ul > li::marker {
+  color: var(--ash);
 }
 .prose-hold ol {
   list-style: decimal;
   padding-left: 1.4em;
 }
 .prose-hold ol > li::marker {
-  color: var(--gild);
-  font-weight: 650;
-  font-size: 0.9em;
+  color: var(--ash);
+  font-weight: 600;
 }
 .prose-hold li + li {
   margin-top: 0.45em;
@@ -353,25 +287,23 @@ button.card:hover {
 .prose-hold code {
   font-family: var(--font-mono);
   font-size: 0.86em;
-  color: var(--color-gild-light);
+  color: var(--bone);
   background: var(--stone);
-  border: 1px solid var(--seam);
-  border-radius: 7px;
+  border-radius: 4px;
   padding: 0.08em 0.36em;
   overflow-wrap: anywhere;
 }
 .prose-hold pre {
   font-family: var(--font-mono);
   font-size: 0.85rem;
-  background: var(--sable);
+  background: var(--stone);
   border: 1px solid var(--seam);
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   padding: 1rem 1.1rem;
   overflow-x: auto;
   line-height: 1.6;
 }
 .prose-hold pre code {
-  color: var(--bone);
   background: none;
   border: 0;
   padding: 0;
@@ -379,19 +311,18 @@ button.card:hover {
 .prose-hold table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.93rem;
+  font-size: 0.95rem;
 }
 .prose-hold .table-wrap {
   overflow-x: auto;
   border: 1px solid var(--seam);
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   background: var(--pelt);
 }
 .prose-hold tbody th {
   text-align: left;
-  font-family: var(--font-sans);
-  font-weight: 650;
-  font-size: 0.93rem;
+  font-weight: 600;
+  font-size: 0.95rem;
   color: var(--bone);
   padding: 0.75rem 0.95rem;
   border-bottom: 1px solid var(--seam);
@@ -399,10 +330,10 @@ button.card:hover {
 }
 .prose-hold thead th {
   text-align: left;
+  font-stretch: 87%;
   font-weight: 600;
   color: var(--ash);
-  font-size: 0.78rem;
-  letter-spacing: 0.04em;
+  font-size: 0.8125rem;
   padding: 0.75rem 0.95rem;
   background: var(--stone);
   border-bottom: 1px solid var(--seam);
@@ -417,10 +348,8 @@ button.card:hover {
   border-bottom: 0;
 }
 .prose-hold blockquote {
-  border-left: 3px solid color-mix(in oklab, var(--gild) 40%, transparent);
-  background: var(--color-gild-soft);
-  border-radius: 0 12px 12px 0;
-  padding: 0.8rem 1rem;
+  border-left: 4px solid var(--bone);
+  padding: 0.2rem 0 0.2rem 1rem;
   color: var(--ash);
 }
 .prose-hold strong {
@@ -428,90 +357,16 @@ button.card:hover {
   font-weight: 650;
 }
 
-@keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
-}
-.skeleton {
-  background: linear-gradient(90deg, var(--stone) 0%, color-mix(in oklab, var(--gild) 7%, var(--stone)) 50%, var(--stone) 100%);
-  background-size: 200% 100%;
-  animation: shimmer 1.6s linear infinite;
-  border-radius: 10px;
-}
-
-@keyframes seam-pulse {
-  0% {
-    box-shadow: 0 0 0 0 color-mix(in oklab, var(--gild) 40%, transparent);
-  }
-  70% {
-    box-shadow: 0 0 0 14px transparent;
-  }
-  100% {
-    box-shadow: 0 0 0 0 transparent;
-  }
-}
-
-@keyframes sweep {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(100%);
-  }
-}
-
-@keyframes blink {
-  0%,
-  49% {
-    opacity: 1;
-  }
-  50%,
-  100% {
-    opacity: 0;
-  }
-}
-.caret::after {
-  content: "";
-  display: inline-block;
-  width: 0.55em;
-  height: 1.05em;
-  margin-left: 0.15em;
-  vertical-align: -0.15em;
-  background: var(--gild);
-  animation: blink 1s steps(1) infinite;
-}
-
-@keyframes spin-slow {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes breathe {
-  0%,
-  100% {
-    opacity: 1;
-  }
+/* Loading placeholder: a flat well that dims and returns, no sheen. */
+@keyframes skeleton-dim {
   50% {
     opacity: 0.55;
   }
 }
-
-@keyframes float-soft {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
-}
-.float-soft {
-  animation: float-soft 7s ease-in-out infinite;
+.skeleton {
+  background: var(--stone);
+  border-radius: 6px;
+  animation: skeleton-dim 1.4s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -541,7 +396,7 @@ button.card:hover {
 }
 @media (min-width: 1024px) {
   .sidebar {
-    width: 264px;
+    width: 248px;
   }
   html[data-sidebar="collapsed"] .sidebar {
     width: 76px;
@@ -552,18 +407,7 @@ button.card:hover {
   }
 }
 
-/* Landing hero rises in when the intro lifts. */
-.hero-reveal {
-  transition:
-    transform 0.9s var(--ease-hold),
-    opacity 0.9s var(--ease-hold);
-}
-html[data-intro="on"] .hero-reveal {
-  transform: translateY(28px) scale(0.985);
-  opacity: 0;
-}
-
-/* Sidebar groups and controls: labelled groups and a row of icon controls when expanded; hairlines between
+/* Sidebar groups and controls: titled groups and a row of icon controls when expanded; a rule between
    groups, a dot on parts that are not live yet, and a column of controls on the rail. */
 .nav-group-rule,
 .nav-soon-dot {
@@ -592,32 +436,12 @@ html[data-intro="on"] .hero-reveal {
   }
 }
 
-/* Flow connectors on the product previews: a lime dashed seam that drifts toward the next step. */
-@keyframes flow-drift {
-  to {
-    background-position: 24px 0, 0 0;
-  }
-}
-@keyframes flow-drift-v {
-  to {
-    background-position: 0 24px, 0 0;
-  }
-}
+/* Flow connectors on the product previews: a plain rule between steps. */
 .flow-link-h {
-  height: 2px;
-  margin-top: -1px;
-  background:
-    repeating-linear-gradient(90deg, color-mix(in oklab, var(--color-gild) 85%, transparent) 0 6px, transparent 6px 12px) 0 0 / 24px 2px,
-    linear-gradient(90deg, transparent, color-mix(in oklab, var(--color-gild) 12%, transparent));
-  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
-  animation: flow-drift 1.4s linear infinite;
+  height: 1px;
+  background: var(--color-seam-strong);
 }
 .flow-link-v {
-  width: 2px;
-  margin-left: -1px;
-  background:
-    repeating-linear-gradient(180deg, color-mix(in oklab, var(--color-gild) 85%, transparent) 0 6px, transparent 6px 12px) 0 0 / 2px 24px,
-    linear-gradient(180deg, transparent, color-mix(in oklab, var(--color-gild) 12%, transparent));
-  mask-image: linear-gradient(180deg, transparent, #000 15%, #000 85%, transparent);
-  animation: flow-drift-v 1.4s linear infinite;
+  width: 1px;
+  background: var(--color-seam-strong);
 }

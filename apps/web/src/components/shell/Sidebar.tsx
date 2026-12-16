@@ -10,10 +10,10 @@ import { IconChevronLeft, IconChevronRight } from "../icons";
 import { Mark, Wordmark } from "../ui/Mark";
 import { cx } from "../ui/cx";
 import { RailTooltip } from "./RailTooltip";
-import { ReplayIntroButton, SoundToggle, XLink } from "./ShellControls";
+import { SoundToggle, XLink } from "./ShellControls";
 
 export const SIDEBAR_KEY = "shell:sidebar";
-export const SIDEBAR_EXPANDED = 264;
+export const SIDEBAR_EXPANDED = 248;
 export const SIDEBAR_RAIL = 76;
 export const sidebarSpring = { type: "spring", stiffness: 380, damping: 36, mass: 0.9 } as const;
 
@@ -27,7 +27,7 @@ function NavList({ items, rail, onNavigate }: { items: NavItem[]; rail: boolean;
           {g !== "launch" && (
             <p
               id={`nav-group-${g}`}
-              className={cx("nav-group relative flex h-8 items-end px-3 pb-1.5 font-mono text-[0.64rem] tracking-[0.16em] text-ash uppercase", gi > 0 && "mt-2")}
+              className={cx("nav-group type-label relative flex h-8 items-end px-3 pb-1.5 text-ash", gi > 0 && "mt-3")}
             >
               <span className="sb-label">{copy.nav.groups[g]}</span>
               <span className="nav-group-rule absolute inset-x-3 bottom-3 h-px bg-seam" aria-hidden />
@@ -39,7 +39,7 @@ function NavList({ items, rail, onNavigate }: { items: NavItem[]; rail: boolean;
               const Icon = item.icon;
               return (
                 <li key={item.key}>
-                  <RailTooltip label={item.soon ? `${item.label} · ${copy.nav.soon}` : item.label} enabled={rail}>
+                  <RailTooltip label={item.soon ? `${item.label} (${copy.nav.soon.toLowerCase()})` : item.label} enabled={rail}>
                     <Link
                       href={item.href}
                       onClick={onNavigate}
@@ -48,32 +48,24 @@ function NavList({ items, rail, onNavigate }: { items: NavItem[]; rail: boolean;
                       data-nav={item.key}
                       data-soon={item.soon ? "true" : undefined}
                       className={cx(
-                        "group relative flex min-h-10 items-center gap-3 rounded-xl px-3 text-[0.92rem] transition-colors",
-                        active
-                          ? "font-semibold text-gild"
-                          : item.soon
-                            ? "font-medium text-ash/80 hover:bg-bone/4 hover:text-bone"
-                            : "font-medium text-ash hover:bg-bone/4 hover:text-bone",
+                        "group relative flex min-h-10 items-center gap-3 rounded-field px-3 text-[0.9375rem] transition-colors",
+                        active ? "font-semibold text-on-accent" : "font-medium text-bone/80 hover:bg-bone/[0.06] hover:text-bone",
                       )}
                     >
                       {active && (
                         <motion.span
                           layoutId={onNavigate ? "nav-active-overlay" : "nav-active"}
-                          className="absolute inset-0 rounded-xl bg-gild/[0.07] ring-1 ring-gild/20 ring-inset"
+                          className="absolute inset-0 rounded-field bg-gild"
                           transition={sidebarSpring}
                         />
                       )}
-                      <span className={cx("relative grid w-6 shrink-0 place-items-center", active && "text-gild")}>
+                      <span className={cx("relative grid w-6 shrink-0 place-items-center", active ? "text-on-accent" : "text-ash group-hover:text-bone")}>
                         <Icon />
-                        {item.soon && <span className="nav-soon-dot absolute -top-0.5 -right-0.5 size-1.5 rounded-full bg-lamp/80" aria-hidden />}
+                        {item.soon && <span className="nav-soon-dot absolute -top-0.5 -right-0.5 size-1.5 rounded-full bg-ash" aria-hidden />}
                       </span>
                       <span className="sb-label relative truncate">{item.label}</span>
                       {item.soon && (
-                        <span
-                          className="sb-label relative ml-auto rounded-full border border-seam bg-bone/[0.03] px-2 font-mono text-[0.6rem] leading-[1.15rem] tracking-[0.12em] text-ash uppercase"
-                        >
-                          {copy.nav.soon}
-                        </span>
+                        <span className={cx("sb-label type-label relative ml-auto", active ? "text-on-accent" : "text-ash")}>{copy.nav.soon}</span>
                       )}
                     </Link>
                   </RailTooltip>
@@ -87,7 +79,7 @@ function NavList({ items, rail, onNavigate }: { items: NavItem[]; rail: boolean;
   );
 }
 
-/** Persistent sidebar for ≥ 768 px: an icon rail on tablets, collapsible 264 ↔ 72 px on desktop. */
+/** Persistent sidebar for ≥ 768 px: an icon rail on tablets, collapsible 248 to 76 px on desktop. */
 export function Sidebar({
   items,
   collapsed,
@@ -108,7 +100,7 @@ export function Sidebar({
       aria-label={copy.nav.primaryLabel}
       data-testid="sidebar"
       data-collapsed={rail ? "true" : "false"}
-      className="sidebar sticky top-0 hidden h-dvh shrink-0 flex-col overflow-x-hidden overflow-y-auto border-r border-seam bg-sable/80 backdrop-blur-xl md:flex"
+      className="sidebar sticky top-0 hidden h-dvh shrink-0 flex-col overflow-x-hidden overflow-y-auto border-r border-seam bg-sable md:flex"
       initial={false}
       animate={mounted ? { width } : undefined}
       transition={sidebarSpring}
@@ -124,24 +116,21 @@ export function Sidebar({
       <nav className="flex-1 px-3.5 py-2">
         <NavList items={items} rail={rail} />
       </nav>
-      <div className="sb-controls mx-3.5 mb-3 flex gap-1 rounded-2xl border border-seam bg-pelt p-1.5">
+      <div className="sb-controls mx-3.5 mb-3 flex gap-1 border-t border-seam pt-3">
         <RailTooltip label={copy.shell.sound} enabled={rail} className="min-w-0 flex-1">
           <SoundToggle compact className="justify-center px-0" />
         </RailTooltip>
-        <RailTooltip label={copy.shell.replayIntro} enabled={rail} className="min-w-0 flex-1">
-          <ReplayIntroButton compact className="justify-center px-0" />
-        </RailTooltip>
         <XLink className="min-w-0 flex-1 justify-center px-0" compact />
-        <RailTooltip label={`${collapsed || !isDesktop ? copy.shell.expand : copy.shell.collapse} · [`} enabled={rail} className="min-w-0 flex-1">
+        <RailTooltip label={`${collapsed || !isDesktop ? copy.shell.expand : copy.shell.collapse}. ${copy.shell.shortcutHint}`} enabled={rail} className="min-w-0 flex-1">
           <button
             type="button"
             onClick={onToggle}
             data-testid="sidebar-toggle"
-            title={`${collapsed || !isDesktop ? copy.shell.expand : copy.shell.collapse} · [`}
+            title={`${collapsed || !isDesktop ? copy.shell.expand : copy.shell.collapse}. ${copy.shell.shortcutHint}`}
             aria-label={collapsed || !isDesktop ? copy.shell.expand : copy.shell.collapse}
             aria-keyshortcuts="["
             aria-expanded={isDesktop ? !collapsed : false}
-            className="flex min-h-11 w-full items-center justify-center rounded-xl text-ash transition-colors hover:bg-bone/5 hover:text-bone"
+            className="flex min-h-11 w-full items-center justify-center rounded-field text-ash transition-colors hover:bg-bone/[0.06] hover:text-bone"
           >
             {collapsed || !isDesktop ? <IconChevronRight /> : <IconChevronLeft />}
           </button>
@@ -168,7 +157,7 @@ export function SidebarOverlay({ items, open, onClose }: { items: NavItem[]; ope
           <motion.button
             type="button"
             aria-label={copy.shell.close}
-            className="absolute inset-0 bg-sable/70 backdrop-blur-sm"
+            className="absolute inset-0 bg-sable/80"
             onClick={onClose}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -179,7 +168,7 @@ export function SidebarOverlay({ items, open, onClose }: { items: NavItem[]; ope
             role="dialog"
             aria-modal="true"
             aria-label={copy.nav.primaryLabel}
-            className="sb-overlay absolute inset-y-0 left-0 flex w-[264px] flex-col border-r border-seam bg-pelt shadow-float"
+            className="sb-overlay absolute inset-y-0 left-0 flex w-[248px] flex-col border-r border-seam bg-sable shadow-float"
             initial={{ x: -280 }}
             animate={{ x: 0 }}
             exit={{ x: -280 }}
@@ -192,9 +181,8 @@ export function SidebarOverlay({ items, open, onClose }: { items: NavItem[]; ope
             <nav className="flex-1 overflow-y-auto px-3 py-2">
               <NavList items={items} rail={false} onNavigate={onClose} />
             </nav>
-            <div className="mx-3 mb-3 flex flex-col gap-0.5 rounded-2xl border border-seam bg-pelt p-1.5">
+            <div className="mx-3 mb-3 flex flex-col border-t border-seam pt-3">
               <SoundToggle />
-              <ReplayIntroButton onDone={onClose} />
             </div>
           </motion.div>
         </div>

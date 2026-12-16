@@ -23,6 +23,7 @@
     "e2e:bridge": "playwright test -c playwright.bridge.config.ts"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
     "@mdx-js/loader": "^3.1.0",
     "@mdx-js/react": "^3.1.0",
     "@next/mdx": "15.5.29",

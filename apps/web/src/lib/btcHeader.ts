@@ -1,4 +1,4 @@
-// Parsing of an 80-byte Bitcoin block header for display (the intro prints one field by field).
+// Parsing of an 80-byte Bitcoin block header for display, field by field.
 
 export interface HeaderFields {
   version: number;

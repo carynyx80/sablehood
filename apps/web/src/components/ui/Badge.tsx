@@ -1,14 +1,15 @@
 import type { ReactNode } from "react";
 import { cx } from "./cx";
 
+// A status tag: fully round, a 1 px border in its colour, no fill. The colour carries a data meaning.
 type Tone = "neutral" | "gild" | "frost" | "rise" | "ember" | "lamp";
 const tones: Record<Tone, string> = {
-  neutral: "text-ash border-seam bg-bone/[0.03]",
-  gild: "text-gild border-gild/25 bg-gild/10",
-  frost: "text-frost border-frost/25 bg-frost/10",
-  rise: "text-rise border-rise/25 bg-rise/10",
-  ember: "text-ember border-ember/25 bg-ember/10",
-  lamp: "text-lamp border-lamp/25 bg-lamp/10",
+  neutral: "text-ash border-seam-strong",
+  gild: "text-gild border-gild/50",
+  frost: "text-frost border-frost/50",
+  rise: "text-rise border-rise/50",
+  ember: "text-ember border-ember/50",
+  lamp: "text-lamp border-lamp/50",
 };
 
 export function Badge({
@@ -28,12 +29,12 @@ export function Badge({
     <span
       title={title}
       className={cx(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[0.74rem] font-semibold leading-5 whitespace-nowrap",
+        "type-label inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 leading-5 whitespace-nowrap",
         tones[tone],
         className,
       )}
     >
-      {dot && <span className="size-1.5 rounded-full bg-current shadow-[0_0_8px_currentColor]" aria-hidden />}
+      {dot && <span className="size-1.5 rounded-full bg-current" aria-hidden />}
       {children}
     </span>
   );

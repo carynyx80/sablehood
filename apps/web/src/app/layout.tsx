@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { brand } from "@/config";
 import { SoundProvider } from "@/components/providers/SoundProvider";
+import { WalletProviders } from "@/components/providers/WalletProviders";
 import { ToastProvider } from "@/components/ui/Toast";
 import { rootMetadata } from "@/lib/metadata";
 import { franklin, franklinItalic, martian } from "./fonts";
@@ -33,7 +34,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <SoundProvider>
-          <ToastProvider>{children}</ToastProvider>
+          <ToastProvider>
+            {/* One wallet provider for the whole site: remounting it between pages listed every wallet twice. */}
+            <WalletProviders>{children}</WalletProviders>
+          </ToastProvider>
         </SoundProvider>
       </body>
     </html>

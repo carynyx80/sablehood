@@ -22,7 +22,6 @@ import {
   registerEntries,
 } from "@/components/home/model";
 import { TrustTable } from "@/components/landing/TrustTable";
-import { WalletProviders } from "@/components/providers/WalletProviders";
 import { LinkButton } from "@/components/ui/Button";
 import { Register, RegisterRow } from "@/components/ui/Panel";
 import { StatusLine } from "@/components/ui/StatusLine";
@@ -131,9 +130,7 @@ export default function Home() {
             data-testid="home-launch-cta"
           >
             <LaunchGuide />
-            <WalletProviders>
-              <LaunchWorkspace deployment={deployment} variant="widget" />
-            </WalletProviders>
+            <LaunchWorkspace deployment={deployment} variant="widget" />
             <OnChainLedger />
           </div>
           <FactSheet

@@ -25,12 +25,21 @@ theme.fonts.body = "var(--font-franklin), Arial, sans-serif";
 
 export function WalletProviders({ children }: { children: ReactNode }) {
   const [client] = useState(
-    () => new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, refetchOnWindowFocus: false, retry: 1 } } }),
+    () =>
+      new QueryClient({
+        defaultOptions: { queries: { staleTime: 15_000, refetchOnWindowFocus: false, retry: 1 } },
+      }),
   );
   return (
     <WagmiProvider config={wagmiConfig}>
       <QueryClientProvider client={client}>
-        <RainbowKitProvider theme={theme} initialChain={activeChain} modalSize="compact" appInfo={{ appName: brand.name }}>
+        <RainbowKitProvider
+          theme={theme}
+          initialChain={activeChain}
+          modalSize="compact"
+          locale="en-US"
+          appInfo={{ appName: brand.name }}
+        >
           {children}
         </RainbowKitProvider>
       </QueryClientProvider>

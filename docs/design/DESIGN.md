@@ -567,3 +567,24 @@ made before finalising:
 - Home: each section one or two screens at 1440×900, no neighbour heading in a tile; equal edges.
 - No console errors; GSAP contexts reverted on route change (navigate home → trade → home twice).
 - Fonts: only the two families load; no CDN requests.
+
+## 11. v4.1 addendum: app-first home (reference study: uniference.app)
+
+The owner pointed at uniference.app as a UX reference: borrow lightly, optimise, do not copy. What we take,
+and how it changes for Sablehood (our palette, type, shapes and assets stay as specified above):
+
+| Their pattern | Why it works | Our version |
+|---|---|---|
+| The working tool is the hero, directly under a one-line headline | Visitors act in the first screen; no marketing scroll before the product | Home first screen = headline (left-aligned, not centred, not thin) + the **Launch** widget, live, on the right. The sats ruler band moves to sit directly under this first screen as the hinge into the explanatory sections |
+| Token fact sheet: Contract, Network, Pool, Tax, Owner/admin, Mint, Liquidity, each value linked on-chain | Trust is shown as checkable facts, not claims | **Fact sheet** register beside the widget: Network (Robinhood Chain, 4663), Launches via (Pons), Pair asset (cbBTC, read on chain), Governance (2-of-2 multisig + guardian WOTS+ key), Timelock (48 h, from the governor), Fee recipient (company address, holds no role), Contracts (count deployed, link to /contracts). Every value comes from config or deployments/4663.json, mono addresses link to robinhoodchain.blockscout.com. No value invented |
+| "How to use it, Step 1 of 5" card with Hide | Teaches the flow in place, dismissible, remembers state | **Guide** card above the widget: 3 steps for launching (connect, name + ticker, sign once), step count in Martian figures, "Hide" stored in localStorage; reopens from a small "How it works" link |
+| "What is visible" ledger under the action (Payer wallet: visible, Receiving address: fresh) | Tells the user exactly what the action exposes | **What happens on chain** ledger under the Launch button: Your wallet (recorded as creator), Pair (BTC via cbBTC), Pool after graduation (locked BTC pool), Fees (where they go). Status dots use rise/lamp meaning colours, labels in sentence case |
+| Search in the top bar, "/" to focus | Power users jump straight to a token | **Paste a token or address** field in the site header (and app top bar on wide screens), "/" focuses it; a launched token address opens its token page, any other address opens /scan with it prefilled; invalid input shows an inline message |
+| Product / Token toggle | Two audiences, one page | Not taken: we have one product line |
+| Large decorative render behind the hero | Atmosphere | Not taken: our imagery stays the product's own records (DESIGN.md §6) |
+| Centred, thin, wide headline | Their brand | Not taken: ours stays left-aligned Franklin |
+| Footer trust line (No cookies, No analytics, Keys stay in browser) | Quiet reassurance | One footer line with only true statements about this site (check the code before writing each claim) |
+
+Home order becomes: S1 app-first screen (headline, guide, Launch widget, fact sheet, on-chain ledger) → sats ruler
+band → S2 deployment register → S3 Hold → S4 Trade/Provide → S5 Verify → S6 trust table + closing. M1 moves to the
+ruler band (plays once when it enters view); M2 unchanged.

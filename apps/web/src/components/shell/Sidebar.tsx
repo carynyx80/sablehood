@@ -10,7 +10,7 @@ import { IconChevronLeft, IconChevronRight } from "../icons";
 import { Mark, Wordmark } from "../ui/Mark";
 import { cx } from "../ui/cx";
 import { RailTooltip } from "./RailTooltip";
-import { SoundToggle, XLink } from "./ShellControls";
+import { GitHubLink, SoundToggle, XLink } from "./ShellControls";
 
 export const SIDEBAR_KEY = "shell:sidebar";
 export const SIDEBAR_EXPANDED = 232;
@@ -117,6 +117,7 @@ export function Sidebar({
           <SoundToggle compact className="justify-center px-0" />
         </RailTooltip>
         <XLink className="min-w-0 flex-1 justify-center px-0" compact />
+        <GitHubLink className="min-w-0 flex-1 justify-center px-0" compact />
         <RailTooltip label={`${collapsed || !isDesktop ? copy.shell.expand : copy.shell.collapse}. ${copy.shell.shortcutHint}`} enabled={rail} className="min-w-0 flex-1">
           <button
             type="button"

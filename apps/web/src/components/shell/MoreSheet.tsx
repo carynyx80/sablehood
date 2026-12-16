@@ -7,7 +7,7 @@ import { useEffect, useRef } from "react";
 import { copy } from "@/config";
 import { isActive, type NavItem } from "@/lib/nav";
 import { cx } from "../ui/cx";
-import { SoundToggle } from "./ShellControls";
+import { GitHubLink, SoundToggle, XLink } from "./ShellControls";
 
 const extra = [
   { href: "/guides", label: copy.nav.guides },
@@ -120,6 +120,8 @@ export function MoreSheet({ items, open, onClose }: { items: NavItem[]; open: bo
               </ul>
               <div className="mt-3 flex flex-col">
                 <SoundToggle />
+                <XLink />
+                <GitHubLink />
               </div>
             </nav>
           </motion.div>

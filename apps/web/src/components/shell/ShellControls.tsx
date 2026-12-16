@@ -1,7 +1,7 @@
 "use client";
 
 import { brand, copy } from "@/config";
-import { IconSoundOff, IconSoundOn, IconX } from "../icons";
+import { IconGitHub, IconSoundOff, IconSoundOn, IconX } from "../icons";
 import { useSoundControls } from "../providers/SoundProvider";
 import { cx } from "../ui/cx";
 
@@ -36,6 +36,18 @@ export function XLink({ className, compact }: { className?: string; compact?: bo
         <IconX width={16} height={16} />
       </span>
       <span className={cx("sb-label truncate", compact && "sr-only")}>X</span>
+    </a>
+  );
+}
+
+export function GitHubLink({ className, compact }: { className?: string; compact?: boolean }) {
+  if (!brand.links.github) return null;
+  return (
+    <a href={brand.links.github} target="_blank" rel="noreferrer noopener" aria-label="GitHub" className={cx(row, className)}>
+      <span className="grid w-6 shrink-0 place-items-center">
+        <IconGitHub width={17} height={17} />
+      </span>
+      <span className={cx("sb-label truncate", compact && "sr-only")}>GitHub</span>
     </a>
   );
 }

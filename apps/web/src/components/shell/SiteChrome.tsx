@@ -12,7 +12,7 @@ import { cx } from "../ui/cx";
 import { AddressSearch } from "./AddressSearch";
 import { HonestyBadges } from "./Badges";
 import { MoreSheet } from "./MoreSheet";
-import { SoundToggle, XLink } from "./ShellControls";
+import { GitHubLink, SoundToggle, XLink } from "./ShellControls";
 
 const links = [
   { href: "/launch", label: launchCopy.nav },
@@ -101,6 +101,7 @@ export function SiteFooter() {
           <div className="mt-5 flex max-w-[15rem] flex-col">
             <SoundToggle className="-ml-2" />
             <XLink className="-ml-2" />
+            <GitHubLink className="-ml-2" />
           </div>
         </div>
         <FooterCol title={copy.nav.groups.markets} links={items.filter((i) => i.group === "launch" || i.group === "markets")} />

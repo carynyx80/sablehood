@@ -6,7 +6,6 @@ import { useAccount, useSwitchChain } from "wagmi";
 import { IndexedDbLedger, createSigner, retireForRestore, type Signer } from "@sablehood/wots";
 import { vaultCopy } from "@/config";
 import { NotDeployed } from "@/components/ui/NotDeployed";
-import { ConnectPrompt } from "@/components/ui/ConnectPrompt";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Callout } from "@/components/ui/Callout";
@@ -26,6 +25,7 @@ import { KeyPanel, downloadBackup } from "./KeyPanel";
 import { useSources, useVaultSnapshot } from "./hooks";
 import { HexValue, Panel, ReadStatus, Row } from "./parts";
 import { useTokenMeta } from "./useTokens";
+import { VaultIntro } from "./VaultIntro";
 
 /** Contracts this workspace reads (names as written in deployments/<chainId>.json). */
 export const VAULT_CONTRACTS = ["SableVault", "WotsVerifier", "SableKeys"];
@@ -33,29 +33,29 @@ export const VAULT_CONTRACTS = ["SableVault", "WotsVerifier", "SableKeys"];
 export interface VaultWorkspaceProps {
   /** Parsed deployments/<chainId>.json for the active chain, or null when none is bundled. */
   deployment: Deployment | null;
+  /** False where another connect button already leads the screen. */
+  connectAction?: boolean;
 }
 
 const c = vaultCopy;
 
 /** Live vault (Appendix Q12.1 flows) against the deployed SableVault. Every chain read is a dual read. */
-export function VaultWorkspace({ deployment }: VaultWorkspaceProps) {
+export function VaultWorkspace({ deployment, connectAction = true }: VaultWorkspaceProps) {
   const { addresses, missing } = resolveContracts(deployment, VAULT_CONTRACTS);
   if (missing.length > 0 || !addresses.SableVault || !addresses.SableKeys) return <NotDeployed contracts={VAULT_CONTRACTS} />;
-  return <VaultConnected vault={addresses.SableVault} keys={addresses.SableKeys} />;
+  return <VaultConnected vault={addresses.SableVault} keys={addresses.SableKeys} connectAction={connectAction} />;
 }
 
-function VaultConnected({ vault, keys }: { vault: Address; keys: Address }) {
+function VaultConnected({ vault, keys, connectAction }: { vault: Address; keys: Address; connectAction: boolean }) {
   const { address, chainId, isConnected } = useAccount();
   const { switchChain, isPending } = useSwitchChain();
   if (!isConnected || !address) {
-    return (
-      <ConnectPrompt testId="vault-connect">{c.wallet.connect}</ConnectPrompt>
-    );
+    return <VaultIntro action={connectAction} />;
   }
   if (chainId !== activeChainConfig.id) {
     return (
-      <div className="card flex flex-col items-start gap-4 p-6">
-        <p className="text-lichen">{c.wallet.wrongChain(activeChainConfig.name)}</p>
+      <div className="card flex flex-col items-start gap-4 p-5 md:p-6">
+        <p className="type-body text-lichen">{c.wallet.wrongChain(activeChainConfig.name)}</p>
         <Button variant="primary" disabled={isPending} onClick={() => switchChain({ chainId: activeChainConfig.id })}>
           {c.wallet.switch}
         </Button>
@@ -147,8 +147,8 @@ function VaultAccount({ vault, keys, account }: { vault: Address; keys: Address;
       {!value ? null : value.closed ? (
         a && <ClosedPanel a={a} />
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
-          <div className="flex min-w-0 flex-col gap-6">
+        <div className="grid items-start gap-6 lg:grid-cols-12 [&>*]:min-w-0">
+          <div className="flex min-w-0 flex-col gap-6 lg:col-span-7">
             <Panel
               title={c.account.title}
               testId="account"
@@ -199,7 +199,7 @@ function VaultAccount({ vault, keys, account }: { vault: Address; keys: Address;
                       {value.balances.map((b) => {
                         const m = meta[b.token.toLowerCase()];
                         return (
-                          <li key={b.token} className="tnum" data-testid="balance-row">
+                          <li key={b.token} className="type-figure" data-testid="balance-row">
                             {m ? `${formatUnits(b.amount, m.decimals, { maxFraction: Math.min(8, m.decimals) })} ${m.symbol}` : formatInteger(b.amount)}
                           </li>
                         );
@@ -221,11 +221,11 @@ function VaultAccount({ vault, keys, account }: { vault: Address; keys: Address;
             {a && rootSet && <WithdrawPanel a={a} signer={signer} />}
             {a && rootSet && <DepositPanel a={a} />}
           </div>
-          <div className="flex min-w-0 flex-col gap-6">
+          <div className="flex min-w-0 flex-col gap-6 lg:col-span-5">
             {rootSet && leaves && (
               <Panel title={c.leaves.title} testId="key-meter">
                 <KeyMeter used={leaves.used} recent={leaves.highest} />
-                <p className="mt-3 text-sm text-lichen" data-testid="key-meter-recent">
+                <p className="type-small mt-3 text-lichen" data-testid="key-meter-recent">
                   {leaves.highest === null ? c.leaves.none : c.leaves.recent(leaves.highest)}
                 </p>
                 {localCount !== null && localCount > 0 && <p className="mt-1 text-xs text-lichen">{c.leaves.local(localCount)}</p>}

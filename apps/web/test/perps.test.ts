@@ -221,3 +221,22 @@ describe("margin one-time keys", () => {
     }
   });
 });
+
+describe("listing spec from the recorded governor call", () => {
+  it("decodes BTC-USD's addMarket parameters from deployments/4663.stage3.json, without feeds", async () => {
+    const { getDeployment } = await import("@/lib/deployments");
+    const { listingSpec } = await import("@/lib/perps/listing");
+    const d = getDeployment(4663)!;
+    const s = listingSpec(d.perps?.governorCalls ?? [], "BTC-USD")!;
+    expect(s.name).toBe("BTC-USD");
+    expect(s.maxLeverageX).toBe(20n);
+    expect(s.feeBps).toBe(6n);
+    expect(s.mmrBps).toBe(100n);
+    expect(s.oiCapLong).toBe(25_000n * E18);
+    expect(s.minSize).toBe(10n * E18);
+    expect(s.perBlockNotionalCapSats).toBe(25_000_000n);
+    expect(s.heartbeatSec).toBe(21_600n);
+    expect(Object.keys(s).some((k) => /feed/i.test(k))).toBe(false);
+    expect(listingSpec(d.perps?.governorCalls ?? [], "ETH-USD")).toBeNull();
+  });
+});

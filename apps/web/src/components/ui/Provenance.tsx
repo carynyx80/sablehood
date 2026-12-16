@@ -32,3 +32,13 @@ export function ContractStub({ name, address, block }: { name: string; address: 
 export function BlockRangeStub({ from, to }: { from: bigint; to: bigint }) {
   return <span>{copy.components.blockRange(formatInteger(from), formatInteger(to))}</span>;
 }
+
+/**
+ * The stub for a contract named in the bundled deployment record (deployments/<chainId>.json): name, short address
+ * and deploy block. Renders nothing when the record has no such contract, so a page never shows an invented address.
+ */
+export function DeployedStub({ contracts, name }: { contracts: Record<string, { address: string; block?: string }> | undefined; name: string }) {
+  const c = contracts?.[name];
+  if (!c) return null;
+  return <ContractStub name={name} address={c.address} block={c.block ?? null} />;
+}

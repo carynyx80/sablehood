@@ -14,7 +14,7 @@ export default function SpotPage() {
       <PageHeader title={copy.spot.title} lead={copy.spot.lead} />
       <SpotDesk />
       <section className="mt-12" aria-labelledby="board-title">
-        <h2 id="board-title" className="mb-4 font-display text-3xl text-bone">
+        <h2 id="board-title" className="mb-4 type-h2 text-bone">
           {copy.spot.boardTitle}
         </h2>
         <SatsBoard compact />

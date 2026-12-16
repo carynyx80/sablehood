@@ -73,7 +73,7 @@ export function RpcHealth() {
   return (
     <section className="card overflow-hidden" aria-labelledby="rpc-title" data-testid="rpc-health">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-seam px-5 py-4">
-        <h2 id="rpc-title" className="font-display text-2xl text-bone">
+        <h2 id="rpc-title" className="type-h3 text-bone">
           {s.rpcTitle}
         </h2>
         <Button size="sm" onClick={run} disabled={probes === null}>

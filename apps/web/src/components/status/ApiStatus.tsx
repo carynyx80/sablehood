@@ -43,7 +43,7 @@ export function ApiStatus() {
         <section className="card overflow-hidden" aria-labelledby="api-title" data-testid="api-status" data-state={state?.status ?? "loading"}>
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-seam px-5 py-4">
             <div>
-              <h2 id="api-title" className="font-display text-2xl text-bone">
+              <h2 id="api-title" className="type-h3 text-bone">
                 {copy.status.apiTitle}
               </h2>
               {state?.status === "ok" && <p className="mt-1 font-mono text-xs text-lichen">{copy.status.apiSource(state.base)}</p>}

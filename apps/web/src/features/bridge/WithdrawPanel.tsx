@@ -58,7 +58,7 @@ export function WithdrawPanel({
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
       <section aria-labelledby="withdraw-title" className="card p-5 md:p-6" data-testid="withdraw-panel">
-        <h2 id="withdraw-title" className="font-display text-2xl text-bone">
+        <h2 id="withdraw-title" className="type-h3 text-bone">
           {w.title}
         </h2>
         {paused && (
@@ -94,7 +94,7 @@ export function WithdrawPanel({
                       role="radio"
                       aria-checked={unit === u}
                       onClick={() => setUnit(u)}
-                      className={cx("min-h-11 rounded-sm px-3 text-xs sm:min-h-8", unit === u ? "bg-gild text-ink" : "bg-peat text-lichen")}
+                      className={cx("min-h-11 rounded-sm px-3 text-xs sm:min-h-8", unit === u ? "bg-bone text-ink" : "bg-peat text-lichen")}
                     >
                       {u === "sats" ? w.unitSats : w.unitBtc}
                     </button>
@@ -195,7 +195,7 @@ export function WithdrawPanel({
 function WithdrawalList({ list, overview, chainTime }: { list: WithdrawalView[]; overview: BridgeOverview; chainTime: bigint }) {
   return (
     <section aria-labelledby="wl-title" className="card p-5 md:p-6" data-testid="withdrawal-list">
-      <h2 id="wl-title" className="font-display text-2xl text-bone">
+      <h2 id="wl-title" className="type-h3 text-bone">
         {w.listTitle}
       </h2>
       {list.length === 0 ? (

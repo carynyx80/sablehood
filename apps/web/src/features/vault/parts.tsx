@@ -12,12 +12,17 @@ import { formatInteger } from "@/lib/format";
 import { Button } from "@/components/ui/Button";
 
 const inputClass =
-  "field font-mono text-[0.95rem] aria-[invalid=true]:border-ember/50 disabled:opacity-50";
+  "field font-mono text-[0.9375rem] aria-[invalid=true]:border-ember disabled:cursor-not-allowed disabled:text-lichen";
 
-/** A working panel. `step` numbers a panel that is one stage of a real sequence; it reads as a plain figure. */
+/**
+ * A working panel on the Operate look (DESIGN.md section 5): moss, a seam edge, 4 px corners, the title in the panel
+ * size with its provenance stub under it. `step` numbers a panel that is one stage of a real sequence, as a plain
+ * figure before the title.
+ */
 export function Panel({
   title,
   lead,
+  stub,
   children,
   className,
   testId,
@@ -26,6 +31,8 @@ export function Panel({
 }: {
   title: string;
   lead?: ReactNode;
+  /** Where the panel's figures come from: a contract and its address, or a block range. */
+  stub?: ReactNode;
   children?: ReactNode;
   className?: string;
   testId?: string;
@@ -34,15 +41,18 @@ export function Panel({
 }) {
   const id = useId();
   return (
-    <section aria-labelledby={id} className={cx("card min-w-0 p-5 md:p-7", className)} data-testid={testId}>
+    <section aria-labelledby={id} className={cx("card min-w-0 p-5 md:p-6", className)} data-testid={testId}>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h2 id={id} className="flex items-baseline gap-3 font-display text-2xl text-bone">
-          {step !== undefined && <span className="type-display text-[2.5rem] text-lichen">{step}</span>}
-          <span>{title}</span>
-        </h2>
+        <div className="min-w-0">
+          <h2 id={id} className="type-h3 flex items-baseline gap-2.5 text-bone">
+            {step !== undefined && <span className="type-figure text-lichen">{step}</span>}
+            <span>{title}</span>
+          </h2>
+          {stub && <div className="type-machine mt-1 text-lichen">{stub}</div>}
+        </div>
         {aside}
       </div>
-      {lead && <p className="mt-1.5 max-w-2xl text-[0.95rem] text-lichen">{lead}</p>}
+      {lead && <p className="type-small mt-2 max-w-[68ch] text-lichen">{lead}</p>}
       {children && <div className="mt-5">{children}</div>}
     </section>
   );
@@ -57,7 +67,7 @@ export function Field({
   const id = useId();
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm text-lichen">
+      <label htmlFor={id} className="type-label text-lichen">
         {label}
       </label>
       <input
@@ -87,7 +97,7 @@ export function AreaField({ label, error, ...rest }: { label: string; error?: st
   const id = useId();
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm text-lichen">
+      <label htmlFor={id} className="type-label text-lichen">
         {label}
       </label>
       <textarea
@@ -111,7 +121,7 @@ export function AreaField({ label, error, ...rest }: { label: string; error?: st
 export function HexValue({ value, label, testId }: { value: string; label?: string; testId?: string }) {
   return (
     <span className="flex min-w-0 items-start gap-1">
-      <code className="min-w-0 break-all font-mono text-[0.8rem] leading-relaxed text-bone" data-testid={testId}>
+      <code className="type-machine min-w-0 break-all text-bone" data-testid={testId}>
         {value}
       </code>
       <CopyButton value={value} label={label} className="-mt-1 shrink-0" />
@@ -121,9 +131,9 @@ export function HexValue({ value, label, testId }: { value: string; label?: stri
 
 export function Row({ k, children, testId }: { k: string; children: ReactNode; testId?: string }) {
   return (
-    <div className="grid gap-1 border-t border-seam py-3 first:border-t-0 sm:grid-cols-[13rem_1fr] sm:gap-4" data-testid={testId}>
-      <dt className="text-sm text-lichen">{k}</dt>
-      <dd className="min-w-0 text-bone tnum">{children}</dd>
+    <div className="grid min-h-10 gap-1 border-t border-seam py-2.5 first:border-t-0 sm:grid-cols-[13rem_1fr] sm:items-baseline sm:gap-4" data-testid={testId}>
+      <dt className="type-label text-lichen">{k}</dt>
+      <dd className="min-w-0 text-[0.9375rem] text-bone tnum">{children}</dd>
     </div>
   );
 }
@@ -146,8 +156,8 @@ export function ReadStatus({ result, onRefresh, busy, sourceCount }: { result: D
           ? r.disagree(formatInteger(result.blockNumber))
           : r.unavailable;
   return (
-    <div data-testid="read-status" data-status={result.status} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-y border-seam py-2">
-      <StatusLine as="div" tone={tone} className="text-sm text-bone">
+    <div data-testid="read-status" data-status={result.status} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <StatusLine as="div" tone={tone} className="type-small text-lichen">
         <span className="sr-only">{r.title}: </span>
         {text}
         {result.status !== "agree" && sourceCount < 2 && <span className="mt-1 block text-lichen">{r.oneSource}</span>}

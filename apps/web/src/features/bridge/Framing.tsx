@@ -12,7 +12,7 @@ export function BridgeFraming() {
   ];
   return (
     <section aria-labelledby="bridge-framing" className="card mb-6 p-5 md:p-6" data-testid="bridge-framing">
-      <h2 id="bridge-framing" className="font-display text-2xl text-bone">
+      <h2 id="bridge-framing" className="type-h3 text-bone">
         {f.title}
       </h2>
       <ul className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-x-8 md:grid-cols-2">
@@ -24,10 +24,10 @@ export function BridgeFraming() {
         ))}
       </ul>
       <p className="mt-4 flex flex-wrap gap-4 text-sm">
-        <Link href="/docs/bridge" className="inline-flex min-h-11 items-center text-bone underline decoration-gild underline-offset-4 sm:min-h-0">
+        <Link href="/docs/bridge" className="inline-flex min-h-11 items-center text-bone underline decoration-rule underline-offset-4 hover:decoration-bone sm:min-h-0">
           {f.readMore}
         </Link>
-        <Link href="/reserves" className="inline-flex min-h-11 items-center text-bone underline decoration-gild underline-offset-4 sm:min-h-0">
+        <Link href="/reserves" className="inline-flex min-h-11 items-center text-bone underline decoration-rule underline-offset-4 hover:decoration-bone sm:min-h-0">
           {f.seeReserves}
         </Link>
       </p>

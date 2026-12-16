@@ -58,7 +58,7 @@ export function SatsBoard({ compact = false }: { compact?: boolean }) {
     return (
       <div className="card p-6" data-testid="sats-board-empty">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="font-display text-2xl text-bone">{copy.landing.board.emptyTitle}</h3>
+          <h3 className="type-h3 text-bone">{copy.landing.board.emptyTitle}</h3>
           <Badge tone="lamp" dot>
             {copy.badges.unverified}
           </Badge>
@@ -68,8 +68,8 @@ export function SatsBoard({ compact = false }: { compact?: boolean }) {
         <div className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-3" aria-hidden>
           {[0, 1, 2].map((i) => (
             <div key={i} className="flex h-16 items-center justify-between rounded-xl border border-dashed border-seam px-4">
-              <span className="h-2 w-14 rounded bg-bone/5" />
-              <span className="h-2 w-20 rounded bg-bone/5" />
+              <span className="h-2 w-14 rounded bg-peat" />
+              <span className="h-2 w-20 rounded bg-peat" />
             </div>
           ))}
         </div>

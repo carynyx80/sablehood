@@ -28,7 +28,7 @@ export function OverviewPanel({ o }: { o: BridgeOverview }) {
   return (
     <section aria-labelledby="bridge-overview" className="card p-5 md:p-6" data-testid="bridge-overview">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="bridge-overview" className="font-display text-2xl text-bone">
+        <h2 id="bridge-overview" className="type-h3 text-bone">
           {c.title}
         </h2>
         {pause.paused ? (
@@ -75,9 +75,9 @@ export function OverviewPanel({ o }: { o: BridgeOverview }) {
           aria-valuemax={Number(bucket.capacity)}
           aria-valuenow={Number(bucket.available)}
           aria-valuetext={`${sats(bucket.available)} / ${sats(bucket.capacity)}`}
-          className="mt-2 h-2.5 overflow-hidden rounded-full bg-peat"
+          className="mt-2 h-2.5 overflow-hidden rounded-control bg-peat"
         >
-          <div className="h-full rounded-full bg-bone transition-[width] duration-500" style={{ width: `${Math.round(bucket.fill * 100)}%` }} />
+          <div className="h-full rounded-control bg-bone transition-[width] duration-500" style={{ width: `${Math.round(bucket.fill * 100)}%` }} />
         </div>
         <p className="mt-2 text-xs text-lichen tnum">{c.bucketDetail(sats(o.params.mintLimitPer24hSats), sats(bucket.refillPerHour))}</p>
       </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { SablePoolAbi } from "@sablehood/abi";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { erc20Abi } from "viem";
 import { useAccount } from "wagmi";
 import { perpsCopy } from "@/config";
@@ -9,11 +9,13 @@ import { WalletButton } from "@/components/shell/WalletButton";
 import { Button } from "@/components/ui/Button";
 import { Callout } from "@/components/ui/Callout";
 import { NotDeployed } from "@/components/ui/NotDeployed";
-import { ReadStatus, Field, Stat, parseInteger } from "@/features/trade/parts";
+import { ReadStatus, Field, Stat, Stats, parseInteger } from "@/features/trade/parts";
+import { Panel } from "@/components/ui/Panel";
+import { BlockRangeStub, ContractStub } from "@/components/ui/Provenance";
 import type { Deployment } from "@/lib/deployments";
 import { formatDuration, formatInteger, formatSats, formatUnits } from "@/lib/format";
 import { collateralMatches, poolAddresses, POOL_CONTRACT_NAMES, type Address, type PoolAddresses } from "@/lib/perps/addresses";
-import { ratioPct, signedSats } from "@/lib/perps/format";
+import { ratioPct } from "@/lib/perps/format";
 import { canSign, useDualRead, useTx, valueOf } from "@/lib/perps/hooks";
 import { readPool, readPoolAccount, type PoolSnapshot, type PoolAccountSnapshot } from "@/lib/perps/reads";
 
@@ -60,24 +62,21 @@ function PoolLive({ a }: { a: PoolAddresses }) {
       <ReadStatus r={pool.data} testId="pool-read" />
       {!sameCollateral && p && a.collateral && <Callout tone="danger">{perpsCopy.margin.collateralMismatch(p.sats, a.collateral)}</Callout>}
       {p && (
-        <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
-          <PoolStats p={p} />
-          <section className="card flex flex-col gap-5 p-5 md:p-6" aria-labelledby="pool-you">
-            <h2 id="pool-you" className="font-display text-2xl text-bone">
-              {c.yours()}
-            </h2>
+        <div className="grid items-start gap-6 lg:grid-cols-12 [&>*]:min-w-0">
+          <PoolStats p={p} a={a} block={pool.data && (pool.data.status === "agree" || pool.data.status === "single") ? pool.data.blockNumber : null} />
+          <Panel className="lg:col-span-5" id="pool-you" title={c.yours()}>
             {!address ? (
-              <div className="flex flex-col items-start gap-3">
-                <p className="text-lichen">{c.connect}</p>
+              <div className="flex flex-col items-start gap-4">
+                <p className="type-body text-lichen">{c.connect}</p>
                 <WalletButton />
               </div>
             ) : (
-              <>
+              <div className="flex flex-col gap-4">
                 <ReadStatus r={acct.data} testId="pool-account-read" />
                 {me && <PoolActions a={a} p={p} me={me} owner={address} signOk={signOk} />}
-              </>
+              </div>
             )}
-          </section>
+          </Panel>
         </div>
       )}
       {p && <PoolHistory p={p} />}
@@ -85,29 +84,41 @@ function PoolLive({ a }: { a: PoolAddresses }) {
   );
 }
 
-function PoolStats({ p }: { p: PoolSnapshot }) {
+function PoolStats({ p, a, block }: { p: PoolSnapshot; a: PoolAddresses; block: bigint | null }) {
   const perShare = p.totalSupply === 0n ? null : (p.nav * 10n ** BigInt(p.decimals) * 10n ** 8n) / p.totalSupply;
   return (
-    <section className="card grid grid-cols-2 gap-5 p-5 md:p-6 sm:grid-cols-3" aria-label={c.nav} data-testid="pool-stats">
-      <Stat label={c.nav} value={formatSats(p.nav)} testId="pool-nav" />
-      <Stat
-        label={c.navPerShare()}
-        value={perShare === null ? "–" : formatUnits(perShare, 8, { maxFraction: 8 })}
-        testId="pool-nav-per-share"
-      />
-      <Stat label={c.supply()} value={formatUnits(p.totalSupply, p.decimals, { maxFraction: 8 })} />
-      <Stat label={c.assets} value={formatSats(p.totalAssets)} testId="pool-assets" />
-      <Stat label={c.reserved} value={formatSats(p.reserved)} testId="pool-reserved" />
-      <Stat label={c.free} value={formatSats(p.freeAssets)} />
-      <Stat
-        label={c.utilisation}
-        value={ratioPct(p.reserved, p.totalAssets)}
-        sub={c.utilisationCap(ratioPct(p.maxUtilisationBps, 10_000n))}
-        testId="pool-utilisation"
-      />
-      <Stat label={c.insurance} value={formatSats(p.insuranceAssets)} />
-      <Stat label={c.unrealised} value={signedSats(p.unrealisedTraderPnl)} />
-    </section>
+    <Panel
+      className="lg:col-span-7"
+      title={c.poolTitle}
+      testId="pool-stats"
+      stub={
+        <span className="inline-flex flex-wrap items-baseline gap-x-2">
+          <ContractStub name="SablePool" address={a.pool} />
+          {block !== null && <span className="font-sans text-[0.8125rem] [font-stretch:100%]">{c.readAt(formatInteger(block))}</span>}
+        </span>
+      }
+    >
+      <Stats>
+        <Stat label={c.nav} sats={p.nav} testId="pool-nav" />
+        <Stat label={c.assets} sats={p.totalAssets} testId="pool-assets" />
+        <Stat label={c.reserved} sats={p.reserved} testId="pool-reserved" />
+        <Stat label={c.free} sats={p.freeAssets} />
+        <Stat label={c.insurance} sats={p.insuranceAssets} />
+        <Stat label={c.unrealised} sats={p.unrealisedTraderPnl} />
+        <Stat
+          label={c.utilisation}
+          value={ratioPct(p.reserved, p.totalAssets)}
+          sub={c.utilisationCap(ratioPct(p.maxUtilisationBps, 10_000n))}
+          testId="pool-utilisation"
+        />
+        <Stat label={c.supply()} value={formatUnits(p.totalSupply, p.decimals, { maxFraction: 8 })} />
+        <Stat
+          label={c.navPerShare()}
+          value={perShare === null ? "–" : formatUnits(perShare, 8, { maxFraction: 8 })}
+          testId="pool-nav-per-share"
+        />
+      </Stats>
+    </Panel>
   );
 }
 
@@ -122,15 +133,16 @@ function PoolActions({ a, p, me, owner, signOk }: { a: PoolAddresses; p: PoolSna
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="grid grid-cols-2 gap-4">
+      <Stats>
         <Stat label={c.shares} value={formatUnits(me.shares, p.decimals, { maxFraction: 8 })} testId="pool-my-shares" />
-        <Stat label={c.yourValue} value={formatSats(sharesToSats(p, me.shares))} />
-        <Stat label={perpsCopy.margin.wallet(p.satsSymbol)} value={formatSats(me.satsBalance)} testId="pool-wallet-sats" />
-      </div>
+        <Stat label={c.yourValue} sats={sharesToSats(p, me.shares)} />
+        <Stat label={perpsCopy.margin.wallet(p.satsSymbol)} sats={me.satsBalance} testId="pool-wallet-sats" />
+      </Stats>
       <div className="flex flex-col gap-2">
         <Field id="pool-deposit" label={`${c.deposit(p.satsSymbol)} (${perpsCopy.units.sats})`} help={c.depositHelp()} value={depIn} onChange={setDep} testId="pool-deposit" />
         {needsApproval ? (
           <Button
+            className="self-start"
             data-testid="pool-approve"
             disabled={!can}
             onClick={() => dep && send(perpsCopy.margin.approve(p.satsSymbol), { address: p.sats, abi: erc20Abi, functionName: "approve", args: [a.pool, dep] })}
@@ -140,6 +152,7 @@ function PoolActions({ a, p, me, owner, signOk }: { a: PoolAddresses; p: PoolSna
         ) : (
           <Button
             variant="primary"
+            className="self-start"
             data-testid="pool-deposit-submit"
             disabled={!can || !dep || dep > me.satsBalance}
             onClick={async () => {
@@ -163,6 +176,7 @@ function PoolActions({ a, p, me, owner, signOk }: { a: PoolAddresses; p: PoolSna
           testId="pool-withdraw"
         />
         <Button
+          className="self-start"
           data-testid="pool-withdraw-submit"
           disabled={!can || !shares || shares > me.shares}
           onClick={async () => {
@@ -175,19 +189,19 @@ function PoolActions({ a, p, me, owner, signOk }: { a: PoolAddresses; p: PoolSna
         </Button>
       </div>
       <div>
-        <h3 className="mb-2 text-sm font-medium text-bone">{c.queue}</h3>
+        <h3 className="type-label mb-2 text-lichen">{c.queue}</h3>
         {me.requests.length === 0 ? (
-          <p className="text-sm text-lichen">{c.queueEmpty}</p>
+          <p className="type-small text-lichen">{c.queueEmpty}</p>
         ) : (
-          <ul className="flex flex-col gap-2" data-testid="pool-queue">
+          <ul className="flex flex-col divide-y divide-seam border-y border-seam" data-testid="pool-queue">
             {me.requests.map((r) => {
               const unlocked = p.blockTimestamp >= r.unlockTime;
               return (
-                <li key={r.id.toString()} className="flex flex-wrap items-center justify-between gap-2 rounded-field bg-peat px-3 py-2" data-testid={`pool-request-${r.id}`}>
-                  <span className="text-[0.98rem] font-semibold text-bone tnum">
+                <li key={r.id.toString()} className="flex flex-wrap items-center justify-between gap-2 py-2.5" data-testid={`pool-request-${r.id}`}>
+                  <span className="type-figure text-bone">
                     #{r.id.toString()}, {formatUnits(r.shares, p.decimals, { maxFraction: 8 })}, ≈ {formatSats(sharesToSats(p, r.shares))}
                   </span>
-                  <span className="text-xs text-lichen" data-testid={`pool-request-state-${r.id}`}>
+                  <span className="type-small text-lichen" data-testid={`pool-request-state-${r.id}`}>
                     {unlocked ? c.unlocked : c.unlock(c.utc(new Date(Number(r.unlockTime) * 1000)))}
                   </span>
                   <span className="flex gap-2">
@@ -220,41 +234,33 @@ function PoolHistory({ p }: { p: PoolSnapshot }) {
   const h = p.history;
   const empty = h.inflows.length === 0 && h.profitPaid === 0n && h.badDebt.requested === 0n;
   return (
-    <section className="card p-5 md:p-6" aria-labelledby="pool-history" data-testid="pool-history">
-      <h2 id="pool-history" className="font-display text-2xl text-bone">
-        {c.history}
-      </h2>
-      <p className="mb-4 text-xs text-lichen">{c.historyPeriod(formatInteger(h.fromBlock), formatInteger(h.toBlock))}</p>
+    <Panel
+      title={c.history}
+      testId="pool-history"
+      stub={
+        <span className="font-sans text-[0.8125rem] [font-stretch:100%]">
+          <BlockRangeStub from={h.fromBlock} to={h.toBlock} />
+        </span>
+      }
+    >
       {empty ? (
-        <p className="text-lichen">{c.noHistory}</p>
+        <p className="type-body text-lichen">{c.noHistory}</p>
       ) : (
-        <dl className="grid gap-3 sm:grid-cols-2">
+        <Stats className="max-w-3xl">
           {h.inflows.map((f) => (
-            <div key={f.kind} className="rounded-field bg-peat px-4 py-3">
-              <dt className="text-xs text-lichen">{c.inflowKinds[f.kind] ?? `#${f.kind}`}</dt>
-              <dd className="text-[0.98rem] font-semibold text-bone tnum">
-                <span className="block">
-                  {formatSats(f.toLp)} {c.toLp}
-                </span>
-                <span className="block">
-                  {formatSats(f.toInsurance)} {c.toInsurance}
-                </span>
-              </dd>
-            </div>
+            <Fragment key={f.kind}>
+              <Stat label={c.inflow(c.inflowKinds[f.kind] ?? `#${f.kind}`, c.toLp)} sats={f.toLp} />
+              <Stat label={c.inflow(c.inflowKinds[f.kind] ?? `#${f.kind}`, c.toInsurance)} sats={f.toInsurance} />
+            </Fragment>
           ))}
-          <div className="rounded-field bg-peat px-4 py-3">
-            <dt className="text-xs text-lichen">{c.profitPaid}</dt>
-            <dd className="text-[0.98rem] font-semibold text-bone tnum">{formatSats(h.profitPaid)}</dd>
-          </div>
-          <div className="rounded-field bg-peat px-4 py-3">
-            <dt className="text-xs text-lichen">{c.badDebt}</dt>
-            <dd className="text-[0.98rem] font-semibold text-bone tnum">
-              {formatSats(h.badDebt.requested)}
-              <span className="block text-sm font-normal text-lichen">{c.badDebtSplit(formatSats(h.badDebt.fromInsurance), formatSats(h.badDebt.fromLp), formatSats(h.badDebt.uncovered))}</span>
-            </dd>
-          </div>
-        </dl>
+          <Stat label={c.profitPaid} sats={h.profitPaid} />
+          <Stat
+            label={c.badDebt}
+            sats={h.badDebt.requested}
+            sub={c.badDebtSplit(formatSats(h.badDebt.fromInsurance), formatSats(h.badDebt.fromLp), formatSats(h.badDebt.uncovered))}
+          />
+        </Stats>
       )}
-    </section>
+    </Panel>
   );
 }

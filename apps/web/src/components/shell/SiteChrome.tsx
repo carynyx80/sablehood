@@ -9,6 +9,7 @@ import { IconMore } from "../icons";
 import { LinkButton } from "../ui/Button";
 import { Mark, Wordmark } from "../ui/Mark";
 import { cx } from "../ui/cx";
+import { AddressSearch } from "./AddressSearch";
 import { HonestyBadges } from "./Badges";
 import { MoreSheet } from "./MoreSheet";
 import { SoundToggle, XLink } from "./ShellControls";
@@ -60,10 +61,12 @@ export function SiteHeader() {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2">
+            <AddressSearch className="hidden w-56 lg:block xl:w-72" />
             <div className="hidden sm:block">
               <HonestyBadges />
             </div>
-            <LinkButton href="/launch" variant="primary" size="sm">
+            {/* On the home page the Launch widget is the page's lime action, so the header's link steps back to an outline. */}
+            <LinkButton href="/launch" variant={pathname === "/" ? "secondary" : "primary"} size="sm">
               {launchCopy.home.primary}
             </LinkButton>
             <button

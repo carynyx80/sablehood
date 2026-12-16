@@ -1,143 +1,211 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { copy, launchCopy } from "@/config";
-import { Section } from "@/components/landing/Section";
+import { DenominationBand } from "@/components/home/DenominationBand";
+import { DeploymentRegister } from "@/components/home/DeploymentRegister";
+import { FactSheet } from "@/components/home/FactSheet";
+import { GenesisPlate } from "@/components/home/GenesisPlate";
+import { KeyTree } from "@/components/home/KeyTree";
+import { LaunchGuide } from "@/components/home/LaunchGuide";
+import { OnChainLedger } from "@/components/home/OnChainLedger";
+import { PoolLedger } from "@/components/home/PoolLedger";
+import {
+  SAT_DIGITS,
+  TREE,
+  axisTicks,
+  btcUsdListed,
+  deploymentRoles,
+  exampleLedger,
+  explorerHost,
+  genesisFields,
+  placeValues,
+  registerEntries,
+} from "@/components/home/model";
 import { TrustTable } from "@/components/landing/TrustTable";
 import { WalletProviders } from "@/components/providers/WalletProviders";
 import { LinkButton } from "@/components/ui/Button";
+import { Register, RegisterRow } from "@/components/ui/Panel";
+import { StatusLine } from "@/components/ui/StatusLine";
 import { cx } from "@/components/ui/cx";
 import { LaunchWorkspace } from "@/features/launch/LaunchWorkspace";
-import { contractAddress, getDeployment } from "@/lib/deployments";
+import { activeChainConfig } from "@/lib/chains";
+import { getDeployment } from "@/lib/deployments";
+import { formatDuration, formatInteger } from "@/lib/format";
 import { pageMeta } from "@/lib/metadata";
 
 export const metadata = pageMeta("home", "/");
 
-const container = "mx-auto max-w-[1280px] px-4 md:px-8";
+const container = "mx-auto w-full max-w-[1280px] px-5 md:px-8 lg:px-10";
+
+/** A home section: top-aligned, one screen tall on desktop so no neighbour's heading peeks in. */
+function HomeSection({ id, title, children, className }: { id: string; title: string; children: ReactNode; className?: string }) {
+  return (
+    <section id={id} aria-labelledby={`${id}-title`} className={cx("scroll-mt-20 py-20 md:min-h-[calc(100svh-4rem)] md:py-28", className)}>
+      <div className={container}>
+        <h2 id={`${id}-title`} className="type-display max-w-[17ch] text-bone">
+          {title}
+        </h2>
+        {children}
+      </div>
+    </section>
+  );
+}
+
+const textLink = "inline-flex min-h-11 items-center text-[1.0625rem] font-semibold text-bone";
 
 export default function Home() {
-  const L = copy.landing;
   const H = launchCopy.home;
-  const deployment = getDeployment();
+  const L = copy.landing;
+  const chainId = activeChainConfig.id;
+  const deployment = getDeployment(chainId);
+  const file = `deployments/${chainId}.json`;
+  const entries = registerEntries(deployment, chainId);
+  const ticks = axisTicks(entries);
+  const ledger = exampleLedger();
+  const listed = btcUsdListed(deployment, chainId);
+  const genesis = genesisFields();
+  const keys = formatInteger(TREE.leaves);
+  const commit = deployment?.commit?.slice(0, 7) ?? "";
+
   return (
     <>
-      {/* The hero is a full-bleed lime slab. Its headline compresses into place once, on load. */}
-      <section aria-labelledby="home-title" className="bg-gild text-ink">
-        <div className={cx(container, "flex flex-col gap-8 pt-8 pb-10 md:min-h-[min(calc(100svh-72px),60rem)] md:justify-between md:gap-12 md:pt-14 md:pb-12")}>
-          <h1 id="home-title" className="headline-compress type-display max-w-[12ch] text-[clamp(3.75rem,10vw,10rem)] md:max-w-none">
-            {H.title}
-          </h1>
-          <div className="flex flex-col gap-7 md:flex-row md:items-end md:justify-between">
-            <p className="max-w-[34ch] text-[1.25rem] leading-snug font-medium md:text-[1.5rem]">{H.lead}</p>
-            <div className="flex flex-wrap gap-3">
-              <LinkButton href="/launch" variant="ink" size="lg" data-testid="home-launch-cta">
-                {H.primary}
-              </LinkButton>
-              <LinkButton href="/trade" variant="ink-outline" size="lg">
-                {H.secondary}
-              </LinkButton>
-            </div>
+      {/* S1, app-first (DESIGN.md section 11): the headline, then the Launch widget with its guide and on-chain ledger,
+          and the fact sheet beside it. */}
+      <section aria-labelledby="home-title" className={cx(container, "pt-10 pb-16 md:pt-14 md:pb-20")}>
+        <h1 id="home-title" className="type-display-xl max-w-[24ch] text-[clamp(2.5rem,5vw,4.5rem)] text-bone">
+          {H.title}
+        </h1>
+        <div className="mt-5 flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-10">
+          <p className="max-w-[54ch] text-[1.125rem] leading-snug text-lichen md:text-[1.1875rem]">{H.lead}</p>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <Link href="/launch" className={textLink}>
+              <span className="u-draw">{H.fullPage}</span>
+            </Link>
+            <LinkButton href="/trade" variant="secondary">
+              {H.secondary}
+            </LinkButton>
           </div>
         </div>
-      </section>
 
-      {/* Products: an index of full-width rows. Hovering a row turns it into a lime slab. */}
-      <section id="suite" aria-labelledby="suite-title" className={cx(container, "pt-20 md:pt-28")}>
-        <div className="mb-8 grid gap-4 md:mb-12 md:grid-cols-2 md:items-end md:gap-10">
-          <h2 id="suite-title" className="font-display text-[2.25rem] leading-[0.95] text-bone md:text-[3.5rem]">
-            {H.suiteTitle}
-          </h2>
-          <p className="max-w-[52ch] text-lichen">{H.suiteBody}</p>
+        <div className="mt-10 grid gap-12 md:mt-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-14">
+          <div id="launch" aria-label={H.widgetLabel} role="region" className="flex min-w-0 flex-col gap-6" data-testid="home-launch-cta">
+            <LaunchGuide />
+            <WalletProviders>
+              <LaunchWorkspace deployment={deployment} variant="widget" />
+            </WalletProviders>
+            <OnChainLedger />
+          </div>
+          <FactSheet chainId={chainId} deployment={deployment} roles={deploymentRoles(chainId)} file={file} />
         </div>
-        <ul className="-mx-4 border-t border-seam md:-mx-6" data-testid="home-suite">
-          {H.suite.map((p) => {
-            const live = contractAddress(p.contract) !== null;
-            return (
-              <li key={p.key} className="border-b border-seam">
-                <Link
-                  href={p.href}
-                  data-testid={`suite-${p.key}`}
-                  className="group grid gap-x-10 gap-y-2 px-4 py-6 transition-colors duration-150 hover:bg-gild focus-visible:bg-gild md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_11rem] md:items-center md:px-6 md:py-7"
-                >
-                  <span className="type-display text-[3rem] text-bone group-hover:text-ink group-focus-visible:text-ink md:text-[4rem]">{p.name}</span>
-                  <span className="max-w-[56ch] text-[1.0625rem] leading-relaxed text-lichen group-hover:text-ink group-focus-visible:text-ink">
-                    {p.line}
-                  </span>
-                  <span className="mt-2 flex items-center justify-between gap-4 md:mt-0">
-                    <span
-                      className={cx(
-                        "type-label inline-flex items-center gap-2 group-hover:text-ink group-focus-visible:text-ink",
-                        live ? "text-gild" : "text-lichen",
-                      )}
-                    >
-                      <span className={cx("size-2 rounded-full bg-current", !live && "opacity-70")} aria-hidden />
-                      {live ? H.live : H.notLive}
-                    </span>
-                    <span className="font-semibold [font-stretch:87%] text-bone group-hover:text-ink group-focus-visible:text-ink">{H.open}</span>
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
       </section>
 
-      <section id="launches" aria-labelledby="launches-title" className={cx(container, "scroll-mt-24 pt-20 md:pt-28")}>
-        <div className="mb-8 border-t border-seam pt-6 md:mb-12 md:pt-8">
-          <h2 id="launches-title" className="font-display text-[2.25rem] leading-[0.95] text-bone md:text-[3.5rem]">
-            {H.listTitle}
-          </h2>
+      {/* The hinge into the explanation: everything is counted in sats. M1 plays when it enters view. */}
+      <DenominationBand digits={SAT_DIGITS} places={placeValues()} />
+
+      <HomeSection id="suite" title={H.suiteTitle}>
+        <p className="type-body mt-5 max-w-[60ch] text-lichen">{H.suiteBody}</p>
+        <div className="mt-10 md:mt-14">
+          <DeploymentRegister
+            entries={entries}
+            ticks={ticks.at}
+            caption={`${H.axisTicks(formatInteger(ticks.step))}. ${H.registerSource(file, commit, explorerHost())}`}
+          />
         </div>
-        <WalletProviders>
-          <LaunchWorkspace deployment={deployment} />
-        </WalletProviders>
-      </section>
+      </HomeSection>
 
-      <Section id="why-btc" title={H.pairTitle}>
-        <div className="grid gap-6 md:grid-cols-2 md:gap-10">
-          {H.pairBody.map((p) => (
-            <p key={p} className="max-w-[52ch] text-[1.125rem] leading-relaxed text-bone/90">
+      <HomeSection id="hold" title={H.hold.title}>
+        <div className="mt-6 grid max-w-[64rem] gap-4 md:grid-cols-2 md:gap-10">
+          {H.hold.body(keys, formatDuration(TREE.exitDelaySec)).map((p) => (
+            <p key={p} className="type-body text-bone">
               {p}
             </p>
           ))}
         </div>
-      </Section>
+        <KeyTree />
+        <Link href="/vault" className={cx(textLink, "mt-4")}>
+          <span className="u-draw">{H.hold.cta}</span>
+        </Link>
+      </HomeSection>
 
-      <Section id="more" title={H.more} className="!pt-0">
-        <p className="-mt-2 mb-6 max-w-2xl text-lichen">{H.moreBody}</p>
-        <ul className="flex flex-wrap gap-x-8 gap-y-3">
-          {(
-            [
-              ["/vault", H.moreLinks.vault],
-              ["/spot", H.moreLinks.spot],
-              ["/scan", H.moreLinks.scan],
-              ["/proof", H.moreLinks.proof],
-              ["/docs", H.moreLinks.docs],
-            ] as const
-          ).map(([href, label]) => (
-            <li key={href}>
-              <Link
-                href={href}
-                className="-mx-1 rounded-[3px] px-1 text-[1.125rem] font-semibold text-bone underline decoration-gild decoration-2 underline-offset-[6px] transition-colors hover:bg-gild hover:text-ink hover:no-underline"
-              >
-                {label}
+      <HomeSection id="trade" title={H.trade.title}>
+        <p className="type-body mt-5 max-w-[60ch] text-lichen">{H.trade.body}</p>
+        <div className="mt-10 grid gap-12 md:mt-12 lg:grid-cols-[minmax(0,8fr)_minmax(0,3fr)] lg:gap-14">
+          <PoolLedger ledger={ledger} inputs={H.trade.inputs(ledger.inputs)} />
+          <div className="flex flex-col gap-6">
+            <Register className="border-y border-seam">
+              <RegisterRow label={H.trade.market}>
+                <span className="type-small text-bone">{H.trade.marketValue}</span>
+              </RegisterRow>
+              <RegisterRow label={H.trade.margin}>
+                <span className="type-small text-bone">{H.trade.marginValue}</span>
+              </RegisterRow>
+              <RegisterRow label={H.trade.status}>
+                <StatusLine tone={listed ? "gild" : "lamp"} as="span" className="type-small text-bone">
+                  {listed ? H.trade.listed : H.trade.notListed}
+                </StatusLine>
+              </RegisterRow>
+            </Register>
+            <div className="flex flex-col items-start">
+              <Link href="/pool" className={textLink}>
+                <span className="u-draw">{H.trade.provide}</span>
               </Link>
-            </li>
-          ))}
-        </ul>
-      </Section>
+              <Link href="/docs/perps-math" className={textLink}>
+                <span className="u-draw">{H.trade.maths}</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </HomeSection>
 
-      <Section id="trust" title={L.trust.title} className="!pt-0">
-        <TrustTable />
-        <LinkButton href="/docs/trust" variant="secondary" className="mt-6">
-          {L.trust.cta}
-        </LinkButton>
-      </Section>
+      <section id="verify" aria-labelledby="verify-title" className="scroll-mt-20 pt-20 pb-20 md:pt-28 md:pb-28">
+        <div className={container}>
+          <h2 id="verify-title" className="type-display max-w-[17ch] text-bone">
+            {H.verify.title}
+          </h2>
+          <figure className="mt-10 max-w-[52rem]">
+            <blockquote cite={H.verify.citeUrl} className="type-quote text-[1.375rem] leading-[1.4] text-bone md:text-[1.75rem]">
+              <p>{`“${H.verify.quote}”`}</p>
+            </blockquote>
+            <figcaption className="type-small mt-4 text-lichen">
+              <a href={H.verify.citeUrl} target="_blank" rel="noreferrer noopener" className="underline-offset-2 hover:underline">
+                {H.verify.cite}
+              </a>
+            </figcaption>
+          </figure>
+        </div>
+        <div className="mt-12 md:mt-16">
+          <GenesisPlate fields={genesis.fields} hash={genesis.hash} height={formatInteger(genesis.height)} time={genesis.time} />
+        </div>
+        <div className={cx(container, "mt-12 md:mt-16")}>
+          <h3 className="type-label text-lichen">{H.verify.toolsLabel}</h3>
+          <ul className="mt-2 max-w-[56rem] border-b border-seam">
+            {H.verify.tools.map((t) => (
+              <li key={t.href} className="grid gap-x-10 gap-y-1 border-t border-seam py-4 md:grid-cols-[14rem_minmax(0,1fr)] md:items-baseline">
+                <Link href={t.href} className="type-h3 w-fit text-bone">
+                  <span className="u-draw">{t.label}</span>
+                </Link>
+                <p className="type-small text-lichen md:text-[0.9375rem]">{t.lead}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
-      <section aria-labelledby="closing-title" className={container}>
-        <div className="border-t border-seam pt-10 md:pt-14">
-          <h2 id="closing-title" className="type-display max-w-[14ch] text-[clamp(3rem,7vw,7rem)] text-bone">
+      <HomeSection id="trust" title={L.trust.title} className="md:min-h-0">
+        <div className="mt-10 md:mt-12">
+          <TrustTable variant="register" />
+        </div>
+        <Link href="/docs/trust" className={cx(textLink, "mt-4")}>
+          <span className="u-draw">{L.trust.cta}</span>
+        </Link>
+      </HomeSection>
+
+      <section aria-labelledby="closing-title" className={cx(container, "pt-8 pb-4 md:pt-12")}>
+        <div className="border-t-2 border-bone pt-10 md:pt-14">
+          <h2 id="closing-title" className="type-display max-w-[16ch] text-bone">
             {H.closingTitle}
           </h2>
-          <div className="mt-10 flex flex-wrap gap-3">
+          <div className="mt-8 flex flex-wrap gap-3">
             <LinkButton href="/launch" variant="primary" size="lg">
               {H.primary}
             </LinkButton>

@@ -12,7 +12,8 @@ import { Button } from "@/components/ui/Button";
 import { Callout } from "@/components/ui/Callout";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Stepper, type Step } from "@/components/ui/Stepper";
-import { Field, ReadStatus, Stat } from "@/features/trade/parts";
+import { Field, ReadStatus, Stat, Stats } from "@/features/trade/parts";
+import { ContractStub } from "@/components/ui/Provenance";
 import { usePersistedState } from "@/hooks/useLocalStorage";
 import { activeChainConfig } from "@/lib/chains";
 import type { Deployment } from "@/lib/deployments";
@@ -39,13 +40,18 @@ export function availabilityFor(deployment: Deployment | null): LaunchpadAvailab
 
 const addressesOf = (a: Live): LaunchAddresses => ({ factory: a.factory, launchAndBuy: a.launchAndBuy, btc: a.btc, registry: a.registry });
 
-/** /launch (and the home page): launch a BTC-paired token on Pons, list it, and browse launches made here. */
-export function LaunchWorkspace({ deployment }: { deployment: Deployment | null }) {
+/**
+ * /launch: launch a BTC-paired token on Pons, list it, and browse launches made here. The home page's first screen
+ * uses `variant="widget"`: the same form and flow (same reads, same transactions), without the terms card, the list
+ * of launches and the explainer, which the home page shows in its own way.
+ */
+export function LaunchWorkspace({ deployment, variant = "page" }: { deployment: Deployment | null; variant?: "page" | "widget" }) {
   const avail = useMemo(() => availabilityFor(deployment), [deployment]);
+  const widget = variant === "widget";
   return (
-    <div className="flex flex-col gap-8" data-testid="launch-workspace">
-      {avail.ok ? <LaunchLive a={avail} /> : <Unavailable a={avail} />}
-      <HowItWorks />
+    <div className="flex flex-col gap-8" data-testid={widget ? "launch-widget" : "launch-workspace"}>
+      {avail.ok ? <LaunchLive a={avail} widget={widget} /> : <Unavailable a={avail} />}
+      {!widget && !avail.ok && <HowItWorks />}
     </div>
   );
 }
@@ -57,60 +63,84 @@ function PairNotice({ t }: { t: LaunchTerms }) {
   return null;
 }
 
-function LaunchLive({ a }: { a: Live }) {
+function LaunchLive({ a, widget = false }: { a: Live; widget?: boolean }) {
   const { address } = useAccount();
   const addrs = addressesOf(a);
   const terms = useDualRead(["launch-terms", a.factory, a.registry, a.btc, address ?? ""], (cl, b) => readTerms(cl, addrs, address ?? null, b));
   const t = valueOf(terms.data);
+  const form = (
+    <section className="card flex flex-col gap-5 p-5 md:p-6" aria-labelledby="launch-form">
+      <h2 id="launch-form" className="type-h3 text-bone">
+        {c.form.title}
+      </h2>
+      <ReadStatus r={terms.data} testId="launch-terms-read" />
+      {t && !t.registryFactoryMatches && <Callout tone="danger">{c.unavailable.noRegistry(activeChainConfig.name)}</Callout>}
+      {t && <PairNotice t={t} />}
+      {t && btcPairUsable(t.btc) && t.config === null && <Callout tone="warn">{c.terms.noConfig}</Callout>}
+      {!address ? (
+        <div className="flex flex-col items-start gap-4">
+          <p className="type-body text-lichen">{c.form.connect}</p>
+          <WalletButton />
+        </div>
+      ) : t ? (
+        <LaunchFlow a={a} t={t} owner={address} signOk={canSign(terms.data) && launchOpen(t)} />
+      ) : (
+        <Skeleton className="h-40 w-full" />
+      )}
+    </section>
+  );
+  if (widget) return form;
   return (
     <>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-start">
-        <section className="card flex flex-col gap-5 p-5 md:p-6" aria-labelledby="launch-form">
-          <h2 id="launch-form" className="font-display text-2xl text-bone">
-            {c.form.title}
-          </h2>
-          <ReadStatus r={terms.data} testId="launch-terms-read" />
-          {t && !t.registryFactoryMatches && <Callout tone="danger">{c.unavailable.noRegistry(activeChainConfig.name)}</Callout>}
-          {t && <PairNotice t={t} />}
-          {t && btcPairUsable(t.btc) && t.config === null && <Callout tone="warn">{c.terms.noConfig}</Callout>}
-          {!address ? (
-            <div className="flex flex-col items-start gap-3">
-              <p className="text-lichen">{c.form.connect}</p>
-              <WalletButton />
-            </div>
-          ) : t ? (
-            <LaunchFlow a={a} t={t} owner={address} signOk={canSign(terms.data) && launchOpen(t)} />
-          ) : (
-            <Skeleton className="h-40 w-full" />
-          )}
-        </section>
-        <TermsCard t={t} />
+      <div className="grid gap-6 lg:grid-cols-12 lg:items-start [&>*]:min-w-0">
+        <div className="flex min-w-0 flex-col gap-8 lg:col-span-7">
+          {form}
+          <HowItWorks />
+        </div>
+        <TermsCard t={t} factory={a.factory} />
       </div>
       <LaunchList a={a} />
     </>
   );
 }
 
-function TermsCard({ t }: { t: LaunchTerms | null }) {
+function TermsCard({ t, factory }: { t: LaunchTerms | null; factory: Address }) {
   const sellable = t ? sellableAtLaunch(t) : null;
   return (
-    <section className="card flex flex-col gap-4 p-5 md:p-6" aria-labelledby="launch-terms">
+    <section className="card flex flex-col gap-4 p-5 md:p-6 lg:col-span-5" aria-labelledby="launch-terms" data-testid="launch-terms">
       <div>
-        <h2 id="launch-terms" className="font-display text-2xl text-bone">
+        <h2 id="launch-terms" className="type-h3 text-bone">
           {c.terms.title}
         </h2>
-        <p className="mt-1 text-xs text-lichen">{c.terms.lead}</p>
-        {t && <p className="mt-2 text-sm text-lichen">{t.btc.approved ? c.btc.approved(t.btc.symbol) : c.btc.lead(t.btc.symbol)}</p>}
+        <div className="type-machine mt-1 text-lichen">
+          <span className="inline-flex flex-wrap items-baseline gap-x-2">
+            <span className="font-sans text-[0.8125rem] [font-stretch:100%]">{c.terms.readFrom}</span>
+            <ContractStub name="PonsV2LaunchFactory" address={factory} />
+          </span>
+        </div>
+        <p className="type-small mt-2 text-lichen">{c.terms.lead}</p>
+        {t && <p className="type-small mt-1 text-lichen">{t.btc.approved ? c.btc.approved(t.btc.symbol) : c.btc.lead(t.btc.symbol)}</p>}
       </div>
       {!t ? (
-        <Skeleton className="h-32 w-full" />
+        <div className="flex flex-col gap-3" data-testid="launch-terms-loading">
+          <p className="type-small text-lichen">{c.terms.reading}</p>
+          <Stats>
+            {[0, 1, 2, 3, 4].map((i) => (
+              <div key={i} className="flex min-h-10 items-center justify-between gap-4 py-2.5">
+                <Skeleton className="h-3 w-28" label={c.terms.reading} />
+                <Skeleton className="h-3 w-20" label={c.terms.reading} />
+              </div>
+            ))}
+          </Stats>
+        </div>
       ) : (
-        <div className="grid grid-cols-2 gap-4">
+        <Stats>
           <Stat label={c.terms.pairAsset} value={t.btc.symbol} sub={c.terms.pairDecimals(t.btc.decimals)} testId="launch-pair" />
           <Stat
             label={c.btc.status}
             value={btcPairUsable(t.btc) ? c.btc.open : c.btc.closed}
             tone={btcPairUsable(t.btc) ? "rise" : "lamp"}
+            words
             testId="launch-pair-status"
           />
           <Stat label={c.terms.launchFee} value={amount(t.launchFee, NATIVE)} sub={c.terms.launchFeeNote} testId="launch-fee" />
@@ -124,9 +154,9 @@ function TermsCard({ t }: { t: LaunchTerms | null }) {
           )}
           <Stat label={c.terms.maxCreatorTax} value={pct(t.maxCreatorTaxBps)} />
           {t.canLaunch !== null && (
-            <Stat label={c.terms.gate} value={t.canLaunch ? c.terms.gateOpen : c.terms.gateClosed} tone={t.canLaunch ? undefined : "lamp"} testId="launch-gate" />
+            <Stat label={c.terms.gate} value={t.canLaunch ? c.terms.gateOpen : c.terms.gateClosed} tone={t.canLaunch ? undefined : "lamp"} words testId="launch-gate" />
           )}
-        </div>
+        </Stats>
       )}
     </section>
   );
@@ -267,7 +297,7 @@ function LaunchFlow({ a, t, owner, signOk }: { a: Live; t: LaunchTerms; owner: A
         <Field id="launch-symbol" label={c.form.symbol} help={show("symbol") ? c.form.errors.symbol : c.form.symbolHelp} value={form.symbol} onChange={set("symbol")} inputMode="text" testId="launch-symbol" />
       </div>
       <div>
-        <label htmlFor="launch-description" className="text-xs text-lichen">
+        <label htmlFor="launch-description" className="type-label text-lichen">
           {c.form.description}
         </label>
         <textarea
@@ -277,21 +307,21 @@ function LaunchFlow({ a, t, owner, signOk }: { a: Live; t: LaunchTerms; owner: A
           value={form.description}
           onChange={(e) => set("description")(e.target.value)}
           aria-describedby="launch-description-help"
-          className="field mt-1"
+          className="field mt-1.5 h-auto py-3"
         />
-        <p id="launch-description-help" className="mt-1 text-xs text-lichen">
+        <p id="launch-description-help" className="type-small mt-1.5 text-lichen">
           {show("description") ? c.form.errors.description : c.form.descriptionHelp}
         </p>
       </div>
       <Field id="launch-logo" label={c.form.logo} help={show("logo") ? c.form.errors.logo : c.form.logoHelp} value={form.logo} onChange={set("logo")} inputMode="text" testId="launch-logo" />
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-2 text-sm text-bone">{c.form.socialsTitle}</legend>
+        <legend className="type-label mb-2 text-bone">{c.form.socialsTitle}</legend>
         <div className="grid gap-3 sm:grid-cols-3">
           <Field id="launch-x" label={c.form.twitter} value={form.twitter} onChange={set("twitter")} inputMode="text" />
           <Field id="launch-telegram" label={c.form.telegram} value={form.telegram} onChange={set("telegram")} inputMode="text" />
           <Field id="launch-website" label={c.form.website} value={form.website} onChange={set("website")} inputMode="text" />
         </div>
-        <p className="text-xs text-lichen">{show("social") ? c.form.errors.social : c.form.socialHelp}</p>
+        <p className="type-small text-lichen">{show("social") ? c.form.errors.social : c.form.socialHelp}</p>
       </fieldset>
       <Field
         id="launch-tax"
@@ -314,7 +344,7 @@ function LaunchFlow({ a, t, owner, signOk }: { a: Live; t: LaunchTerms; owner: A
         />
         <span>
           <span className="block text-bone">{c.form.buyback}</span>
-          <span className="block text-xs text-lichen">{c.form.buybackHelp}</span>
+          <span className="type-small block text-lichen">{c.form.buybackHelp}</span>
         </span>
       </label>
       {t.routerMatches && (
@@ -336,7 +366,7 @@ function LaunchFlow({ a, t, owner, signOk }: { a: Live; t: LaunchTerms; owner: A
         </div>
       )}
       {buy !== null && (
-        <p className="text-sm text-lichen tnum" data-testid="launch-cost">
+        <p className="type-small text-bone tnum" data-testid="launch-cost">
           {c.form.cost(amount(t.launchFee, NATIVE), buy > 0n ? amount(buy, btc, btc.decimals) : null)}
         </p>
       )}
@@ -344,7 +374,7 @@ function LaunchFlow({ a, t, owner, signOk }: { a: Live; t: LaunchTerms; owner: A
       {touched && buy !== null && buy > 0n && !btcOk && <p className="text-sm text-ember">{c.form.errors.btcBalance(btc.symbol)}</p>}
       {needsRouterApproval && <p className="text-xs text-lichen">{c.form.approveRouterHelp(btc.symbol)}</p>}
       {!signOk && <p className="text-xs text-lichen">{perpsCopy.reads.signingOff}</p>}
-      <Button type="submit" variant="primary" size="lg" disabled={!can} data-testid="launch-submit">
+      <Button type="submit" variant="primary" size="lg" className="self-start" disabled={!can} data-testid="launch-submit">
         {busy ?? (needsRouterApproval ? c.form.approveRouter(btc.symbol) : c.form.submit)}
       </Button>
     </form>
@@ -375,15 +405,15 @@ function ListStep({ a, t, p, busy, onList, onDismiss }: { a: Live; t: LaunchTerm
   return (
     <div className="flex flex-col gap-5" data-testid="launch-list-step">
       <div>
-        <p className="font-medium text-bone">{c.resume.title}</p>
-        <p className="mt-1 text-sm text-lichen">{c.resume.body(p.symbol)}</p>
+        <p className="type-h3 text-bone">{c.resume.title}</p>
+        <p className="type-small mt-1 text-lichen">{c.resume.body(p.symbol)}</p>
       </div>
       <Stepper steps={steps} label={c.steps.label} />
       <ReadStatus r={state.data} />
       {closed && <Callout tone="warn">{c.resume.closed}</Callout>}
       <div className="flex flex-wrap gap-2">
         {s?.listed ? (
-          <Link href={`/launch/${p.token}`} className="font-medium text-bone underline decoration-gild decoration-2 underline-offset-4">
+          <Link href={`/launch/${p.token}`} className="u-draw inline-flex min-h-11 items-center font-medium text-bone">
             {c.list.open}
           </Link>
         ) : (
@@ -410,16 +440,16 @@ export function LaunchList({ a, title = c.list.title }: { a: Live; title?: strin
     <section className="flex flex-col gap-5" aria-labelledby="launch-list" data-testid="launch-list">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="launch-list" className="font-display text-3xl text-bone">
+          <h2 id="launch-list" className="type-h2 text-bone">
             {title}
           </h2>
-          <p className="mt-1 text-sm text-lichen">{c.list.lead}</p>
+          <p className="type-small mt-1 text-lichen">{c.list.lead}</p>
         </div>
         {p && <p className="type-label text-lichen tnum">{c.list.count(formatInteger(p.total))}</p>}
       </div>
       <ReadStatus r={page.data} testId="launch-list-read" />
       {!p ? null : p.cards.length === 0 ? (
-        <p className="text-lichen" data-testid="launch-list-empty">
+        <p className="type-body text-lichen" data-testid="launch-list-empty">
           {c.list.empty}
         </p>
       ) : (
@@ -441,12 +471,14 @@ export function LaunchList({ a, title = c.list.title }: { a: Live; title?: strin
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <div className="flex justify-between text-xs text-lichen">
-                    <span>{c.list.progress}</span>
-                    <span className="tnum">{pct(card.curve.progressBps)}</span>
+                    <span className="type-label">{c.list.progress}</span>
+                    <span className="font-mono [font-stretch:100%]">{pct(card.curve.progressBps)}</span>
                   </div>
                   <ProgressBar bps={card.curve.progressBps} label={`${card.symbol} ${c.list.progress}`} />
                 </div>
-                <Stat label={c.list.price} value={price(card.priceX18, card.quote)} />
+                <Stats className="border-t border-seam">
+                  <Stat label={c.list.price} value={price(card.priceX18, card.quote)} />
+                </Stats>
               </Link>
             </li>
           ))}

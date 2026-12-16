@@ -26,7 +26,7 @@ export function SeamPanel({ seam, contracts, deployment }: { seam: SeamKey; cont
         <NotDeployed contracts={contracts} />
       ) : (
         <section className="card p-6 md:p-8">
-          <h2 className="mb-4 font-display text-2xl text-bone">{copy.seams.connectsTo}</h2>
+          <h2 className="mb-4 type-h3 text-bone">{copy.seams.connectsTo}</h2>
           <ul className="flex flex-col gap-2">
             {found.map((c) => (
               <li key={c.name} className="flex flex-wrap items-center justify-between gap-2 rounded-field bg-peat px-4 py-3">
@@ -35,7 +35,7 @@ export function SeamPanel({ seam, contracts, deployment }: { seam: SeamKey; cont
                   href={explorerAddressUrl(c.address)}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="inline-flex min-h-11 items-center gap-1 font-mono text-sm text-bone underline decoration-gild underline-offset-4 sm:min-h-0"
+                  className="inline-flex min-h-11 items-center gap-1 font-mono text-sm text-bone underline decoration-rule underline-offset-4 hover:decoration-bone sm:min-h-0"
                 >
                   {shortAddress(c.address)} <IconExternal width={12} height={12} />
                 </a>
@@ -45,7 +45,7 @@ export function SeamPanel({ seam, contracts, deployment }: { seam: SeamKey; cont
         </section>
       )}
       <section className="card p-6 md:p-8" aria-labelledby={`${seam}-flows`}>
-        <h2 id={`${seam}-flows`} className="mb-4 font-display text-2xl text-bone">
+        <h2 id={`${seam}-flows`} className="mb-4 type-h3 text-bone">
           {copy.seams.whatItDoes}
         </h2>
         <ul className="flex flex-col divide-y divide-seam">

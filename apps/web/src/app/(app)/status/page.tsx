@@ -59,7 +59,7 @@ export default function StatusPage() {
         <section className="card overflow-hidden" aria-labelledby="dep-title">
           <div className="flex flex-wrap items-start justify-between gap-3 border-b border-seam px-5 py-4">
             <div>
-              <h2 id="dep-title" className="font-display text-2xl text-bone">
+              <h2 id="dep-title" className="type-h3 text-bone">
                 {s.deploymentsTitle}
               </h2>
               <p className="mt-1 text-sm text-lichen">{s.deploymentsNote(activeChainConfig.name)}</p>
@@ -82,7 +82,7 @@ export default function StatusPage() {
                   <span className="type-label text-bone tnum">{s.stageCount(g.stage, n, g.names.length)}</span>
                   <span className="flex gap-1" aria-hidden>
                     {g.names.map((name, i) => (
-                      <span key={name} className={i < n ? "h-1.5 flex-1 bg-bone" : "h-1.5 flex-1 bg-bone/10"} />
+                      <span key={name} className={i < n ? "h-1.5 flex-1 bg-bone" : "h-1.5 flex-1 bg-seam"} />
                     ))}
                   </span>
                 </li>
@@ -90,14 +90,14 @@ export default function StatusPage() {
             })}
           </ul>
           <div className="border-t border-seam px-5 py-3">
-            <Link href="/contracts" className="inline-flex min-h-11 items-center text-sm font-medium text-bone underline decoration-gild decoration-2 underline-offset-4 sm:min-h-0">
+            <Link href="/contracts" className="inline-flex min-h-11 items-center text-sm font-medium text-bone underline decoration-rule underline-offset-4 hover:decoration-bone sm:min-h-0">
               {s.seeContracts}
             </Link>
           </div>
         </section>
         <section className="card overflow-hidden" aria-labelledby="cfg-title" data-testid="config-verification">
           <div className="border-b border-seam px-5 py-4">
-            <h2 id="cfg-title" className="font-display text-2xl text-bone">
+            <h2 id="cfg-title" className="type-h3 text-bone">
               {s.configTitle}
             </h2>
             <p className="mt-1 text-sm text-lichen">{s.configNote}</p>

@@ -4,7 +4,18 @@ import { WalletButton } from "../shell/WalletButton";
 import { cx } from "./cx";
 
 /** Empty state for a screen that needs a connected wallet: one line of why, and the connect button. */
-export function ConnectPrompt({ children, className, testId }: { children: ReactNode; className?: string; testId?: string }) {
+export function ConnectPrompt({
+  children,
+  className,
+  testId,
+  action = true,
+}: {
+  children: ReactNode;
+  className?: string;
+  testId?: string;
+  /** False where another connect button already leads the screen: the line stays, the button does not. */
+  action?: boolean;
+}) {
   return (
     <div
       data-testid={testId}
@@ -16,9 +27,11 @@ export function ConnectPrompt({ children, className, testId }: { children: React
         </span>
         <p className="min-w-0 text-[0.97rem] leading-relaxed text-lichen">{children}</p>
       </div>
-      <div className="shrink-0">
-        <WalletButton />
-      </div>
+      {action && (
+        <div className="shrink-0">
+          <WalletButton />
+        </div>
+      )}
     </div>
   );
 }

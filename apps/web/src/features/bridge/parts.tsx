@@ -87,7 +87,7 @@ export function chainTxUrl(hash: string): string {
 
 export function ChainTxLink({ hash, label }: { hash: string; label?: string }) {
   return (
-    <a href={chainTxUrl(hash)} target="_blank" rel="noreferrer noopener" className="inline-flex min-h-11 items-center gap-1 font-mono text-xs text-bone underline decoration-gild underline-offset-4 sm:min-h-0">
+    <a href={chainTxUrl(hash)} target="_blank" rel="noreferrer noopener" className="inline-flex min-h-11 items-center gap-1 font-mono text-xs text-bone underline decoration-rule underline-offset-4 hover:decoration-bone sm:min-h-0">
       {label ?? `${hash.slice(0, 10)}…${hash.slice(-6)}`} <IconExternal width={11} height={11} />
     </a>
   );
@@ -117,7 +117,7 @@ export function ExplorerLinks({ links }: { links: ExplorerLink[] }) {
   return (
     <span className="flex flex-wrap gap-x-3">
       {links.map((l) => (
-        <a key={l.href} href={l.href} target="_blank" rel="noreferrer noopener" className="inline-flex min-h-11 items-center gap-1 text-xs text-bone underline decoration-gild underline-offset-4 sm:min-h-0">
+        <a key={l.href} href={l.href} target="_blank" rel="noreferrer noopener" className="inline-flex min-h-11 items-center gap-1 text-xs text-bone underline decoration-rule underline-offset-4 hover:decoration-bone sm:min-h-0">
           {c.explorers.open(l.host)} <IconExternal width={11} height={11} />
         </a>
       ))}

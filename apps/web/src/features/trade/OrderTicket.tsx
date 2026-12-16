@@ -15,7 +15,7 @@ import type { MarketBlock } from "@/lib/perps/policy";
 import type { AccountSnapshot, MarketSnapshot, TradeGlobals } from "@/lib/perps/reads";
 import { statusOf } from "@/lib/perps/status";
 import { acceptablePrice, previewOpen, sizeForLeverage } from "@/lib/perps/ticket";
-import { Field, Stat, parseInteger } from "./parts";
+import { Field, Stat, Stats, parseInteger } from "./parts";
 
 const c = perpsCopy.ticket;
 
@@ -80,7 +80,7 @@ export function OrderTicket({
 
   return (
     <section className="card flex flex-col gap-4 p-5 md:p-6" aria-labelledby="ticket-title" data-testid="order-ticket">
-      <h2 id="ticket-title" className="font-display text-2xl text-bone">
+      <h2 id="ticket-title" className="type-h3 text-bone">
         {c.title}
       </h2>
       <div role="radiogroup" aria-label={c.side} className="grid grid-cols-2 gap-2">
@@ -110,11 +110,11 @@ export function OrderTicket({
 
       <div>
         <div className="flex items-baseline justify-between">
-          <label htmlFor="ticket-leverage" className="text-xs text-lichen">
+          <label htmlFor="ticket-leverage" className="type-label text-lichen">
             {c.leverage}
           </label>
-          <span className="text-[0.98rem] font-semibold text-bone tnum">
-            {lev}× <span className="text-lichen">({c.leverageMax(String(maxLev))})</span>
+          <span className="type-figure text-bone">
+            {lev}× <span className="type-small text-lichen">({c.leverageMax(String(maxLev))})</span>
           </span>
         </div>
         <input
@@ -145,25 +145,27 @@ export function OrderTicket({
       </div>
 
       {preview && (
-        <div className="grid grid-cols-2 gap-3 rounded-field bg-peat p-4" data-testid="ticket-preview">
+        <div className="border-y border-seam" data-testid="ticket-preview">
+          <Stats>
           <Stat label={c.size} value={`${formatSize(m.inverse, size)} ${m.inverse ? "" : c.sizeTokens}`.trim()} testId="preview-size" />
-          <Stat label={c.notional} value={formatSats(preview.notional)} sub={satsToUsd(preview.notional, btcUsd) ?? undefined} />
+          <Stat label={c.notional} sats={preview.notional} sub={satsToUsd(preview.notional, btcUsd) ?? undefined} />
           <Stat
             label={c.fee}
             value={formatSats(preview.fee.fee)}
             sub={preview.fee.skewCharge > 0n ? `${c.feeSkew} ${formatSats(preview.fee.skewCharge)}` : preview.fee.skewDiscount > 0n ? `${c.feeDiscount} ${formatSats(preview.fee.skewDiscount)}` : formatBps(m.params.feeBps)}
             testId="preview-fee"
           />
-          <Stat label={c.collateralAfter} value={formatSats(preview.collateralAfter)} sub={preview.leverageX100 !== null ? `${x100(preview.leverageX100)}×` : undefined} />
+          <Stat label={c.collateralAfter} sats={preview.collateralAfter} sub={preview.leverageX100 !== null ? `${x100(preview.leverageX100)}×` : undefined} />
           <Stat label={c.liqPrice} value={formatLiqPrice(m.inverse, isLong, preview.liquidationPrice, c.liqNever)} testId="preview-liq" />
           <Stat label={c.acceptable} value={accept ? formatPrice(m.inverse, accept) : "–"} />
-          <p className="col-span-2 text-xs text-lichen" title={c.maxPayoutHelp} data-testid="preview-max-payout">
+          </Stats>
+          <p className="type-small py-2.5 text-lichen" title={c.maxPayoutHelp} data-testid="preview-max-payout">
             {c.maxPayout(formatSats(preview.maxPayout))}
           </p>
         </div>
       )}
       {reasons.length > 0 && (
-        <ul className="flex flex-col gap-1 text-sm text-lamp" data-testid="ticket-checks">
+        <ul className="type-small flex flex-col gap-1 text-lamp" data-testid="ticket-checks">
           {reasons.map((r) => (
             <li key={r}>{r}</li>
           ))}

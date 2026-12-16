@@ -28,7 +28,10 @@ export function Stepper({ steps, label, orientation = "vertical" }: { steps: Ste
   const activeKey = steps.find((s) => s.state === "current" || s.state === "failed")?.key ?? null;
   const prev = useRef(activeKey);
   useEffect(() => {
-    if (prev.current !== activeKey && activeKey !== null && typeof navigator !== "undefined" && "vibrate" in navigator) {
+    // Only after the person has interacted with the page: a step found on load is not feedback, and the browser
+    // refuses (and logs) a vibration without a prior tap.
+    const active = typeof navigator !== "undefined" && (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive;
+    if (prev.current !== activeKey && activeKey !== null && active && "vibrate" in navigator) {
       navigator.vibrate?.(8);
     }
     prev.current = activeKey;

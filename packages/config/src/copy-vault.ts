@@ -15,6 +15,21 @@ export const vaultCopy = {
     refresh: "Read again",
     oneSource: "Only one RPC is configured. Set NEXT_PUBLIC_RPC_SECONDARY to an independent endpoint to enable signing.",
   },
+  // The vault before a wallet is connected (DESIGN.md section 5): how the two signatures work, then one connect action.
+  intro: {
+    title: "Two signatures on every withdrawal",
+    lead: "A vault holds your tokens under two keys. Your wallet signs as usual; a second, hash-based key signs too, and each of its keys works once.",
+    walletKey: "Your wallet",
+    walletKeyBody: "Signs every deposit, withdrawal and rotation, as on any account.",
+    hashKey: "One hash key",
+    hashKeyBody: (leaves: number) => `One of ${n(leaves)} one-time keys in a tree made from a 24-word phrase. Each signs once, then it is spent.`,
+    exit: "A wallet-only exit",
+    exitBody: (days: number) => `If the phrase is lost, the wallet alone can move everything out after ${days} days of public waiting. Anyone holding an unused key can cancel it.`,
+    glyph: (leaves: number, height: number) => `Key tree: ${n(leaves)} one-time keys, height ${height}. One root is registered to your wallet; a spent key is marked.`,
+    root: "root, registered once",
+    spent: "spent",
+    keys: (leaves: number) => `${n(leaves)} one-time keys`,
+  },
   wallet: {
     connect: "Connect a wallet to open or manage a vault on this network.",
     wrongChain: (name: string) => `Your wallet is on another network. Switch to ${name} to continue.`,

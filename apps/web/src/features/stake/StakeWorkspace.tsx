@@ -60,7 +60,7 @@ function StakeLive({ a }: { a: StakeAddresses }) {
       {s && (
         <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
           <section className="card flex flex-col gap-5 p-5 md:p-6" aria-labelledby="stake-you">
-            <h2 id="stake-you" className="font-display text-2xl text-bone">
+            <h2 id="stake-you" className="type-h3 text-bone">
               {c.yours}
             </h2>
             <Stat label={c.total} value={`${formatUnits(s.totalStaked, s.tokenDecimals, { maxFraction: 4 })} ${s.tokenSymbol}`} testId="stake-total" />
@@ -167,7 +167,7 @@ function StakeHistory({ s, hasBuyback }: { s: StakeSnapshot; hasBuyback: boolean
   return (
     <section className="card flex flex-col gap-5 p-5 md:p-6" aria-labelledby="stake-history">
       <div>
-        <h2 id="stake-history" className="font-display text-2xl text-bone">
+        <h2 id="stake-history" className="type-h3 text-bone">
           {c.distributions}
         </h2>
         <p className="mt-1 text-xs text-lichen">{c.distributionsHelp}</p>
@@ -205,7 +205,7 @@ function StakeHistory({ s, hasBuyback }: { s: StakeSnapshot; hasBuyback: boolean
           </ul>
         )}
       </div>
-      <a href={explorerAddressUrl(s.stakeToken)} target="_blank" rel="noreferrer noopener" className="text-xs text-bone underline decoration-gild underline-offset-4">
+      <a href={explorerAddressUrl(s.stakeToken)} target="_blank" rel="noreferrer noopener" className="text-xs text-bone underline decoration-rule underline-offset-4 hover:decoration-bone">
         {s.tokenSymbol}
       </a>
     </section>

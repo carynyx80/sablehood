@@ -51,7 +51,7 @@ export function DepositPanel({
 
   return (
     <section aria-labelledby="deposit-title" className="card p-5 md:p-6" data-testid="deposit-panel">
-      <h2 id="deposit-title" className="font-display text-2xl text-bone">
+      <h2 id="deposit-title" className="type-h3 text-bone">
         {c.title}
       </h2>
 

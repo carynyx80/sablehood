@@ -30,7 +30,7 @@ export default function ContractsPage() {
           return (
             <section key={group.stage} className="card overflow-hidden" aria-labelledby={`stage-${group.stage}`}>
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-seam px-5 py-4">
-                <h2 id={`stage-${group.stage}`} className="font-display text-2xl text-bone">
+                <h2 id={`stage-${group.stage}`} className="type-h3 text-bone">
                   {c.expectedByStage(group.stage)}
                 </h2>
                 {!live && <Badge>{c.stageNotLive}</Badge>}
@@ -47,7 +47,7 @@ export default function ContractsPage() {
                             href={explorerAddressUrl(d.address)}
                             target="_blank"
                             rel="noreferrer noopener"
-                            className="inline-flex min-h-11 items-center gap-1 font-mono text-sm text-bone underline decoration-rule underline-offset-4 hover:decoration-gild"
+                            className="inline-flex min-h-11 items-center gap-1 font-mono text-sm text-bone underline decoration-rule underline-offset-4 hover:decoration-bone"
                           >
                             {shortAddress(d.address)} <IconExternal width={12} height={12} />
                           </a>
@@ -97,7 +97,7 @@ export default function ContractsPage() {
             <div className="min-w-0">
               <p className="type-label text-lichen">{c.governorAt}</p>
               <p className="mt-1.5 max-w-2xl text-[0.94rem] leading-relaxed text-lichen">{c.governorQueueNote}</p>
-              <Link href="/govern" className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-bone underline decoration-gild decoration-2 underline-offset-4" data-testid="govern-link">
+              <Link href="/govern" className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-bone underline decoration-rule underline-offset-4 hover:decoration-bone" data-testid="govern-link">
                 {governCopy.link}
               </Link>
             </div>
@@ -107,7 +107,7 @@ export default function ContractsPage() {
                 target="_blank"
                 rel="noreferrer noopener"
                 title={c.openExplorer}
-                className="inline-flex min-h-11 items-center gap-1 font-mono text-sm text-bone underline decoration-rule underline-offset-4 hover:decoration-gild"
+                className="inline-flex min-h-11 items-center gap-1 font-mono text-sm text-bone underline decoration-rule underline-offset-4 hover:decoration-bone"
               >
                 {shortAddress(deployment.contracts.SableGovernor.address)} <IconExternal width={12} height={12} />
               </a>

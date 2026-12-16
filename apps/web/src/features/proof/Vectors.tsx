@@ -128,14 +128,14 @@ export function VectorsPanel({
                 <tr key={v.no} className="border-t border-seam">
                   <td className="px-3 py-2 text-lichen tnum">
                     {onLoad ? (
-                      <button type="button" className="min-h-11 text-bone underline decoration-gild underline-offset-4 sm:min-h-0" onClick={() => onLoad(v)} aria-label={p.loadVector(v.no)}>
+                      <button type="button" className="min-h-11 text-bone underline decoration-rule underline-offset-4 hover:decoration-bone sm:min-h-0" onClick={() => onLoad(v)} aria-label={p.loadVector(v.no)}>
                         {v.no}
                       </button>
                     ) : (
                       v.no
                     )}
                   </td>
-                  <td className="px-3 py-2 text-bone/90">{v.corruption}</td>
+                  <td className="px-3 py-2 text-bone">{v.corruption}</td>
                   <td className={cx("px-3 py-2", v.expected ? "text-rise" : "text-ember")}>{v.expected ? p.valid : p.invalid}</td>
                   <td className="px-3 py-2">
                     <Outcome o={local?.[i]?.outcome} />

@@ -59,14 +59,14 @@ export function DocShell({
           <div className="mb-4 flex flex-wrap gap-2">
             {notLive && <Badge tone="lamp">{copy.docs.notLive(current.stage)}</Badge>}
           </div>
-          <h1 className="type-display text-[3rem] text-bone md:text-[4.25rem]">{current.title}</h1>
-          <p className="mt-5 text-lg text-lichen">{current.summary}</p>
+          <h1 className="type-title text-bone">{current.title}</h1>
+          <p className="type-body mt-4 text-lichen">{current.summary}</p>
         </header>
         <div className="prose-hold">{children}</div>
         <p className="mt-12 text-xs text-lichen">{copy.docs.citeNote}</p>
         <nav className="mt-8 grid gap-3 border-t border-seam pt-6 sm:grid-cols-2" aria-label={`${copy.docs.previous} / ${copy.docs.next}`}>
           {prev ? (
-            <Link href={`${base}/${prev.slug}`} className="card block p-5">
+            <Link href={`${base}/${prev.slug}`} className="block rounded-panel border border-seam bg-moss p-5 transition-colors hover:border-rule">
               <span className="text-xs text-lichen">{copy.docs.previous}</span>
               <span className="mt-1 block font-semibold text-bone">{prev.title}</span>
             </Link>
@@ -74,7 +74,7 @@ export function DocShell({
             <span />
           )}
           {next && (
-            <Link href={`${base}/${next.slug}`} className="card block p-5 text-right">
+            <Link href={`${base}/${next.slug}`} className="block rounded-panel border border-seam bg-moss p-5 text-right transition-colors hover:border-rule">
               <span className="text-xs text-lichen">{copy.docs.next}</span>
               <span className="mt-1 block font-semibold text-bone">{next.title}</span>
             </Link>
@@ -88,18 +88,18 @@ export function DocShell({
 export function DocIndex({ base, title, lead, entries, stage }: { base: string; title: string; lead: string; entries: DocEntry[]; stage: number }) {
   return (
     <div className="mx-auto max-w-[1280px] px-4 pt-10 pb-8 md:px-8 md:pt-16">
-      <h1 className="type-display text-[3.25rem] text-bone md:text-[5rem]">{title}</h1>
-      <p className="mt-5 max-w-2xl text-lg text-lichen">{lead}</p>
+      <h1 className="type-title text-bone">{title}</h1>
+      <p className="type-body mt-4 max-w-2xl text-lichen">{lead}</p>
       <ul className="mt-10 border-b border-seam md:mt-14">
         {entries.map((e) => (
           <li key={e.slug} className="border-t border-seam">
             <Link
               href={`${base}/${e.slug}`}
-              className="group grid min-w-0 gap-1.5 py-5 transition-colors hover:bg-gild md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)_auto] md:items-baseline md:gap-8 md:px-4"
+              className="group grid min-w-0 gap-1.5 py-5 transition-colors hover:bg-moss md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)_auto] md:items-baseline md:gap-8 md:px-4"
             >
-              <span className="min-w-0 font-display text-[1.75rem] leading-tight break-words text-bone group-hover:text-ink">{e.title}</span>
-              <span className="text-lichen group-hover:text-ink">{e.summary}</span>
-              <span className="md:justify-self-end">{e.stage > stage && <Badge className="group-hover:border-ink/50 group-hover:text-ink">{copy.badges.notLive}</Badge>}</span>
+              <span className="min-w-0 type-h3 break-words text-bone underline decoration-transparent underline-offset-4 group-hover:decoration-bone">{e.title}</span>
+              <span className="type-small text-lichen">{e.summary}</span>
+              <span className="md:justify-self-end">{e.stage > stage && <Badge>{copy.badges.notLive}</Badge>}</span>
             </Link>
           </li>
         ))}

@@ -44,26 +44,26 @@ export function OrdersPanel({ a, t, account, signOk }: { a: PerpsAddresses; t: T
 
   return (
     <section className="card p-5 md:p-6" aria-labelledby="orders-title" data-testid="orders">
-      <h2 id="orders-title" className="mb-1 font-display text-2xl text-bone">
+      <h2 id="orders-title" className="type-h3 mb-1 text-bone">
         {c.title}
       </h2>
-      <p className="mb-4 text-xs text-lichen">{c.refunds}</p>
+      <p className="type-small mb-4 text-lichen">{c.refunds}</p>
       {account.orders.length === 0 ? (
         <p className="text-lichen">{c.none}</p>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col divide-y divide-seam">
           {account.orders.map((o) => {
             const m = t.markets[o.market];
             const inverse = m?.inverse ?? false;
             const expired = o.outcome.state === "pending" && t.blockTimestamp > o.requestTime + t.globals.maxExecutionDelaySec;
             return (
-              <li key={o.id.toString()} className="rounded-card bg-peat p-4" data-testid={`order-${o.id}`} data-state={o.outcome.state}>
+              <li key={o.id.toString()} className="py-4 first:pt-0 last:pb-0" data-testid={`order-${o.id}`} data-state={o.outcome.state}>
                 <div className="mb-3 flex flex-wrap items-center gap-2">
-                  <span className="text-sm text-lichen tnum">#{o.id.toString()}</span>
+                  <span className="type-figure text-lichen">#{o.id.toString()}</span>
                   <span className="font-semibold text-bone">{m?.name ?? o.market}</span>
                   <Badge tone={o.isLong ? "rise" : "ember"}>{o.isLong ? perpsCopy.ticket.long : perpsCopy.ticket.short}</Badge>
                   <Badge>{o.kind === 0 ? c.increase : c.decrease}</Badge>
-                  <span className="text-xs text-lichen tnum">
+                  <span className="type-machine text-lichen">
                     {formatSize(inverse, o.sizeDelta)}, {formatSats(o.collateralDelta)}, {perpsCopy.ticket.acceptable} {formatPrice(inverse, o.acceptablePrice)}
                   </span>
                 </div>

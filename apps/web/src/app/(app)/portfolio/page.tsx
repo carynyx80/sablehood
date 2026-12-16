@@ -16,23 +16,23 @@ export default function PortfolioPage() {
     <>
       <PageHeader title={copy.portfolio.title} lead={copy.portfolio.lead} />
       <section aria-labelledby="wallet-title">
-        <h2 id="wallet-title" className="mb-4 font-display text-3xl text-bone">
+        <h2 id="wallet-title" className="mb-4 type-h2 text-bone">
           {copy.portfolio.wallet}
         </h2>
         <WalletBalances />
       </section>
       <section aria-labelledby="vault-title" className="mt-12">
-        <h2 id="vault-title" className="mb-4 font-display text-3xl text-bone">
+        <h2 id="vault-title" className="mb-4 type-h2 text-bone">
           {copy.portfolio.vault}
         </h2>
-        <VaultWorkspace deployment={getDeployment()} />
+        <VaultWorkspace deployment={getDeployment()} connectAction={false} />
       </section>
       {productLive("trade") && (
         <section aria-labelledby="perps-title" className="mt-12">
-          <h2 id="perps-title" className="mb-4 font-display text-3xl text-bone">
+          <h2 id="perps-title" className="mb-4 type-h2 text-bone">
             {perpsCopy.portfolio.heading}
           </h2>
-          <PerpsPortfolio deployment={getDeployment()} />
+          <PerpsPortfolio deployment={getDeployment()} connectAction={false} />
         </section>
       )}
     </>

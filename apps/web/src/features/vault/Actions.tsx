@@ -7,6 +7,7 @@ import { createSigner, type Ledger, type Signer } from "@sablehood/wots";
 import { copy, vaultCopy } from "@/config";
 import { Button } from "@/components/ui/Button";
 import { Callout } from "@/components/ui/Callout";
+import { StatusDot } from "@/components/ui/StatusLine";
 import { Stepper } from "@/components/ui/Stepper";
 import { dualRead } from "@/lib/dualRead";
 import { formatUnits, parseUnits, shortAddress } from "@/lib/format";
@@ -192,7 +193,7 @@ export function DepositPanel({ a }: { a: ActionContext }) {
             error={formError}
             data-testid="deposit-amount"
           />
-          <Button type="submit" variant="primary" disabled={!a.canSign || flow.busy || !flow.ready || !meta} data-testid="deposit-submit">
+          <Button type="submit" disabled={!a.canSign || flow.busy || !flow.ready || !meta} data-testid="deposit-submit">
             {c.deposit.submit}
           </Button>
         </form>
@@ -286,7 +287,13 @@ export function WithdrawPanel({ a, signer }: { a: ActionContext; signer: Signer 
             </Button>
           </div>
           {nextLeaf !== null && <p className="text-sm text-lichen" data-testid="withdraw-leaf">{c.withdraw.leaf(nextLeaf)}</p>}
-          <Button type="submit" variant="primary" disabled={!a.canSign || flow.busy || !flow.ready || !meta} data-testid="withdraw-submit">
+          <Button
+            type="submit"
+            // The screen's lime action once the hash key is unlocked, unless a pending exit needs cancelling first.
+            variant={signer && a.snap.exitState !== EXIT_STATE.LOCKED && a.snap.exitState !== EXIT_STATE.OPEN ? "primary" : "secondary"}
+            disabled={!a.canSign || flow.busy || !flow.ready || !meta}
+            data-testid="withdraw-submit"
+          >
             {c.withdraw.submit}
           </Button>
           {!a.canSign && <p className="text-xs text-lichen">{c.reads.signingOff}</p>}
@@ -561,12 +568,15 @@ export function SignedTray({ a }: { a: ActionContext }) {
   if (items.length === 0) return null;
   return (
     <Panel title={c.tray.title} lead={c.tray.lead} testId="signed-tray">
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col divide-y divide-seam border-y border-seam">
         {items.map((t) => (
-          <li key={`${t.root}:${t.leaf}`} className="flex flex-wrap items-center justify-between gap-3 rounded-field border border-lamp/40 px-4 py-3">
-            <span className="text-sm">
+          <li key={`${t.root}:${t.leaf}`} className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <span className="flex items-start gap-2.5 text-sm">
+              <StatusDot tone="lamp" className="mt-[0.45em]" />
+              <span>
               <span className="text-bone">{c.tray.action[t.action]}</span>, <span className="text-lichen tnum">{c.tray.leaf(t.leaf)}</span>
               <span className="block text-xs text-lichen">{t.txHash ? c.tray.sent(shortAddress(t.txHash, 8, 6)) : c.tray.notSent}</span>
+              </span>
             </span>
             <Button
               size="sm"

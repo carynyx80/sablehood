@@ -90,7 +90,7 @@ function Health({ v }: { v: ReservesView }) {
   return (
     <section aria-labelledby="health-title" className="card p-5 md:p-6" data-testid="reserve-health" data-healthy={v.healthy}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="health-title" className="font-display text-2xl text-bone">
+        <h2 id="health-title" className="type-h3 text-bone">
           {r.healthTitle}
         </h2>
         <Badge tone={v.healthy ? "rise" : "ember"} dot>
@@ -172,7 +172,7 @@ function UtxoSection({ v, api }: { v: ReservesView; api: ApiResult<ReservesRespo
 
   return (
     <section aria-labelledby="utxo-title" className="card p-5 md:p-6" data-testid="utxo-section">
-      <h2 id="utxo-title" className="font-display text-2xl text-bone">
+      <h2 id="utxo-title" className="type-h3 text-bone">
         {r.listTitle}
       </h2>
       <p className="mt-1 text-sm text-lichen">{r.listNote}</p>
@@ -341,7 +341,7 @@ function History({ v }: { v: ReservesView }) {
   const bw = h.length ? Math.max(2, Math.min(28, (W - 8) / h.length - 2)) : 0;
   return (
     <section aria-labelledby="history-title" className="card p-5 md:p-6" data-testid="attestation-history">
-      <h2 id="history-title" className="font-display text-2xl text-bone">
+      <h2 id="history-title" className="type-h3 text-bone">
         {r.historyTitle}
       </h2>
       <p className="mt-1 text-xs text-lichen">{r.historyNote}</p>
@@ -392,7 +392,7 @@ function History({ v }: { v: ReservesView }) {
 function CustodyCard() {
   return (
     <section aria-labelledby="custody-title" className="card p-5 md:p-6" data-testid="custody-card">
-      <h2 id="custody-title" className="font-display text-2xl text-bone">
+      <h2 id="custody-title" className="type-h3 text-bone">
         {r.custodyTitle}
       </h2>
       {custody.status === "absent" ? (
@@ -427,7 +427,7 @@ function CustodyCard() {
           {custody.custody.sourceUrl && (
             <p className="mt-2 text-xs text-lichen">
               {r.source}:{" "}
-              <a href={custody.custody.sourceUrl} target="_blank" rel="noreferrer noopener" className="break-all text-bone underline decoration-gild underline-offset-2">
+              <a href={custody.custody.sourceUrl} target="_blank" rel="noreferrer noopener" className="break-all text-bone underline decoration-rule underline-offset-2 hover:decoration-bone">
                 {custody.custody.sourceUrl}
               </a>
               {custody.custody.asOf ? `, ${custody.custody.asOf}` : ""}
@@ -442,7 +442,7 @@ function CustodyCard() {
 function Scripts({ v }: { v: ReservesView }) {
   return (
     <section aria-labelledby="scripts-title" className="card p-5 md:p-6" data-testid="reserve-scripts">
-      <h2 id="scripts-title" className="font-display text-2xl text-bone">
+      <h2 id="scripts-title" className="type-h3 text-bone">
         {r.scriptsTitle}
       </h2>
       <p className="mt-1 text-sm text-lichen">{r.scriptsNote}</p>

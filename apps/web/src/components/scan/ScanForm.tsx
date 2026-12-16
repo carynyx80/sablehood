@@ -1,7 +1,8 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { createPublicClient, http } from "viem";
 import { mainnet } from "viem/chains";
 import { copy } from "@/config";
@@ -38,7 +39,11 @@ export function ScanForm() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    const address = normalizeScanInput(input);
+    await run(input);
+  };
+
+  const run = async (raw: string) => {
+    const address = normalizeScanInput(raw);
     if (!address) {
       setError(copy.scan.invalid);
       return;
@@ -56,6 +61,14 @@ export function ScanForm() {
 
   return (
     <div className="grid gap-6">
+      <Suspense fallback={null}>
+        <Prefill
+          onAddress={(a) => {
+            setInput(a);
+            void run(a);
+          }}
+        />
+      </Suspense>
       <form onSubmit={submit} className="card p-4 sm:p-6" noValidate>
         <label htmlFor="scan-address" className="text-sm text-lichen">
           {copy.scan.label}
@@ -111,14 +124,14 @@ function Verdict({ result }: { result: Result }) {
   if (!r || r.status === "unavailable") {
     return (
       <div className="card p-6" data-testid="scan-verdict" data-verdict="unavailable">
-        <p className="font-display text-2xl text-bone">{copy.scan.sources.unavailable}</p>
+        <p className="type-h3 text-bone">{copy.scan.sources.unavailable}</p>
         <p className="type-label mt-1 text-lichen">{result.chain}</p>
       </div>
     );
   }
   if (r.status === "disagree") {
     return (
-      <div className="card border-ember/33! p-6" data-testid="scan-verdict" data-verdict="disagree">
+      <div className="card border-ember! p-6" data-testid="scan-verdict" data-verdict="disagree">
         <p className="text-ember">{copy.scan.sources.disagree}</p>
         <p className="type-label mt-1 text-lichen">{result.chain}</p>
       </div>
@@ -135,15 +148,26 @@ function Verdict({ result }: { result: Result }) {
         : copy.scan.verdicts.contract.body;
   return (
     <div className="card p-6" data-testid="scan-verdict" data-verdict={v.kind}>
-      <p className={cx("font-display text-3xl", v.kind === "exposed" || v.kind === "delegated" ? "text-lamp" : v.kind === "not-seen" ? "text-frost" : "text-bone")}>
+      <p className={cx("type-h2", v.kind === "exposed" || v.kind === "delegated" ? "text-lamp" : v.kind === "not-seen" ? "text-frost" : "text-bone")}>
         {t.title}
       </p>
       <p className="type-label mt-1 text-lichen">{result.chain}</p>
-      <p className="mt-2 text-bone/90">{body}</p>
+      <p className="mt-2 text-bone">{body}</p>
       <p className="mt-2 text-lichen">{t.next}</p>
       <p className="mt-4 text-xs text-lichen">
         {r.status === "agree" ? copy.scan.sources.agree(r.sources, block) : copy.scan.sources.single(r.sources[0] ?? "", block)}
       </p>
     </div>
   );
+}
+
+/** `/scan?address=0x…` (sent by the header's "Paste a token or address"): fills in the address and runs the scan. */
+function Prefill({ onAddress }: { onAddress: (address: string) => void }) {
+  const address = useSearchParams().get("address");
+  useEffect(() => {
+    if (address) onAddress(address);
+    // Runs when the address in the URL changes, not when the callback's identity does.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [address]);
+  return null;
 }

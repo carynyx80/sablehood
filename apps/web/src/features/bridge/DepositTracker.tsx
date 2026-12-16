@@ -66,7 +66,7 @@ export function DepositTracker({
 
   return (
     <section aria-labelledby="tracker-title" className="card p-5 md:p-6" data-testid="deposit-tracker">
-      <h2 id="tracker-title" className="font-display text-2xl text-bone">
+      <h2 id="tracker-title" className="type-h3 text-bone">
         {t.title}
       </h2>
       {account.logsTruncated && <p className="mt-2 text-xs text-lamp">{t.logsTruncated}</p>}
@@ -212,7 +212,7 @@ function DepositItem({ d, addrs, bestHeight, minConf, gate, onChanged }: { d: De
           <p className="text-xs text-lichen">{t.mintQueuedNote}</p>
           <Button
             size="sm"
-            variant="primary"
+            variant="solid"
             disabled={!gate.ok || d.blocker !== "none" || write.busy}
             onClick={() => void write.send({ address: addrs.bridge, abi: SableBridgeAbi, functionName: "mintQueued", args: [d.id] })}
             data-testid="mint-queued"
@@ -260,7 +260,7 @@ function Refund({ d, addrs, gate, onChanged }: { d: DepositView; addrs: BridgeAd
         onChange={(e) => setFee(e.target.value)}
         className="field h-11 w-auto px-3 font-mono text-sm"
       />
-      <Button size="sm" variant="primary" disabled={!gate.ok || !valid || write.busy} onClick={submit}>
+      <Button size="sm" variant="solid" disabled={!gate.ok || !valid || write.busy} onClick={submit}>
         {t.refundSubmit}
       </Button>
       <GateNotice gate={gate} />

@@ -8,6 +8,7 @@ import { usePersistedState } from "@/hooks/useLocalStorage";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { navItems, tabItems } from "@/lib/nav";
 import { Mark } from "../ui/Mark";
+import { AddressSearch } from "./AddressSearch";
 import { HonestyBadges } from "./Badges";
 import { MobileTabBar } from "./MobileTabBar";
 import { MoreSheet } from "./MoreSheet";
@@ -85,6 +86,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <ReadStateBar className="hidden md:flex" />
                 <HonestyBadges className="min-w-0 md:ml-2" />
                 <div className="ml-auto flex items-center gap-2">
+                  <AddressSearch className="hidden w-64 lg:block xl:w-72" />
                   <WalletButton placement="bar" />
                 </div>
               </div>

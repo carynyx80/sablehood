@@ -107,10 +107,10 @@ export function KeyWithdraw({
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-frost/20 bg-frost/4 p-4" data-testid="key-withdraw">
-      <h3 className="font-medium text-bone">{c.keyTitle}</h3>
-      <p className="text-sm text-lichen">{c.keyHelp}</p>
-      <label htmlFor="margin-phrase" className="text-xs text-lichen">
+    <div className="flex flex-col gap-3 border-t border-seam pt-5" data-testid="key-withdraw">
+      <h3 className="type-h3 text-bone">{c.keyTitle}</h3>
+      <p className="type-small text-lichen">{c.keyHelp}</p>
+      <label htmlFor="margin-phrase" className="type-label text-lichen">
         {c.phrase}
       </label>
       <textarea
@@ -129,7 +129,7 @@ export function KeyWithdraw({
       <p id="margin-phrase-help" className="text-xs text-lichen">
         {c.phraseHelp}
       </p>
-      <Button onClick={build} disabled={progress !== null || phrase.trim() === ""} data-testid="margin-build">
+      <Button className="self-start" onClick={build} disabled={progress !== null || phrase.trim() === ""} data-testid="margin-build">
         {progress ?? c.build}
       </Button>
       {built && (
@@ -140,7 +140,8 @@ export function KeyWithdraw({
       {leaf !== null && <p className="text-xs text-lichen">{c.leaf(leaf)}</p>}
       {built && (
         <Button
-          variant="primary"
+          variant="solid"
+          className="self-start"
           data-testid="margin-key-withdraw"
           disabled={!signOk || busy !== null || !amount || amount > free || !to}
           onClick={withdraw}

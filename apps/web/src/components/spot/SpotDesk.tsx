@@ -187,7 +187,7 @@ export function SpotDesk() {
         {!ready && (
           <section className="card p-6" data-testid="spot-unavailable">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="font-display text-2xl text-bone">{copy.spot.unavailableTitle}</h2>
+              <h2 className="type-h3 text-bone">{copy.spot.unavailableTitle}</h2>
               <Badge tone="lamp" dot>
                 {copy.badges.unverified}
               </Badge>
@@ -197,7 +197,7 @@ export function SpotDesk() {
             <ul className="mt-2 flex flex-col gap-2">
               {desk.blockers.map((b) => (
                 <li key={b.code} className="flex items-start justify-between gap-3 rounded-field bg-peat px-4 py-3 text-sm">
-                  <span className="text-bone/90">{copy.spot.blockers[b.code]}</span>
+                  <span className="text-bone">{copy.spot.blockers[b.code]}</span>
                   <span className="type-label shrink-0 text-lamp">{b.vItems.join(", ")}</span>
                 </li>
               ))}
@@ -210,7 +210,7 @@ export function SpotDesk() {
             href={SOURCES.rhTokenContracts}
             target="_blank"
             rel="noreferrer noopener"
-            className="mt-2 inline-flex min-h-11 items-center gap-1 text-bone underline decoration-gild underline-offset-4"
+            className="mt-2 inline-flex min-h-11 items-center gap-1 text-bone underline decoration-rule underline-offset-4 hover:decoration-bone"
           >
             {copy.spot.issuer} <IconExternal width={12} height={12} />
           </a>
@@ -243,7 +243,7 @@ function TokenField({
   const id = `field-${label.replace(/\s+/g, "-").toLowerCase()}`;
   return (
     <div className="rounded-card bg-peat p-4">
-      <label htmlFor={id} className="text-xs text-lichen">
+      <label htmlFor={id} className="type-label text-lichen">
         {label}
       </label>
       <div className="mt-2 flex items-center gap-3">
@@ -256,7 +256,7 @@ function TokenField({
           readOnly={readOnly}
           disabled={disabled}
           onChange={(e) => onAmount?.(e.target.value.replace(/[^\d.]/g, ""))}
-          className="min-w-0 flex-1 bg-transparent font-display text-[1.9rem] text-bone outline-none placeholder:text-lichen/50 disabled:cursor-not-allowed"
+          className="min-w-0 flex-1 bg-transparent font-mono text-[1.75rem] tabular-nums text-bone outline-none placeholder:text-lichen disabled:cursor-not-allowed"
         />
         <select
           aria-label={`${label}: ${copy.spot.selectToken}`}
@@ -300,14 +300,14 @@ function SlippageSettings({ value, onChange }: { value: number; onChange: (bps: 
               onChange(p);
             }}
             className={cx(
-              "h-11 rounded-xl border px-3.5 text-sm tnum sm:h-9",
-              value === p && !custom ? "border-gild bg-gild text-ink" : "border-seam text-lichen hover:text-bone",
+              "h-11 rounded-control border px-3.5 text-sm tnum sm:h-9",
+              value === p && !custom ? "border-bone bg-peat text-bone" : "border-seam text-lichen hover:text-bone",
             )}
           >
             {formatBps(p)}
           </button>
         ))}
-        <label className="flex h-11 items-center gap-1 rounded-xl border border-seam px-3 text-sm sm:h-9">
+        <label className="flex h-11 items-center gap-1 rounded-control border border-seam px-3 text-sm sm:h-9">
           <input
             inputMode="decimal"
             aria-label={copy.spot.slippage}

@@ -39,20 +39,22 @@ export function pct(bps: bigint): string {
 
 export function HowItWorks() {
   return (
-    <section className="card flex flex-col gap-5 p-5 md:p-6" aria-labelledby="launch-how">
-      <h2 id="launch-how" className="font-display text-2xl text-bone">
+    <section className="flex max-w-3xl flex-col gap-4" aria-labelledby="launch-how" data-testid="launch-how">
+      <h2 id="launch-how" className="type-h2 text-bone">
         {c.how.title}
       </h2>
-      <ol className="grid gap-6 md:grid-cols-3">
+      <ol className="divide-y divide-seam border-y border-seam">
         {c.how.steps.map((s, i) => (
-          <li key={s.title} className="flex flex-col gap-2 border-t border-seam pt-4">
-            <span className="type-display text-[2.75rem] text-bone">{i + 1}</span>
-            <p className="mt-1 font-semibold text-bone">{s.title}</p>
-            <p className="text-sm leading-relaxed text-lichen">{s.body}</p>
+          <li key={s.title} className="grid grid-cols-[2rem_1fr] gap-x-4 py-4">
+            <span className="type-figure pt-px text-lichen">{i + 1}</span>
+            <div className="min-w-0">
+              <p className="font-semibold text-bone">{s.title}</p>
+              <p className="type-small mt-1 text-lichen">{s.body}</p>
+            </div>
           </li>
         ))}
       </ol>
-      <p className="text-sm text-lichen">{c.how.onlyOurs}</p>
+      <p className="type-small text-lichen">{c.how.onlyOurs}</p>
     </section>
   );
 }
@@ -62,11 +64,11 @@ export function Unavailable({ a }: { a: Extract<LaunchpadAvailability, { ok: fal
   const body = a.reason === "no-pons" ? c.unavailable.noPons(chain) : a.reason === "unverified" ? c.unavailable.unverified(chain) : c.unavailable.noRegistry(chain);
   return (
     <section aria-labelledby="launch-unavailable" className="card flex flex-col gap-4 p-5 md:p-6" data-testid="launch-unavailable" data-reason={a.reason}>
-      <h2 id="launch-unavailable" className="font-display text-2xl text-bone md:text-3xl">
+      <h2 id="launch-unavailable" className="type-h2 text-bone">
         {c.unavailable.title}
       </h2>
       <p className="type-label -mt-2 text-lichen">{chain}</p>
-      <p className="max-w-2xl text-lichen">{body}</p>
+      <p className="type-body max-w-[68ch] text-lichen">{body}</p>
       {a.pons && <PonsAddresses pons={a.pons} />}
     </section>
   );
@@ -85,7 +87,7 @@ function PonsAddresses({ pons }: { pons: PonsDeployment }) {
         {rows.map((r) => (
           <li key={r.label} className="flex flex-col gap-1">
             <span className="text-sm text-bone">{r.label}</span>
-            <span className="break-all font-mono text-xs text-lichen">{r.s.value}</span>
+            <span className="type-machine break-all text-lichen">{r.s.value}</span>
             <SourceTag s={r.s} />
           </li>
         ))}
@@ -104,9 +106,9 @@ export function ProgressBar({ bps, label, testId }: { bps: bigint; label: string
       aria-valuemax={100}
       aria-valuenow={Number(width.toFixed(2))}
       data-testid={testId}
-      className="h-2 w-full overflow-hidden rounded-full bg-peat"
+      className="h-1.5 w-full overflow-hidden rounded-control bg-peat"
     >
-      <div className="h-full rounded-full bg-bone transition-[width] duration-500" style={{ width: `${width}%` }} />
+      <div className="h-full origin-left bg-bone transition-transform duration-500 ease-out" style={{ transform: `scaleX(${width / 100})` }} />
     </div>
   );
 }
@@ -119,8 +121,8 @@ export function Monogram({ symbol, size = "md" }: { symbol: string; size?: "md" 
       aria-hidden
       className={
         size === "lg"
-          ? "grid size-14 shrink-0 place-items-center rounded-card bg-peat font-display text-xl text-bone"
-          : "grid size-10 shrink-0 place-items-center rounded-field bg-peat font-display text-base text-bone"
+          ? "grid size-14 shrink-0 place-items-center rounded-card bg-peat font-sans text-xl font-bold text-bone"
+          : "grid size-10 shrink-0 place-items-center rounded-field bg-peat font-sans text-base font-bold text-bone"
       }
     >
       {letters}

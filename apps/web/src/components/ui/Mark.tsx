@@ -1,18 +1,18 @@
 import { brand } from "@/config";
 
-/** Geometry of the mark (viewBox 0 0 64 64). */
+/** Geometry of the mark (viewBox 0 0 64 64): a heraldic shield, printed twice slightly out of register. */
 export const MARK = {
-  arch: "M14 56V31a18 18 0 0 1 36 0v25z",
-  seam: "M32 17.5V30M32 42V56",
-  keyhole: "M30.3 36.6 29.4 42.4h5.2l-.9-5.8z",
-  key: { cx: 32, cy: 35, r: 3.5 },
-  orbit: { cx: 50, cy: 13.5, r: 6.2, dot: 2.4 },
+  /** The shield. "Sable" is heraldry's word for black; the hood that keeps BTC. */
+  shield: "M11 8h40v20c0 15-9.5 23.5-20 28.5C20.5 51.5 11 43 11 28z",
+  /** The same shield offset down-right in bark: the underprint showing from behind. */
+  under: "M15 12h40v20c0 15-9.5 23.5-20 28.5C24.5 55.5 15 47 15 32z",
+  /** The sat sign cut through the shield: one vertical stroke crossed by three bars. */
+  stem: { x: 29.5, y: 13, w: 3, h: 38 },
+  bars: [20.5, 28.2, 35.9],
+  bar: { x: 20, w: 22, h: 3.6 },
 } as const;
 
-/**
- * The mark, flat: a lime arch (the hold) with a black seam broken by a keyhole, and a ringed sat in orbit beside it.
- * Same art as the mark file in public/brand.
- */
+/** The mark, flat: a lime shield with the sat sign cut through it and its bark underprint offset behind. Same art as public/brand. */
 export function Mark({ size = 28, title, className }: { size?: number; title?: string; className?: string }) {
   const t = brand.theme;
   return (
@@ -25,19 +25,19 @@ export function Mark({ size = 28, title, className }: { size?: number; title?: s
       aria-label={title}
       aria-hidden={title ? undefined : true}
     >
-      <circle cx={MARK.orbit.cx} cy={MARK.orbit.cy} r={MARK.orbit.r} fill="none" stroke="var(--color-gild)" strokeWidth="1.8" />
-      <circle cx={MARK.orbit.cx} cy={MARK.orbit.cy} r={MARK.orbit.dot} fill="var(--color-gild)" />
-      <path d={MARK.arch} fill="var(--color-gild)" />
-      <path d={MARK.seam} stroke={t.ink} strokeWidth="2.8" strokeLinecap="round" />
-      <circle cx={MARK.key.cx} cy={MARK.key.cy} r={MARK.key.r} fill={t.ink} />
-      <path d={MARK.keyhole} fill={t.ink} />
+      <path d={MARK.under} fill={t.bark} />
+      <path d={MARK.shield} fill="var(--color-gild)" />
+      <rect x={MARK.stem.x} y={MARK.stem.y} width={MARK.stem.w} height={MARK.stem.h} fill={t.ink} />
+      {MARK.bars.map((y) => (
+        <rect key={y} x={MARK.bar.x} y={y} width={MARK.bar.w} height={MARK.bar.h} fill={t.ink} />
+      ))}
     </svg>
   );
 }
 
 export function Wordmark({ className = "" }: { className?: string }) {
   return (
-    <span translate="no" className={`text-[1.3125rem] font-extrabold leading-none tracking-[-0.025em] text-bone ${className}`}>
+    <span translate="no" className={`text-[1.3125rem] font-extrabold leading-none tracking-[-0.035em] text-gild ${className}`}>
       {brand.name}
     </span>
   );

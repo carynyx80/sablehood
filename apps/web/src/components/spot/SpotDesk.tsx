@@ -198,7 +198,6 @@ export function SpotDesk() {
               {desk.blockers.map((b) => (
                 <li key={b.code} className="flex items-start justify-between gap-3 rounded-field bg-peat px-4 py-3 text-sm">
                   <span className="text-bone">{copy.spot.blockers[b.code]}</span>
-                  <span className="type-label shrink-0 text-lamp">{b.vItems.join(", ")}</span>
                 </li>
               ))}
             </ul>

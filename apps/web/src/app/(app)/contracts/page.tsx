@@ -73,11 +73,6 @@ export default function ContractsPage() {
         </h2>
         {!activeChainConfig.explorer.verified && <p className="mb-2 text-sm text-lichen">{c.explorerUnverified}</p>}
         <SourceTag s={activeChainConfig.explorer} />
-        {deployment?.commit && (
-          <p className="mt-3 font-mono text-xs text-lichen">
-            {c.commit}: {deployment.commit}
-          </p>
-        )}
       </section>
 
       <section className="mt-12" aria-labelledby="who">

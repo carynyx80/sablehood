@@ -40,7 +40,7 @@ test("contracts and status say what is not deployed yet", async ({ page }) => {
   await expect(page.getByText(/Not deployed/).first()).toBeVisible();
   await page.goto("/status");
   await expect(page.getByTestId("rpc-health")).toBeVisible();
-  await expect(page.getByText(/Not deployed on this network yet|Stage 2: [0-5] of 6 deployed/).first()).toBeVisible();
+  await expect(page.getByText(/Not deployed on this network yet|Phase 2: [0-5] of 6 live/).first()).toBeVisible();
 });
 
 test("answers state plainly that the bridge is custodial", async ({ page }) => {

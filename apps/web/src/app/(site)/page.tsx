@@ -69,14 +69,12 @@ export default function Home() {
   const L = copy.landing;
   const chainId = activeChainConfig.id;
   const deployment = getDeployment(chainId);
-  const file = `deployments/${chainId}.json`;
   const entries = registerEntries(deployment, chainId);
   const ticks = axisTicks(entries);
   const ledger = exampleLedger();
   const listed = btcUsdListed(deployment, chainId);
   const genesis = genesisFields();
   const keys = formatInteger(TREE.leaves);
-  const commit = deployment?.commit?.slice(0, 7) ?? "";
 
   return (
     <>
@@ -133,12 +131,7 @@ export default function Home() {
             <LaunchWorkspace deployment={deployment} variant="widget" />
             <OnChainLedger />
           </div>
-          <FactSheet
-            chainId={chainId}
-            deployment={deployment}
-            roles={deploymentRoles(chainId)}
-            file={file}
-          />
+          <FactSheet chainId={chainId} deployment={deployment} roles={deploymentRoles(chainId)} />
         </div>
       </section>
 
@@ -151,7 +144,7 @@ export default function Home() {
           <DeploymentRegister
             entries={entries}
             ticks={ticks.at}
-            caption={`${H.axisTicks(formatInteger(ticks.step))}. ${H.registerSource(file, commit, explorerHost())}`}
+            caption={`${H.axisTicks(formatInteger(ticks.step))}. ${H.registerSource(explorerHost())}`}
           />
         </div>
       </HomeSection>

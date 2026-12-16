@@ -8,7 +8,7 @@ The contracts are new. Keep amounts small.
 
 - **A thief with your wallet key.** They can start a wallet-only exit from the vault. It is public, waits 14 days, and can be cancelled by anyone holding one of your unused one-time keys (spec Appendix Q7.3).
 - **A future quantum computer.** It could recover a wallet's private key from its public key. Vault withdrawals also need a WOTS+ signature, which rests only on Keccak-256 (see [One-time signatures](/docs/signature)).
-- **A compromised front end.** Security-relevant values are read directly from the chain through two RPC endpoints, and signing is blocked when they disagree (spec §12).
+- **A compromised front end.** Security-relevant values are read directly from the chain through two independent network sources, and signing is blocked when they disagree (spec §12).
 - **A careless operator.** The vault has no admin, no pause and no fee. The governor can change only bounded parameters, behind a multisig, a guardian hash signature and a timelock (see [Governance](/docs/governance)).
 
 ## Who we do not design against

@@ -127,7 +127,7 @@ function GasPanel() {
   }
   const rows = Object.entries(g).filter(([, v]) => typeof v === "number") as [string, number][];
   return (
-    <Panel title={p.gasTitle} lead={p.gasLead(String(g.commit ?? "").slice(0, 12))} testId="gas">
+    <Panel title={p.gasTitle} lead={p.gasLead} testId="gas">
       <dl>
         {rows.map(([k, v]) => (
           <Row key={k} k={k}>

@@ -3,10 +3,10 @@
 
 export const governCopy = {
   title: "Approve",
-  lead: "List what the deploy left for governance. Each call needs both owner wallets, the guardian's one-time key, then the timelock.",
+  lead: "Governance calls waiting for approval. Each call needs both owner wallets, the guardian's one-time key, then the timelock.",
   link: "Governance approvals",
-  none: "This deployment records no governor calls. Nothing is waiting for approval.",
-  notDeployed: "The governor is not in this deployment.",
+  none: "No governor calls are waiting for approval.",
+  notDeployed: "The governor is not live on this network.",
   calls: "Calls",
   call: (n: number) => `Call ${n}`,
   target: "Target",
@@ -21,7 +21,7 @@ export const governCopy = {
     execute: "Ready to execute",
     done: "Executed",
   },
-  notAllowedBody: "The governor's allowlist is fixed at deploy and does not include this target and function. It cannot be proposed.",
+  notAllowedBody: "The governor's allowlist is fixed and does not include this target and function. It cannot be proposed.",
   windowClosed: "The guardian did not queue the earlier proposal before its ETA, so it has to be proposed again.",
   cancelled: "The earlier proposal was cancelled. It can be proposed again.",
   eta: "Executable from",

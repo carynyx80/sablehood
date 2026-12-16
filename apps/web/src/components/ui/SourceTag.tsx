@@ -3,12 +3,11 @@ import { IconExternal } from "../icons";
 import { Badge } from "./Badge";
 
 /** Shows where a config value came from and whether it is verified. */
-export function SourceTag({ s }: { s: Pick<Sourced<unknown>, "verified" | "sourceUrl" | "asOf" | "vItem"> }) {
+export function SourceTag({ s }: { s: Pick<Sourced<unknown>, "verified" | "sourceUrl" | "asOf"> }) {
   return (
     <span className="inline-flex flex-wrap items-center gap-2">
       <Badge tone={s.verified ? "frost" : "lamp"} dot>
         {s.verified ? copy.badges.verified : copy.badges.unverified}
-        {s.vItem ? ` (${s.vItem})` : ""}
       </Badge>
       <a
         href={s.sourceUrl}

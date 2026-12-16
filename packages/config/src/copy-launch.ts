@@ -73,7 +73,7 @@ export const launchCopy = {
       contracts: "Contracts",
       contractsValue: (n: number) => `${n} deployed`,
       contractsLink: "See all",
-      source: (file: string) => `From the config and ${file}. Addresses open on the block explorer.`,
+      source: "Addresses open on the block explorer.",
     },
     denom: {
       readoutLabel: (sats: string) => `1 BTC is ${sats} sats.`,
@@ -81,7 +81,7 @@ export const launchCopy = {
       btc: "BTC",
       sats: "sats",
       sat: "sat",
-      source: "1 BTC = 10⁸ sats (Bitcoin Core, COIN in src/consensus/amount.h)",
+      source: "1 BTC = 10⁸ sats, as defined in Bitcoin Core.",
       sourceUrl: "https://github.com/bitcoin/bitcoin/blob/master/src/consensus/amount.h",
     },
     suiteTitle: "Five parts, one unit.",
@@ -93,8 +93,7 @@ export const launchCopy = {
     axisTicks: (n: string) => `Ticks every ${n} blocks`,
     notDeployed: "Not deployed",
     predicted: "predicted address",
-    registerSource: (file: string, commit: string, explorer: string) =>
-      `Deployment record ${file}, commit ${commit}. Check each address on ${explorer}.`,
+    registerSource: (explorer: string) => `Check each address on ${explorer}.`,
     suite: [
       {
         key: "launch",
@@ -147,7 +146,7 @@ export const launchCopy = {
       chainFrom: "secret",
       chainTo: "public",
       chain: (chains: number, steps: number, w: number) => `Each key is ${chains} hash chains. One chain: ${steps} hash steps (W = ${w}).`,
-      source: "WOTS+ as specified in RFC 8391 (XMSS); parameters in packages/wots/src/constants.ts",
+      source: "One-time keys follow the WOTS+ standard (RFC 8391).",
       sourceUrl: "https://www.rfc-editor.org/rfc/rfc8391",
       cta: "Open the vault",
     },
@@ -180,7 +179,7 @@ export const launchCopy = {
       notListed: "Opens once governance lists it",
       provide: "Go to Provide",
       maths: "Read the perps maths",
-      source: "Example. Computed with the contract maths in packages/perps-math.",
+      source: "Example. Computed with the same maths the contracts use.",
     },
     verify: {
       title: "Start with what you can check.",
@@ -201,13 +200,13 @@ export const launchCopy = {
       bytes: (n: number) => `${n} bytes`,
       hash: "Block hash",
       block: (n: string) => `Block ${n}`,
-      source: "Bitcoin block 0 header, public chain data; parsed by apps/web/src/lib/btcHeader.ts",
+      source: "Bitcoin block 0 header, public chain data, decoded in your browser.",
       toolsLabel: "Checks you can run here",
       tools: [
         { href: "/scan", label: "Scan an address", lead: "See whether an address has revealed its public key on chain." },
         { href: "/proof", label: "Run the proof", lead: "Run the signature vectors against the deployed verifier in your browser." },
         { href: "/contracts", label: "Contracts", lead: "Deployed addresses, code hashes, and who can change what." },
-        { href: "/status", label: "Status", lead: "Endpoint health and the verification state of every configuration value." },
+        { href: "/status", label: "Status", lead: "Network health and the verification state of every setting." },
       ],
     },
     closingTitle: brand.tagline,
@@ -236,7 +235,7 @@ export const launchCopy = {
     unverified: (chain: string) =>
       `${P}' contract addresses for ${chain} have not been confirmed against the chain yet. Until they are, this page will not call them.`,
     noRegistry: (chain: string) =>
-      `The ${N} launch list contract is not deployed on ${chain} in this build, so launches made here could not be listed.`,
+      `The ${N} launch list contract is not live on ${chain} yet, so launches made here could not be listed.`,
     addresses: `${P} addresses this page would use`,
   },
   terms: {
@@ -253,8 +252,9 @@ export const launchCopy = {
     gateClosed: `${P} launches are restricted to approved wallets right now`,
     gate: "Who can launch",
     reading: `Reading ${P}' launch factory`,
-    readFrom: "Read from",
-    noConfig: `${P} has no open launch configuration right now.`,
+    readFrom: "Read live from",
+    factoryLabel: `${P} launch factory`,
+    noConfig: `${P} is not taking new launches right now.`,
     pairAsset: "Paired with",
     pairDecimals: (d: number) => `${d} decimals, read from the token`,
   },
@@ -264,7 +264,7 @@ export const launchCopy = {
     approved: (sym: string) => `${P} accepts ${sym} as a pair asset.`,
     notApproved: `${P} has not approved BTC as a pair asset yet; launches open when it does.`,
     badEconomics: `${P} lists BTC without usable economics right now; launches open when it publishes them.`,
-    registryPair: `The ${N} launch list contract is bound to a different pair token than this build. Launching is off until they match.`,
+    registryPair: `The ${N} launch list contract is bound to a different pair token than this page expects. Launching is off until they match.`,
     status: "Status",
     open: "Open",
     closed: "Not open yet",

@@ -1,5 +1,5 @@
 import * as z from "zod/v4-mini";
-import { CHAINS, brand } from "@/config";
+import { CHAINS, brand, copy } from "@/config";
 
 // Public env (section 16). Every NEXT_PUBLIC_* name is referenced literally so Next.js can inline it.
 const raw = {
@@ -91,9 +91,9 @@ export interface RpcEndpoint {
 export function rpcEndpoints(e: Env = env): RpcEndpoint[] {
   const chain = CHAINS[e.NEXT_PUBLIC_CHAIN_ID];
   const list: RpcEndpoint[] = [];
-  if (e.NEXT_PUBLIC_RPC_PRIMARY) list.push({ url: e.NEXT_PUBLIC_RPC_PRIMARY, origin: "env", label: "Primary" });
-  else if (chain) list.push({ url: chain.publicRpc.value, origin: "config", label: "Primary (public RPC from config)" });
-  if (e.NEXT_PUBLIC_RPC_SECONDARY) list.push({ url: e.NEXT_PUBLIC_RPC_SECONDARY, origin: "env", label: "Secondary" });
+  if (e.NEXT_PUBLIC_RPC_PRIMARY) list.push({ url: e.NEXT_PUBLIC_RPC_PRIMARY, origin: "env", label: copy.status.sourceLabels.primary });
+  else if (chain) list.push({ url: chain.publicRpc.value, origin: "config", label: copy.status.sourceLabels.publicPrimary });
+  if (e.NEXT_PUBLIC_RPC_SECONDARY) list.push({ url: e.NEXT_PUBLIC_RPC_SECONDARY, origin: "env", label: copy.status.sourceLabels.secondary });
   return list;
 }
 

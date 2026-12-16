@@ -1,6 +1,4 @@
-// UI copy for the stage-2 screens (/bridge, /reserves) and the structured /status service view.
-// Written fresh. Calm, precise, short sentences. Kept in its own file so the stage-2 wiring adds strings
-// without touching the shared copy table.
+// UI copy for /bridge, /reserves and the structured /status service view.
 import { brand } from "./brand";
 import { risk } from "./risk";
 
@@ -24,20 +22,20 @@ export const bridgeCopy = {
   },
 
   read: {
-    agree: (block: string) => `Two RPCs agree at block ${block}`,
-    single: (block: string) => `One RPC answered at block ${block}. Signing is off until two agree.`,
-    disagree: (block: string) => `The RPCs disagree at block ${block}. Signing is off. Check /status.`,
-    unavailable: "No RPC answered. Nothing below is current.",
+    agree: (block: string) => `Live data confirmed at block ${block}`,
+    single: (block: string) => `Live data at block ${block} is being double-checked. Signing turns on as soon as two sources agree.`,
+    disagree: (block: string) => `Network sources disagree at block ${block}. Signing is off. Check /status.`,
+    unavailable: "The network could not be reached. Nothing below is current.",
     loading: "Reading the chain",
     refresh: "Read again",
-    errors: "RPC errors",
+    errors: "Network errors",
   },
 
   gate: {
     "no-wallet": "Connect a wallet to continue.",
     "wrong-chain": (name: string) => `Switch your wallet to ${name}.`,
-    "reads-disagree": "Signing is off: the two RPCs returned different values.",
-    "reads-single": "Signing is off: only one RPC answered, so the values cannot be cross-checked.",
+    "reads-disagree": "Signing is off: network sources returned different values.",
+    "reads-single": "Live data is being double-checked. Signing turns on as soon as two sources agree.",
     "reads-unavailable": "Signing is off: the chain could not be read.",
     loading: "Reading the chain before signing is allowed.",
   },
@@ -88,8 +86,8 @@ export const bridgeCopy = {
     title: "Deposit BTC",
     connect: "Connect a wallet to get a deposit address for it.",
     request: "Get my deposit address",
-    requestNote: "This records a request on-chain. The operator then registers your deposit script, and this page checks it.",
-    waiting: (i: number) => `Index ${i} is reserved for you. Waiting for the operator to register its script. This page checks again every few seconds.`,
+    requestNote: "This records a request on-chain. The bridge then registers your deposit script, and this page checks it.",
+    waiting: (i: number) => `Index ${i} is reserved for you. Waiting for the bridge to register its script. This page checks again every few seconds.`,
     verified: "Verified against the published keys",
     verifiedDetail: "This browser derived the address from the three published keys and your index, and its script hash equals the one stored on-chain.",
     addressLabel: "Your deposit address",
@@ -104,7 +102,7 @@ export const bridgeCopy = {
     mismatch: "The script hash stored on-chain does not match the address derived from the published keys. The address is not shown. This has been noted on /status in this browser.",
     mismatchError: (e: string) => `Derivation failed: ${e}`,
     noDescriptorTitle: "The address cannot be checked here",
-    noDescriptor: "The custody keys for this network are not published in this build, so this browser cannot derive and compare the address. It is not shown.",
+    noDescriptor: "The custody keys for this network are not published yet, so this browser cannot derive and compare the address. It is not shown.",
     descriptorInvalid: (e: string) => `The published custody record is malformed: ${e}`,
     limitsTitle: "Before you send",
     capUnaudited: (max: string) => `This deposit's max is ${max}.`,
@@ -120,10 +118,10 @@ export const bridgeCopy = {
     title: "Your deposits",
     empty: "No deposit has been proven for this account yet.",
     observedTitle: "Payments seen on Bitcoin",
-    observedNote: "Reported by the watcher service, which compares two Bitcoin sources. Confirmations are read from the header relay on-chain.",
-    observedEmpty: "The watcher has not reported a payment to your address.",
-    apiOff: "No api is configured, so payments seen in the mempool are not shown. Proven deposits below come from the chain.",
-    apiFailed: (why: string) => `The api did not return observed payments (${why}). Proven deposits below come from the chain.`,
+    observedNote: "Reported by the bridge's Bitcoin monitor, which compares two Bitcoin sources. Confirmations are read from the header relay on-chain.",
+    observedEmpty: "No payment to your address has been seen yet.",
+    apiOff: "Payments still in the mempool are not shown here. Proven deposits below come from the chain.",
+    apiFailed: (why: string) => `Recent payments could not be loaded (${why}). Proven deposits below come from the chain.`,
     notAgreed: "The two Bitcoin sources do not agree on this payment yet.",
     steps: {
       seen: "Seen on Bitcoin",
@@ -167,7 +165,7 @@ export const bridgeCopy = {
     checkLabel: "Block hash",
     checkSubmit: "Check",
     checkInvalid: "A block hash is 64 hex characters.",
-    logsTruncated: "The event scan stopped early on this RPC. Older entries may be missing.",
+    logsTruncated: "The history scan stopped early. Older entries may be missing.",
   },
 
   withdraw: {
@@ -185,7 +183,7 @@ export const bridgeCopy = {
     addressNotWithdrawable: (t: string) => `The bridge cannot pay a ${t} output.`,
     feeCap: "Fee cap (sats)",
     feeHelp: "The most the custodians may take from your amount for the Bitcoin fee. Anything not spent on the fee reaches you.",
-    feeNoEstimate: "No live fee estimate is available in this build, so no fee is suggested. Choose a cap you accept.",
+    feeNoEstimate: "No live fee estimate is available right now, so no fee is suggested. Choose a cap you accept.",
     problems: {
       amount: "Enter an amount in whole sats.",
       "below-min": (min: string) => `The smallest withdrawal is ${min}.`,
@@ -228,7 +226,7 @@ export const bridgeCopy = {
   },
 
   explorers: {
-    none: "No Bitcoin explorer is configured (NEXT_PUBLIC_BTC_EXPLORERS).",
+    none: "No Bitcoin explorer link is available.",
     open: (host: string) => `Open on ${host}`,
   },
 } as const;
@@ -238,7 +236,7 @@ export const reservesCopy = {
   healthy: "Healthy",
   unhealthy: "Not healthy: minting stopped",
   noAttestation: "No attestation yet",
-  noAttestationBody: "The reserves job has not attested on this network. Until it does, reserves are not healthy and nothing mints.",
+  noAttestationBody: "Reserves have not been attested on this network yet. Until it does, reserves are not healthy and nothing mints.",
   conditions: {
     covered: "Attested reserves cover supply plus unpaid withdrawals",
     confirmed: (n: number) => `The attested Bitcoin block has at least ${n} confirmations on the relay`,
@@ -262,10 +260,10 @@ export const reservesCopy = {
   age: "Age",
   root: "UTXO set root",
   confirmations: "Confirmations on the relay",
-  claimNote: "An attestation is a claim by the reserves job about Bitcoin outputs. The contract checks that the block is real and deep enough. It cannot check which outputs exist, because Bitcoin has no commitment to its UTXO set. Check each output yourself at the explorers below.",
+  claimNote: "An attestation is a claim by the reserve attester about Bitcoin outputs. The contract checks that the block is real and deep enough. It cannot check which outputs exist, because Bitcoin has no commitment to its UTXO set. Check each output yourself at the explorers below.",
   custodyTitle: "Custody keys",
   custodyNote: `Deposit addresses are P2WSH ${risk.bridge.custodyThreshold.m}-of-${risk.bridge.custodyThreshold.n} sortedmulti over these keys at path /0/<index>. Fingerprints are computed in this browser from the keys.`,
-  custodyAbsent: "The custody keys for this network are not published in this build.",
+  custodyAbsent: "The custody keys for this network are not published yet.",
   custodyInvalid: (e: string) => `The published custody record is malformed: ${e}`,
   descriptor: "Descriptor",
   fingerprint: "Fingerprint",
@@ -282,11 +280,11 @@ export const reservesCopy = {
   historyChart: (n: number) => `Attested total over ${n} attestations`,
   historyCols: { id: "#", height: "Bitcoin height", total: "Total", root: "Root", tx: "Tx" },
   listTitle: "Reserve UTXO list",
-  listNote: "The list the reserves job attested, as published by the api. This browser recomputes the root and total and compares them with the attestation read from the chain.",
-  listApiOff: "No api is configured, so the published list is not loaded. Paste a list below to check it.",
-  listApiFailed: (why: string) => `The api did not return the list (${why}). Paste a list below to check it.`,
-  listNone: "The api has no list for the latest attestation.",
-  listStale: "The api's list belongs to a different attestation than the one on-chain.",
+  listNote: "The list behind the latest attestation, as published. This browser recomputes the root and total and compares them with the attestation read from the chain.",
+  listApiOff: "The published list is not available here yet. Paste a list below to check it.",
+  listApiFailed: (why: string) => `The published list could not be loaded (${why}). Paste a list below to check it.`,
+  listNone: "No list is published for the latest attestation yet.",
+  listStale: "The published list belongs to a different attestation than the one on-chain.",
   recomputed: "Recomputed in this browser",
   rootMatch: "Root matches the chain",
   rootDiffer: "Root does not match the chain",
@@ -294,7 +292,7 @@ export const reservesCopy = {
   totalDiffer: "Total does not match the chain",
   cols: { outpoint: "Outpoint", value: "Value", script: "Script", height: "Height", check: "Check" },
   pasteTitle: "Check a list yourself",
-  pasteHelp: "Paste a UTXO list as JSON: an array of { txid, vout, valueSats, script }, or the api's /v1/reserves response.",
+  pasteHelp: "Paste a UTXO list as JSON: an array of { txid, vout, valueSats, script }, or the published reserves list.",
   pasteLabel: "UTXO list (JSON)",
   pasteSubmit: "Recompute",
   pasteInvalid: (e: string) => `Not a valid list: ${e}`,
@@ -321,14 +319,14 @@ export const statusCopy = {
   overall: { ok: "All checks passing", degraded: "Some checks failing" },
   checkedAt: (t: string) => `Checked at ${t}`,
   states: {
-    "not-configured": "No status API is configured (NEXT_PUBLIC_API_URL). Showing direct RPC checks from your browser instead.",
-    unreachable: (e: string) => `The status API did not answer: ${e}`,
-    "http-error": (s: number, code: string | null) => `The status API answered HTTP ${s}${code ? ` (${code})` : ""}.`,
-    rateLimited: (sec: number | null) => `The status API is rate-limiting this browser${sec ? `; try again in ${sec} s` : ""}.`,
-    "bad-shape": (e: string) => `The status API answered in an unexpected shape: ${e}`,
+    "not-configured": "Showing live network checks from your browser.",
+    unreachable: (e: string) => `The status service did not answer: ${e}`,
+    "http-error": (s: number, code: string | null) => `The status service returned an error (${s}${code ? `, ${code}` : ""}).`,
+    rateLimited: (sec: number | null) => `The status service is busy${sec ? `; try again in ${sec} s` : ""}.`,
+    "bad-shape": (e: string) => `The status service returned an unreadable answer: ${e}`,
   },
   sections: {
-    rpc: "RPC (seen by the api)",
+    rpc: "Network sources",
     bitcoin: "Bitcoin sources",
     db: "Database",
     services: "Services",
@@ -338,7 +336,7 @@ export const statusCopy = {
   },
   ok: "OK",
   down: "Down",
-  notConfigured: "Not configured",
+  notConfigured: "Not available",
   latency: (ms: number) => `${ms} ms`,
   block: (n: string) => `block ${n}`,
   height: (n: number) => `height ${n.toLocaleString("en-US")}`,

@@ -86,7 +86,7 @@ export function ListingState({ deployment }: { deployment: Deployment | null }) 
             riskConfig ? (
               <span className="inline-flex flex-wrap items-baseline gap-x-2">
                 <span className="font-sans text-[0.8125rem] [font-stretch:100%]">{l.specStub}</span>
-                <ContractStub name="SableRiskConfig" address={riskConfig.address} block={riskConfig.block ?? null} />
+                <ContractStub name={l.specContract} address={riskConfig.address} block={riskConfig.block ?? null} />
               </span>
             ) : undefined
           }
@@ -144,7 +144,7 @@ export function ListingState({ deployment }: { deployment: Deployment | null }) 
             gov ? (
               <span className="inline-flex flex-wrap items-baseline gap-x-2">
                 <span className="font-sans text-[0.8125rem] [font-stretch:100%]">{l.pathStub}</span>
-                <ContractStub name="SableGovernor" address={gov.address} block={gov.block ?? null} />
+                <ContractStub name={l.pathContract} address={gov.address} block={gov.block ?? null} />
               </span>
             ) : undefined
           }

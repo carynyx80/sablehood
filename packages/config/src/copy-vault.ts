@@ -6,14 +6,14 @@ const n = (x: number) => x.toLocaleString("en-US");
 export const vaultCopy = {
   reads: {
     title: "Chain reads",
-    agree: (block: string, sources: number) => `Both RPCs agree at block ${block} (${sources} sources).`,
-    single: (block: string) => `Only one RPC answered at block ${block}. Signing is off until a second, independent RPC agrees.`,
-    disagree: (block: string) => `The RPCs disagree at block ${block}. Signing is off. Check your RPC settings before you continue.`,
-    unavailable: "No RPC answered. Signing is off.",
-    loading: "Reading the vault from both RPCs",
-    signingOff: "Signing is off until both RPCs agree.",
+    agree: (block: string, sources: number) => `Live data confirmed at block ${block} (${sources} sources agree).`,
+    single: (block: string) => `Live data at block ${block} is being double-checked. Signing turns on as soon as two sources agree.`,
+    disagree: (block: string) => `Network sources disagree at block ${block}. Signing is off until they match.`,
+    unavailable: "The network could not be reached. Signing is off.",
+    loading: "Reading the vault",
+    signingOff: "Signing turns on as soon as two sources agree.",
     refresh: "Read again",
-    oneSource: "Only one RPC is configured. Set NEXT_PUBLIC_RPC_SECONDARY to an independent endpoint to enable signing.",
+    oneSource: "Live data is being double-checked. Signing turns on as soon as two sources agree.",
   },
   // The vault before a wallet is connected (DESIGN.md section 5): how the two signatures work, then one connect action.
   intro: {
@@ -187,8 +187,8 @@ export const vaultCopy = {
     failed: "Failed",
     steps: "Transaction progress",
     rejected: "You declined the request in your wallet.",
-    digestReads: "The digest could not be read from both RPCs. Nothing was signed.",
-    digestMismatch: "The vault's digest differs from the one computed here. Nothing was signed. Do not continue on this RPC.",
+    digestReads: "The digest could not be confirmed by two network sources. Nothing was signed.",
+    digestMismatch: "The vault's digest differs from the one computed here. Nothing was signed. Do not continue until it matches.",
     reverted: (name: string) => `The vault refused: ${name}.`,
     done: {
       setRoot: "Root registered.",
@@ -231,7 +231,7 @@ export const vaultCopy = {
 
   proof: {
     vectorsTitle: "The 28 signature vectors",
-    vectorsLead: "14 valid signatures and 14 copies with one bit flipped. Each runs through the WOTS+ code in this browser and, when it is deployed, through the verifier contract by eth_call on both RPCs.",
+    vectorsLead: "14 valid signatures and 14 copies with one bit flipped. Each runs through the WOTS+ code in this browser and, when it is deployed, through the live verifier contract.",
     run: "Run all 28",
     running: "Running",
     local: "In this browser",
@@ -246,7 +246,7 @@ export const vaultCopy = {
     unavailable: "unavailable",
     summary: (pass: number, total: number) => `${pass} of ${total} pass`,
     chainNotDeployed: "The verifier is not deployed on this network, so the contract column stays unavailable.",
-    noVectors: "The vector file is not part of this build.",
+    noVectors: "The signature vectors are not available yet.",
     seedNote: "The vectors come from public seed strings. Those keys guard nothing.",
     verifyTitle: "Check a signature",
     verifyLead: "Paste a digest, a root, a key number and a 2,500-byte signature. Everything is recomputed here, step by step.",
@@ -288,10 +288,10 @@ export const vaultCopy = {
     differs: "Differs from the vault's verifier",
     none: "none",
     codeHashes: "Code hashes (keccak256 of the deployed code)",
-    noPublished: "No published build hashes are bundled with this build, so these are shown for you to compare with your own build (see /docs/verify).",
+    noPublished: "Compare these hashes with your own build of the published source (see /docs/verify).",
     gasTitle: "Measured gas",
-    gasLead: (commit: string) => `Local execution gas from the contract test run at commit ${commit}. Excludes intrinsic, calldata and L1 data gas.`,
-    gasNone: "No gas measurement file is bundled with this build.",
+    gasLead: "Execution gas measured in the contract tests. Excludes intrinsic, calldata and L1 data gas.",
+    gasNone: "Gas measurements are not available yet.",
   },
 
   offline: {

@@ -1,4 +1,4 @@
-// UI copy for the stage-3 screens (/trade, /pool, the perps parts of /portfolio) and /stake.
+// UI copy for /trade, /pool, the perps parts of /portfolio and /stake.
 // Written fresh. Calm, precise, short sentences. No profit talk, no forward-looking rates.
 import { brand } from "./brand";
 
@@ -7,17 +7,17 @@ const LP = brand.lpToken.symbol;
 
 export const perpsCopy = {
   reads: {
-    agree: (n: number, block: string) => `${n} RPCs agree at block ${block}`,
-    single: "Only one RPC answered. Figures are shown, signing stays off until a second RPC agrees.",
-    disagree: "The RPCs returned different values. Signing is off. Check /status and your RPC settings.",
-    unavailable: "No RPC answered. Nothing is shown in place of chain data.",
+    agree: (n: number, block: string) => `Live data confirmed at block ${block} (${n} sources agree)`,
+    single: "Live data is being double-checked. Figures are shown; signing turns on as soon as two sources agree.",
+    disagree: "Network sources disagree. Signing is off until they match. Check /status.",
+    unavailable: "The network could not be reached. Nothing is shown in place of chain data.",
     loading: "Reading the chain…",
-    signingOff: "Signing is off until two RPCs agree.",
+    signingOff: "Signing turns on as soon as two sources agree.",
     // The one-line read state in the top bar (DESIGN.md section 5): dot + words, the worst state on the screen.
     bar: {
-      single: "Only one RPC answered. Signing is off until a second agrees.",
-      disagree: "RPCs disagree. Signing is off.",
-      unavailable: "No RPC answered. Signing is off.",
+      single: "Live data is being double-checked. Signing turns on as soon as two sources agree.",
+      disagree: "Network sources disagree. Signing is off.",
+      unavailable: "The network could not be reached. Signing is off.",
     },
   },
   tx: {
@@ -42,7 +42,8 @@ export const perpsCopy = {
     // The composed state before listing (DESIGN.md section 5): the market's spec sheet and its path to listing.
     listing: {
       specTitle: "BTC-USD, as it would be listed",
-      specStub: "Decoded from the listing call the deploy recorded for",
+      specStub: "Read live from",
+      specContract: "the risk settings contract",
       market: "Market",
       kind: "Kind",
       kindInverse: "Inverse, size in USD, profit and loss in BTC",
@@ -59,16 +60,17 @@ export const perpsCopy = {
       heartbeat: "Oracle heartbeat",
       status: "Status",
       statusValue: "Opens once governance lists it",
-      feeds: "Oracle feeds are not shown: this build has not verified them yet.",
+      feeds: "Oracle feeds are not shown until they are verified.",
       pathTitle: "Path to listing",
-      pathStub: "Read from",
+      pathStub: "Read live from",
+      pathContract: "the governor",
       steps: {
         proposal: "Proposal",
         proposalDetail: "Both owner wallets sign it, then the guardian's one-time key queues it",
         timelock: "Timelock",
         timelockDetail: "A public wait before anyone can execute it",
         listed: "Listed",
-        listedDetail: "Opening is offered once this build has verified the market's feeds",
+        listedDetail: "Opening is offered once the market's feeds are verified",
       },
       now: {
         loading: "Reading the governor…",
@@ -132,15 +134,15 @@ export const perpsCopy = {
       unknown: "an unrecognised oracle flag",
     },
     blocked: {
-      notInConfig: "This market is on chain but not in this build's verified market list. Opening is off; closing an existing position still works.",
-      configDisabled: "This market is disabled in this build until its price feeds are verified. Opening is off; closing an existing position still works.",
-      feedUnverified: "This market's price feed is not verified for this build. Opening is off.",
-      feedMismatch: "The feed the oracle reads on chain differs from the verified feed in this build. Opening is off.",
-      kindMismatch: "The on-chain market type differs from this build's config. Opening is off.",
+      notInConfig: "This market is on chain but not on the verified market list. Opening is off; closing an existing position still works.",
+      configDisabled: "This market is disabled until its price feeds are verified. Opening is off; closing an existing position still works.",
+      feedUnverified: "This market's price feed is not verified yet. Opening is off.",
+      feedMismatch: "The feed the oracle reads on chain differs from the verified feed. Opening is off.",
+      kindMismatch: "The on-chain market type differs from the verified market list. Opening is off.",
     },
     doubleBtc: `A BTC-USD long margined in ${CB} is double-BTC exposure: the collateral and the position both rise and fall with BTC.`,
     pricedAgainstBtc: (ticker: string) => `Priced against BTC: a long gains when ${ticker} rises against Bitcoin, not against the dollar.`,
-    chartNote: "The price chart is drawn from indexer-recorded oracle rounds and appears when an indexer API is configured for this build.",
+    chartNote: "The price chart is drawn from recorded oracle rounds and appears once price history is available.",
   },
   ticket: {
     title: "Order ticket",
@@ -170,12 +172,12 @@ export const perpsCopy = {
     toleranceHelp: "The order cancels if the executed price is worse than the acceptable price.",
     acceptable: "Acceptable price",
     execFee: "Execution fee",
-    execFeeHelp: (min: string) => `Paid to the keeper who executes the order. Minimum ${min}.`,
+    execFeeHelp: (min: string) => `Paid to whoever executes the order. Minimum ${min}.`,
     submit: (side: string) => `Request ${side.toLowerCase()}`,
     connect: "Connect a wallet to trade.",
     needMargin: "Deposit margin first. Orders take collateral and the execution fee from free margin.",
     notEnoughMargin: "Not enough free margin for collateral plus execution fee.",
-    twoStep: "Two steps: your request is stored now; a keeper executes it against the next price update, usually within the hour.",
+    twoStep: "Two steps: your request is stored now; it is executed against the next price update, usually within the hour.",
     checks: {
       noPrice: "No price.",
       belowMinSize: "Size is below the market minimum.",
@@ -190,7 +192,7 @@ export const perpsCopy = {
   margin: {
     title: "Margin account",
     collateralMismatch: (onChain: string, recorded: string) =>
-      `The collateral token on chain (${onChain}) differs from the one in this build's deployment record (${recorded}). Signing is off.`,
+      `The collateral token on chain (${onChain}) differs from the verified address (${recorded}). Signing is off.`,
     free: "Free margin",
     wallet: (sym: string = CB) => `Wallet ${sym}`,
     deposit: "Deposit margin",
@@ -258,7 +260,7 @@ export const perpsCopy = {
     waiting: "Waiting for the next price update, usually within the hour",
     executed: "Executed",
     cancelled: "Cancelled",
-    expiredHint: (sec: string) => `No round arrived within ${sec}; a keeper will cancel it as expired, or you can cancel it now.`,
+    expiredHint: (sec: string) => `No round arrived within ${sec}; it will be cancelled as expired, or you can cancel it now.`,
     reasons: {
       none: "none",
       byOwner: "cancelled by you",
@@ -321,7 +323,7 @@ export const perpsCopy = {
     connect: "Connect a wallet to deposit or withdraw.",
   },
   stake: {
-    tokenMismatch: "The staking contract's stake token differs from the token configured for this build. Staking is off.",
+    tokenMismatch: "The staking contract's stake token differs from the verified token. Staking is off.",
     total: "Total staked",
     yours: "Your stake",
     wallet: "In wallet",

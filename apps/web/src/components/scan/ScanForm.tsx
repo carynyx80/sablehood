@@ -24,7 +24,7 @@ interface Result {
 const ethSources = env.NEXT_PUBLIC_ETH_MAINNET_RPC
   ? [
       {
-        label: "Ethereum RPC",
+        label: copy.status.sourceLabels.ethMainnet,
         url: env.NEXT_PUBLIC_ETH_MAINNET_RPC,
         client: createPublicClient({ chain: mainnet, transport: http(env.NEXT_PUBLIC_ETH_MAINNET_RPC, { timeout: 8_000, retryCount: 1 }) }),
       },

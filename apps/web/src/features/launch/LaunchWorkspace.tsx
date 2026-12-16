@@ -115,7 +115,7 @@ function TermsCard({ t, factory }: { t: LaunchTerms | null; factory: Address }) 
         <div className="type-machine mt-1 text-lichen">
           <span className="inline-flex flex-wrap items-baseline gap-x-2">
             <span className="font-sans text-[0.8125rem] [font-stretch:100%]">{c.terms.readFrom}</span>
-            <ContractStub name="PonsV2LaunchFactory" address={factory} />
+            <ContractStub name={c.terms.factoryLabel} address={factory} />
           </span>
         </div>
         <p className="type-small mt-2 text-lichen">{c.terms.lead}</p>

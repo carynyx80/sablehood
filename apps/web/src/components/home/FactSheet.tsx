@@ -26,7 +26,7 @@ function Addr({ address, label }: { address: string; label: string }) {
  * The fact sheet beside the Launch widget (DESIGN.md section 11): what the launch runs on and who can change what,
  * as a register. Every value comes from config or the deployment record; addresses open on the block explorer.
  */
-export function FactSheet({ chainId, deployment, roles, file }: { chainId: number; deployment: Deployment | null; roles: Roles; file: string }) {
+export function FactSheet({ chainId, deployment, roles }: { chainId: number; deployment: Deployment | null; roles: Roles }) {
   const pons = PONS[chainId] ?? null;
   const count = deployment ? Object.keys(deployment.contracts).length : 0;
   const v = "type-small text-right text-bone";
@@ -77,7 +77,7 @@ export function FactSheet({ chainId, deployment, roles, file }: { chainId: numbe
           </Link>
         </RegisterRow>
       </Register>
-      <p className="type-small mt-3 border-t border-seam pt-3 text-lichen">{F.source(file)}</p>
+      <p className="type-small mt-3 border-t border-seam pt-3 text-lichen">{F.source}</p>
     </section>
   );
 }

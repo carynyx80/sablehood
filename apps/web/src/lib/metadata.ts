@@ -4,6 +4,9 @@ import { siteUrl } from "./env";
 
 type MetaKey = keyof typeof copy.meta;
 
+// "@handle" from the brand's X profile URL, for the twitter:site card tag.
+const xHandle = brand.links.x ? `@${brand.links.x.replace(/\/+$/, "").split("/").pop()}` : undefined;
+
 /** Per-page metadata: title, description, canonical, and the brand banner as the link preview image. */
 export function pageMeta(key: MetaKey, path: string, override?: { title?: string; description?: string }): Metadata {
   const m = copy.meta[key];
@@ -22,7 +25,7 @@ export function pageMeta(key: MetaKey, path: string, override?: { title?: string
       type: "website",
       images: [{ url: og, width: 2400, height: 1260, alt: copy.meta.home.title }],
     },
-    twitter: { card: "summary_large_image", title, description, images: [og] },
+    twitter: { card: "summary_large_image", title, description, images: [og], ...(xHandle ? { site: xHandle, creator: xHandle } : {}) },
   };
 }
 

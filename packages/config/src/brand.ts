@@ -5,7 +5,7 @@ export const brand = {
   ticker: "$SABLE",
   tagline: "Launch, hold and trade, all in BTC.",
   domain: process.env.NEXT_PUBLIC_SITE_URL ?? "",
-  links: { x: "https://x.com/sablehoodx", github: "", docs: "/docs" },
+  links: { x: "https://x.com/sablehoodx", github: "https://github.com/carynyx80/sablehood", docs: "/docs" },
   logo: { mark: "/brand/sablehood-mark.svg", og: "/brand/og.png" },
   satsToken: { name: "Sable Sats", symbol: "sbSATS", decimals: 0 },
   // Collateral of Trade and Provide on Robinhood Chain: SablePerps.sats() and SablePool.asset() are this token.

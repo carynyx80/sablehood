@@ -59,7 +59,7 @@ export function PerpsPortfolio({ deployment }: { deployment: Deployment | null }
               <Stat label={c.inPositions} value={formatSats(inPositions)} sub={satsToUsd(inPositions, btcUsd) ?? undefined} />
             </div>
             <p className="text-sm text-ash">
-              {c.openPositions(me.positions.length)} · {c.pendingOrders(pending)}
+              {c.openPositions(me.positions.length)}, {c.pendingOrders(pending)}
             </p>
           </>
         )}

@@ -72,7 +72,7 @@ function Live({ addrs }: { addrs: BridgeAddresses }) {
 
 function Check({ ok, label }: { ok: boolean; label: string }) {
   return (
-    <li className="flex min-w-0 flex-wrap items-start justify-between gap-3 rounded-xl border border-transparent bg-stone/70 px-3.5 py-2.5 text-sm">
+    <li className="flex min-w-0 flex-wrap items-start justify-between gap-3 rounded-field bg-stone px-3.5 py-2.5 text-sm">
       <span className="min-w-0 flex-1 text-bone">{label}</span>
       <span className="shrink-0">
         <Badge tone={ok ? "rise" : "ember"} dot>
@@ -111,7 +111,7 @@ function Health({ v }: { v: ReservesView }) {
 
       <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-2">
         <div className="min-w-0">
-          <h3 className="eyebrow">{r.owedTitle}</h3>
+          <h3 className="type-label text-ash">{r.owedTitle}</h3>
           <dl className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-2">
             <Field label={r.supply(brand.satsToken.symbol)} value={formatSats(v.totalSupply)} testId="sats-supply" />
             <Field label={r.unpaid} value={formatSats(v.unpaidWithdrawalSats)} />
@@ -121,7 +121,7 @@ function Health({ v }: { v: ReservesView }) {
           </dl>
         </div>
         <div className="min-w-0">
-          <h3 className="eyebrow">{r.attestedTitle}</h3>
+          <h3 className="type-label text-ash">{r.attestedTitle}</h3>
           {v.latest.exists ? (
             <dl className="mt-2 grid grid-cols-[minmax(0,1fr)] gap-2">
               <Field label={r.attested} value={formatSats(v.latest.totalSats)} testId="attested-total" />
@@ -192,8 +192,9 @@ function UtxoSection({ v, api }: { v: ReservesView; api: ApiResult<ReservesRespo
           <Badge tone={cmp.totalMatches ? "rise" : "ember"} dot>
             {cmp.totalMatches ? r.totalMatch : r.totalDiffer}
           </Badge>
-          <span className="w-full font-mono text-xs break-all text-ash">
-            {cmp.root} · {formatSats(cmp.total)}
+          <span className="w-full text-xs text-ash">
+            <span className="block font-mono break-all">{cmp.root}</span>
+            <span className="block tnum">{formatSats(cmp.total)}</span>
           </span>
         </div>
       )}
@@ -284,7 +285,7 @@ function Inclusion({ list, root }: { list: PublishedUtxo[] | null; root: string 
   };
   return (
     <form
-      className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-2 rounded-xl border border-transparent bg-stone/70 p-4"
+      className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-2 rounded-field bg-stone p-4"
       onSubmit={(e) => {
         e.preventDefault();
         run();
@@ -405,10 +406,10 @@ function CustodyCard() {
           <p className="mt-1 text-sm text-ash">{r.custodyNote}</p>
           <ul className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-2">
             {custody.custody.keys.map((k, i) => (
-              <li key={k.xpub} className="rounded-xl border border-transparent bg-stone/70 px-3.5 py-2.5 text-xs">
+              <li key={k.xpub} className="rounded-field bg-stone px-3.5 py-2.5 text-xs">
                 <p className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-bone">{r.key(i + 1)}</span>
-                  <span className="font-mono text-gild" data-testid="custody-fingerprint">
+                  <span className="font-mono text-bone" data-testid="custody-fingerprint">
                     {r.fingerprint} {k.fingerprint}
                   </span>
                 </p>
@@ -426,10 +427,10 @@ function CustodyCard() {
           {custody.custody.sourceUrl && (
             <p className="mt-2 text-xs text-ash">
               {r.source}:{" "}
-              <a href={custody.custody.sourceUrl} target="_blank" rel="noreferrer noopener" className="text-gild">
+              <a href={custody.custody.sourceUrl} target="_blank" rel="noreferrer noopener" className="break-all text-bone underline decoration-gild underline-offset-2">
                 {custody.custody.sourceUrl}
               </a>
-              {custody.custody.asOf ? ` · ${custody.custody.asOf}` : ""}
+              {custody.custody.asOf ? `, ${custody.custody.asOf}` : ""}
             </p>
           )}
         </>
@@ -452,7 +453,7 @@ function Scripts({ v }: { v: ReservesView }) {
           {v.scripts.map((s) => {
             const a = scriptAddress(s.script);
             return (
-              <li key={s.scriptKeccak} className="rounded-xl border border-transparent bg-stone/70 px-3.5 py-2.5 text-xs">
+              <li key={s.scriptKeccak} className="rounded-field bg-stone px-3.5 py-2.5 text-xs">
                 <p className="font-mono break-all text-bone">{a ?? s.script}</p>
                 <p className="mt-1 font-mono break-all text-ash">{s.descriptor}</p>
                 <div className="mt-1 flex flex-wrap gap-3">

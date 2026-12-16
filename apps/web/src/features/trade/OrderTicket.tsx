@@ -93,12 +93,12 @@ export function OrderTicket({
             data-testid={l ? "side-long" : "side-short"}
             onClick={() => setLong(l)}
             className={cx(
-              "h-11 rounded-full border text-sm font-semibold transition-colors",
+              "h-11 rounded-field border text-sm font-semibold transition-colors",
               isLong === l
                 ? l
-                  ? "border-rise bg-rise text-on-accent shadow-[0_8px_20px_-10px_var(--color-rise)]"
-                  : "border-ember bg-ember text-on-accent shadow-[0_8px_20px_-10px_var(--color-ember)]"
-                : "border-transparent bg-stone/70 text-ash hover:text-bone",
+                  ? "border-rise bg-rise text-on-accent"
+                  : "border-ember bg-ember text-on-accent"
+                : "border-transparent bg-stone text-ash hover:text-bone",
             )}
           >
             {l ? c.long : c.short}
@@ -145,7 +145,7 @@ export function OrderTicket({
       </div>
 
       {preview && (
-        <div className="grid grid-cols-2 gap-3 rounded-xl border border-transparent bg-stone/70 p-4" data-testid="ticket-preview">
+        <div className="grid grid-cols-2 gap-3 rounded-field bg-stone p-4" data-testid="ticket-preview">
           <Stat label={c.size} value={`${formatSize(m.inverse, size)} ${m.inverse ? "" : c.sizeTokens}`.trim()} testId="preview-size" />
           <Stat label={c.notional} value={formatSats(preview.notional)} sub={satsToUsd(preview.notional, btcUsd) ?? undefined} />
           <Stat

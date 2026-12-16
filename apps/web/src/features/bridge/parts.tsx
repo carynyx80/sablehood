@@ -85,7 +85,7 @@ export function chainTxUrl(hash: string): string {
 
 export function ChainTxLink({ hash, label }: { hash: string; label?: string }) {
   return (
-    <a href={chainTxUrl(hash)} target="_blank" rel="noreferrer noopener" className="inline-flex min-h-11 items-center gap-1 font-mono text-xs text-gild sm:min-h-0">
+    <a href={chainTxUrl(hash)} target="_blank" rel="noreferrer noopener" className="inline-flex min-h-11 items-center gap-1 font-mono text-xs text-bone underline decoration-gild underline-offset-4 sm:min-h-0">
       {label ?? `${hash.slice(0, 10)}…${hash.slice(-6)}`} <IconExternal width={11} height={11} />
     </a>
   );
@@ -115,7 +115,7 @@ export function ExplorerLinks({ links }: { links: ExplorerLink[] }) {
   return (
     <span className="flex flex-wrap gap-x-3">
       {links.map((l) => (
-        <a key={l.href} href={l.href} target="_blank" rel="noreferrer noopener" className="inline-flex min-h-11 items-center gap-1 text-xs text-gild sm:min-h-0">
+        <a key={l.href} href={l.href} target="_blank" rel="noreferrer noopener" className="inline-flex min-h-11 items-center gap-1 text-xs text-bone underline decoration-gild underline-offset-4 sm:min-h-0">
           {c.explorers.open(l.host)} <IconExternal width={11} height={11} />
         </a>
       ))}
@@ -130,7 +130,7 @@ export function QrCode({ value, label, size = 184 }: { value: string; label: str
     <div
       role="img"
       aria-label={label}
-      className="overflow-hidden rounded-2xl border border-gild/30 bg-bone p-2 shadow-glow [&>svg]:h-full [&>svg]:w-full"
+      className="overflow-hidden rounded-card bg-bone p-2 [&>svg]:h-full [&>svg]:w-full"
       style={{ width: size, height: size }}
       dangerouslySetInnerHTML={{ __html: svg }}
     />
@@ -139,7 +139,7 @@ export function QrCode({ value, label, size = 184 }: { value: string; label: str
 
 export function Field({ label, value, mono, testId }: { label: ReactNode; value: ReactNode; mono?: boolean; testId?: string }) {
   return (
-    <div className="flex min-w-0 flex-col gap-0.5 rounded-xl border border-transparent bg-stone/70 px-3.5 py-2.5" data-testid={testId}>
+    <div className="flex min-w-0 flex-col gap-0.5 rounded-field bg-stone px-3.5 py-2.5" data-testid={testId}>
       <dt className="text-xs text-ash">{label}</dt>
       <dd className={`text-sm text-bone tnum break-words ${mono ? "font-mono break-all" : ""}`}>{value}</dd>
     </div>

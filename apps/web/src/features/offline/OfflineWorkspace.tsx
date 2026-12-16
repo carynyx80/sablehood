@@ -179,7 +179,7 @@ export function OfflineWorkspace({ deployment }: OfflineWorkspaceProps) {
             <Callout tone={online === false ? "frost" : "warn"} title={online === false ? o.networkOff : o.networkOn} />
           </div>
 
-          <Panel title={o.stepKey} testId="offline-key">
+          <Panel step={1} title={o.stepKey} testId="offline-key">
             <form onSubmit={build} className="flex flex-col gap-4">
               <AreaField label={o.phrase} value={phrase} onChange={(e) => (setPhrase(e.target.value), setBuilt(null), setGenerated(false))} rows={3} data-testid="offline-phrase" />
               <div>
@@ -196,7 +196,10 @@ export function OfflineWorkspace({ deployment }: OfflineWorkspaceProps) {
                 </Button>
               </div>
               {generated && <Callout tone="warn">{o.generatedNote}</Callout>}
-              <p className="eyebrow mt-2">{o.stepContext}</p>
+              <h3 className="mt-3 flex items-baseline gap-2.5 font-display text-xl text-bone">
+                <span className="type-display text-[2rem] text-ash">2</span>
+                <span>{o.stepContext}</span>
+              </h3>
               <p className="-mt-2 text-sm text-ash">{o.contextLead}</p>
               <div className="grid gap-3 sm:grid-cols-[1fr_2fr_1fr]">
                 <Field label={o.chainId} inputMode="numeric" value={chainIdIn} onChange={(e) => setChainIdIn(e.target.value)} data-testid="offline-chain" />
@@ -228,7 +231,7 @@ export function OfflineWorkspace({ deployment }: OfflineWorkspaceProps) {
           </Panel>
 
           {built && (
-            <Panel title={o.stepSign} testId="offline-sign">
+            <Panel step={3} title={o.stepSign} testId="offline-sign">
               <form onSubmit={sign} className="flex flex-col gap-3">
                 <Field label={o.digest} value={digestIn} onChange={(e) => setDigestIn(e.target.value)} data-testid="offline-digest" />
                 <Field label={o.leaf} inputMode="numeric" value={leafIn} onChange={(e) => setLeafIn(e.target.value)} hint={nextLeaf !== null ? o.nextLeaf(nextLeaf) : undefined} data-testid="offline-leaf" />
@@ -242,9 +245,9 @@ export function OfflineWorkspace({ deployment }: OfflineWorkspaceProps) {
           )}
 
           {result && (
-            <Panel title={o.stepExport} lead={o.exportLead} testId="offline-export">
+            <Panel step={4} title={o.stepExport} lead={o.exportLead} testId="offline-export">
               {result.ok && <Callout tone="frost" title={o.verified} />}
-              <pre className="mt-4 max-h-64 overflow-auto rounded-xl border border-transparent bg-stone/70 p-3 font-mono text-[0.72rem] leading-relaxed break-all whitespace-pre-wrap text-bone" data-testid="offline-json">
+              <pre className="mt-4 max-h-64 overflow-auto rounded-field bg-stone p-3 font-mono text-[0.72rem] leading-relaxed break-all whitespace-pre-wrap text-bone" data-testid="offline-json">
                 {json}
               </pre>
               <div className="mt-3 flex flex-wrap items-center gap-2">

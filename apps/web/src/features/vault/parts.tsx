@@ -13,13 +13,31 @@ import { Button } from "@/components/ui/Button";
 const inputClass =
   "field font-mono text-[0.95rem] aria-[invalid=true]:border-ember/50 disabled:opacity-50";
 
-export function Panel({ title, lead, children, className, testId, aside }: { title: string; lead?: ReactNode; children?: ReactNode; className?: string; testId?: string; aside?: ReactNode }) {
+/** A working panel. `step` numbers a panel that is one stage of a real sequence; it reads as a plain figure. */
+export function Panel({
+  title,
+  lead,
+  children,
+  className,
+  testId,
+  aside,
+  step,
+}: {
+  title: string;
+  lead?: ReactNode;
+  children?: ReactNode;
+  className?: string;
+  testId?: string;
+  aside?: ReactNode;
+  step?: number;
+}) {
   const id = useId();
   return (
     <section aria-labelledby={id} className={cx("card min-w-0 p-5 md:p-7", className)} data-testid={testId}>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h2 id={id} className="font-display text-2xl text-bone">
-          {title}
+        <h2 id={id} className="flex items-baseline gap-3 font-display text-2xl text-bone">
+          {step !== undefined && <span className="type-display text-[2.5rem] text-ash">{step}</span>}
+          <span>{title}</span>
         </h2>
         {aside}
       </div>

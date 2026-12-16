@@ -336,7 +336,7 @@ function LaunchFlow({ a, t, owner, signOk }: { a: Live; t: LaunchTerms; owner: A
         </div>
       )}
       {buy !== null && (
-        <p className="font-mono text-sm text-ash tnum" data-testid="launch-cost">
+        <p className="text-sm text-ash tnum" data-testid="launch-cost">
           {c.form.cost(amount(t.launchFee, NATIVE), buy > 0n ? amount(buy, btc, btc.decimals) : null)}
         </p>
       )}
@@ -383,7 +383,7 @@ function ListStep({ a, t, p, busy, onList, onDismiss }: { a: Live; t: LaunchTerm
       {closed && <Callout tone="warn">{c.resume.closed}</Callout>}
       <div className="flex flex-wrap gap-2">
         {s?.listed ? (
-          <Link href={`/launch/${p.token}`} className="text-gild underline underline-offset-2">
+          <Link href={`/launch/${p.token}`} className="font-medium text-bone underline decoration-gild decoration-2 underline-offset-4">
             {c.list.open}
           </Link>
         ) : (
@@ -415,7 +415,7 @@ export function LaunchList({ a, title = c.list.title }: { a: Live; title?: strin
           </h2>
           <p className="mt-1 text-sm text-ash">{c.list.lead}</p>
         </div>
-        {p && <p className="font-mono text-xs text-ash tnum">{c.list.count(formatInteger(p.total))}</p>}
+        {p && <p className="type-label text-ash tnum">{c.list.count(formatInteger(p.total))}</p>}
       </div>
       <ReadStatus r={page.data} testId="launch-list-read" />
       {!p ? null : p.cards.length === 0 ? (
@@ -428,21 +428,21 @@ export function LaunchList({ a, title = c.list.title }: { a: Live; title?: strin
             <li key={card.token}>
               <Link
                 href={`/launch/${card.token}`}
-                className="card flex h-full flex-col gap-4 p-5 transition-colors hover:border-gild"
+                className="card flex h-full flex-col gap-4 p-5"
                 data-testid="launch-card"
               >
                 <div className="flex items-center gap-3">
                   <Monogram symbol={card.symbol} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium text-bone">{card.name}</p>
-                    <p className="truncate font-mono text-xs text-ash">{card.symbol}</p>
+                    <p className="type-label truncate text-ash">{card.symbol}</p>
                   </div>
                   <PhaseBadge phase={card.phase} />
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <div className="flex justify-between text-xs text-ash">
                     <span>{c.list.progress}</span>
-                    <span className="font-mono tnum">{pct(card.curve.progressBps)}</span>
+                    <span className="tnum">{pct(card.curve.progressBps)}</span>
                   </div>
                   <ProgressBar bps={card.curve.progressBps} label={`${card.symbol} ${c.list.progress}`} />
                 </div>

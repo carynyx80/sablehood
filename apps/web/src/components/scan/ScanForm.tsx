@@ -111,16 +111,16 @@ function Verdict({ result }: { result: Result }) {
   if (!r || r.status === "unavailable") {
     return (
       <div className="card p-6" data-testid="scan-verdict" data-verdict="unavailable">
-        <p className="eyebrow mb-2 text-ash!">{result.chain}</p>
         <p className="font-display text-2xl text-bone">{copy.scan.sources.unavailable}</p>
+        <p className="type-label mt-1 text-ash">{result.chain}</p>
       </div>
     );
   }
   if (r.status === "disagree") {
     return (
       <div className="card border-ember/33! p-6" data-testid="scan-verdict" data-verdict="disagree">
-        <p className="eyebrow mb-2 text-ash!">{result.chain}</p>
         <p className="text-ember">{copy.scan.sources.disagree}</p>
+        <p className="type-label mt-1 text-ash">{result.chain}</p>
       </div>
     );
   }
@@ -135,10 +135,10 @@ function Verdict({ result }: { result: Result }) {
         : copy.scan.verdicts.contract.body;
   return (
     <div className="card p-6" data-testid="scan-verdict" data-verdict={v.kind}>
-      <p className="eyebrow mb-2 text-ash!">{result.chain}</p>
       <p className={cx("font-display text-3xl", v.kind === "exposed" || v.kind === "delegated" ? "text-lamp" : v.kind === "not-seen" ? "text-frost" : "text-bone")}>
         {t.title}
       </p>
+      <p className="type-label mt-1 text-ash">{result.chain}</p>
       <p className="mt-2 text-bone/90">{body}</p>
       <p className="mt-2 text-ash">{t.next}</p>
       <p className="mt-4 text-xs text-ash">

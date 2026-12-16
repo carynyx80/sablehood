@@ -19,8 +19,8 @@ export default function NotFound() {
       <main id="main" className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col items-center justify-center gap-10 px-4 pb-20 text-center md:flex-row md:text-left">
         <DoorAjar className="h-56 w-auto md:h-80" />
         <div className="max-w-md">
-          <p className="eyebrow mb-4">404</p>
-          <h1 className="font-display text-[2.8rem] leading-none text-bone md:text-[3.6rem]">{copy.notFound.title}</h1>
+          <h1 className="type-display text-[3.25rem] text-bone md:text-[4.5rem]">{copy.notFound.title}</h1>
+          <p className="type-label mt-3 text-ash">404</p>
           <p className="mt-4 text-ash">{copy.notFound.body}</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3 md:justify-start">
             <LinkButton href="/" variant="primary">

@@ -29,7 +29,7 @@ export const governCopy = {
   utc: (d: Date) => `${d.toISOString().replace("T", " ").slice(0, 16)} UTC`,
   connect: "Connect a wallet to sign or send.",
   owners: {
-    title: "1 · Owners propose",
+    title: "Owners propose",
     lead: (n: string, m: string) =>
       `Each owner wallet signs the multisig's Execute message for every call below (${n} of ${m} needed). Switch wallets in between; signatures wait in this browser. Then any wallet sends them.`,
     signer: "Connected wallet",
@@ -48,7 +48,7 @@ export const governCopy = {
     proposed: "Proposed",
   },
   guardian: {
-    title: "2 · Guardian queues",
+    title: "Guardian queues",
     lead: "The guardian's recovery phrase rebuilds the key tree in this tab, is checked against the governor's guardian root, and one unused key signs each proposal's digest. The phrase never leaves this tab.",
     phrase: "Guardian recovery phrase",
     phraseHelp: "24 words. Used here only, never sent anywhere. Cleared once the keys are built.",
@@ -65,7 +65,7 @@ export const governCopy = {
     forget: "Forget keys",
   },
   execute: {
-    title: "3 · Execute",
+    title: "Execute",
     lead: "After the timelock anyone can execute a queued proposal.",
     one: "Execute",
     all: (n: number) => `Execute ${n} proposal${n === 1 ? "" : "s"}`,

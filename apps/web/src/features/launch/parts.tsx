@@ -43,11 +43,11 @@ export function HowItWorks() {
       <h2 id="launch-how" className="font-display text-2xl text-bone">
         {c.how.title}
       </h2>
-      <ol className="grid gap-4 md:grid-cols-3">
+      <ol className="grid gap-6 md:grid-cols-3">
         {c.how.steps.map((s, i) => (
-          <li key={s.title} className="flex flex-col gap-2">
-            <span className="grid size-10 place-items-center rounded-[12px] border border-gild/30 bg-gild/10 font-mono text-sm text-gild">{String(i + 1).padStart(2, "0")}</span>
-            <p className="font-medium text-bone">{s.title}</p>
+          <li key={s.title} className="flex flex-col gap-2 border-t border-seam pt-4">
+            <span className="type-display text-[2.75rem] text-bone">{i + 1}</span>
+            <p className="mt-1 font-semibold text-bone">{s.title}</p>
             <p className="text-sm leading-relaxed text-ash">{s.body}</p>
           </li>
         ))}
@@ -62,10 +62,10 @@ export function Unavailable({ a }: { a: Extract<LaunchpadAvailability, { ok: fal
   const body = a.reason === "no-pons" ? c.unavailable.noPons(chain) : a.reason === "unverified" ? c.unavailable.unverified(chain) : c.unavailable.noRegistry(chain);
   return (
     <section aria-labelledby="launch-unavailable" className="card flex flex-col gap-4 p-5 md:p-6" data-testid="launch-unavailable" data-reason={a.reason}>
-      <p className="eyebrow">{chain}</p>
       <h2 id="launch-unavailable" className="font-display text-2xl text-bone md:text-3xl">
         {c.unavailable.title}
       </h2>
+      <p className="type-label -mt-2 text-ash">{chain}</p>
       <p className="max-w-2xl text-ash">{body}</p>
       {a.pons && <PonsAddresses pons={a.pons} />}
     </section>
@@ -80,7 +80,7 @@ function PonsAddresses({ pons }: { pons: PonsDeployment }) {
   ];
   return (
     <div>
-      <p className="text-xs uppercase tracking-[0.14em] text-ash">{c.unavailable.addresses}</p>
+      <p className="type-label text-ash">{c.unavailable.addresses}</p>
       <ul className="mt-2 flex flex-col gap-3">
         {rows.map((r) => (
           <li key={r.label} className="flex flex-col gap-1">
@@ -106,7 +106,7 @@ export function ProgressBar({ bps, label, testId }: { bps: bigint; label: string
       data-testid={testId}
       className="h-2 w-full overflow-hidden rounded-full bg-stone"
     >
-      <div className="h-full rounded-full bg-gild transition-[width] duration-500" style={{ width: `${width}%` }} />
+      <div className="h-full rounded-full bg-bone transition-[width] duration-500" style={{ width: `${width}%` }} />
     </div>
   );
 }
@@ -119,8 +119,8 @@ export function Monogram({ symbol, size = "md" }: { symbol: string; size?: "md" 
       aria-hidden
       className={
         size === "lg"
-          ? "grid size-14 shrink-0 place-items-center rounded-2xl border border-transparent bg-stone/70 font-display text-xl text-gild"
-          : "grid size-10 shrink-0 place-items-center rounded-xl border border-transparent bg-stone/70 font-display text-base text-gild"
+          ? "grid size-14 shrink-0 place-items-center rounded-card bg-stone font-display text-xl text-bone"
+          : "grid size-10 shrink-0 place-items-center rounded-field bg-stone font-display text-base text-bone"
       }
     >
       {letters}

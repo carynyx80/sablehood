@@ -30,7 +30,7 @@ export default function PortfolioPage() {
       {productLive("trade") && (
         <section aria-labelledby="perps-title" className="mt-12">
           <h2 id="perps-title" className="mb-4 font-display text-3xl text-bone">
-            {perpsCopy.portfolio.margin} · {perpsCopy.portfolio.lp}
+            {perpsCopy.portfolio.heading}
           </h2>
           <PerpsPortfolio deployment={getDeployment()} />
         </section>

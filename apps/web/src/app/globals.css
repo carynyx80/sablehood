@@ -435,13 +435,3 @@ p {
     flex-direction: column;
   }
 }
-
-/* Flow connectors on the product previews: a plain rule between steps. */
-.flow-link-h {
-  height: 1px;
-  background: var(--color-seam-strong);
-}
-.flow-link-v {
-  width: 1px;
-  background: var(--color-seam-strong);
-}

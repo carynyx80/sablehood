@@ -78,7 +78,7 @@ export function DepositPanel({
           </div>
         ) : check.status === "awaiting-registration" ? (
           <p className="flex items-center gap-2 text-ash" role="status" data-testid="awaiting-registration">
-            <span className="size-2 animate-pulse rounded-full bg-gild" aria-hidden />
+            <span className="size-2 animate-pulse rounded-full bg-lamp" aria-hidden />
             {c.waiting(check.index)}
           </p>
         ) : check.status === "no-descriptor" ? (
@@ -99,7 +99,7 @@ export function DepositPanel({
               </Badge>
               <p className="mt-3 text-xs text-ash">{c.addressLabel}</p>
               <p className="mt-1 flex flex-wrap items-center gap-2">
-                <span className="font-mono text-base break-all text-gild" data-testid="deposit-address">
+                <span className="font-mono text-base break-all text-bone" data-testid="deposit-address">
                   {check.derived.address}
                 </span>
                 <CopyButton value={check.derived.address} label={c.copyAddress} />
@@ -144,7 +144,7 @@ export function DepositPanel({
 function Limits({ o }: { o: BridgeOverview }) {
   const max = `${formatBtc(o.params.perDepositCapSats, { trim: true })} (${formatSats(o.params.perDepositCapSats)})`;
   return (
-    <div className="mt-4 rounded-xl border border-transparent bg-stone/70 px-4 py-3" data-testid="deposit-limits">
+    <div className="mt-4 rounded-field bg-stone px-4 py-3" data-testid="deposit-limits">
       <p className="text-sm font-medium text-bone">{c.limitsTitle}</p>
       <ul className="mt-2 flex list-disc flex-col gap-1 pl-5 text-sm text-ash">
         <li>{brand.audit.reportUrl ? c.cap(max) : c.capUnaudited(max)}</li>

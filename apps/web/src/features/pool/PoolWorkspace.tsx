@@ -183,9 +183,9 @@ function PoolActions({ a, p, me, owner, signOk }: { a: PoolAddresses; p: PoolSna
             {me.requests.map((r) => {
               const unlocked = p.blockTimestamp >= r.unlockTime;
               return (
-                <li key={r.id.toString()} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-transparent bg-stone/70 px-3 py-2" data-testid={`pool-request-${r.id}`}>
+                <li key={r.id.toString()} className="flex flex-wrap items-center justify-between gap-2 rounded-field bg-stone px-3 py-2" data-testid={`pool-request-${r.id}`}>
                   <span className="text-[0.98rem] font-semibold text-bone tnum">
-                    #{r.id.toString()} · {formatUnits(r.shares, p.decimals, { maxFraction: 8 })} · ≈ {formatSats(sharesToSats(p, r.shares))}
+                    #{r.id.toString()}, {formatUnits(r.shares, p.decimals, { maxFraction: 8 })}, ≈ {formatSats(sharesToSats(p, r.shares))}
                   </span>
                   <span className="text-xs text-ash" data-testid={`pool-request-state-${r.id}`}>
                     {unlocked ? c.unlocked : c.unlock(c.utc(new Date(Number(r.unlockTime) * 1000)))}
@@ -230,21 +230,27 @@ function PoolHistory({ p }: { p: PoolSnapshot }) {
       ) : (
         <dl className="grid gap-3 sm:grid-cols-2">
           {h.inflows.map((f) => (
-            <div key={f.kind} className="rounded-xl border border-transparent bg-stone/70 px-4 py-3">
+            <div key={f.kind} className="rounded-field bg-stone px-4 py-3">
               <dt className="text-xs text-ash">{c.inflowKinds[f.kind] ?? `#${f.kind}`}</dt>
               <dd className="text-[0.98rem] font-semibold text-bone tnum">
-                {formatSats(f.toLp)} {c.toLp} · {formatSats(f.toInsurance)} {c.toInsurance}
+                <span className="block">
+                  {formatSats(f.toLp)} {c.toLp}
+                </span>
+                <span className="block">
+                  {formatSats(f.toInsurance)} {c.toInsurance}
+                </span>
               </dd>
             </div>
           ))}
-          <div className="rounded-xl border border-transparent bg-stone/70 px-4 py-3">
+          <div className="rounded-field bg-stone px-4 py-3">
             <dt className="text-xs text-ash">{c.profitPaid}</dt>
             <dd className="text-[0.98rem] font-semibold text-bone tnum">{formatSats(h.profitPaid)}</dd>
           </div>
-          <div className="rounded-xl border border-transparent bg-stone/70 px-4 py-3">
+          <div className="rounded-field bg-stone px-4 py-3">
             <dt className="text-xs text-ash">{c.badDebt}</dt>
             <dd className="text-[0.98rem] font-semibold text-bone tnum">
-              {formatSats(h.badDebt.requested)} · {c.badDebtSplit(formatSats(h.badDebt.fromInsurance), formatSats(h.badDebt.fromLp), formatSats(h.badDebt.uncovered))}
+              {formatSats(h.badDebt.requested)}
+              <span className="block text-sm font-normal text-ash">{c.badDebtSplit(formatSats(h.badDebt.fromInsurance), formatSats(h.badDebt.fromLp), formatSats(h.badDebt.uncovered))}</span>
             </dd>
           </div>
         </dl>

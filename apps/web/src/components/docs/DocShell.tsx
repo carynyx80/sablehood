@@ -27,7 +27,7 @@ export function DocShell({
     <div className="mx-auto grid max-w-[1280px] gap-10 px-4 pt-10 pb-8 md:px-8 lg:grid-cols-[240px_minmax(0,1fr)] lg:pt-16">
       <aside className="hidden lg:block">
         <nav aria-label={section} className="sticky top-24">
-          <Link href={base} className="eyebrow mb-4 block">
+          <Link href={base} className="type-label mb-4 block text-ash hover:text-bone">
             {section}
           </Link>
           <ul className="flex flex-col gap-0.5">
@@ -37,8 +37,8 @@ export function DocShell({
                   href={`${base}/${e.slug}`}
                   aria-current={e.slug === current.slug ? "page" : undefined}
                   className={cx(
-                    "block rounded-xl px-3 py-1.5 text-[0.92rem] transition-colors",
-                    e.slug === current.slug ? "bg-gild/8 font-semibold text-gild" : "font-medium text-ash hover:bg-bone/4 hover:text-bone",
+                    "block rounded-field px-3 py-1.5 text-[0.92rem] transition-colors",
+                    e.slug === current.slug ? "bg-gild font-semibold text-on-accent" : "font-medium text-ash hover:bg-bone/[0.06] hover:text-bone",
                   )}
                 >
                   {e.title}
@@ -58,8 +58,8 @@ export function DocShell({
           <div className="mb-4 flex flex-wrap gap-2">
             {notLive && <Badge tone="lamp">{copy.docs.notLive(current.stage)}</Badge>}
           </div>
-          <h1 className="font-display text-[2.6rem] leading-[1.05] text-bone md:text-[3.4rem]">{current.title}</h1>
-          <p className="mt-3 text-lg text-ash">{current.summary}</p>
+          <h1 className="type-display text-[3rem] text-bone md:text-[4.25rem]">{current.title}</h1>
+          <p className="mt-5 text-lg text-ash">{current.summary}</p>
         </header>
         <div className="prose-hold">{children}</div>
         <p className="mt-12 text-xs text-ash">{copy.docs.citeNote}</p>
@@ -87,17 +87,18 @@ export function DocShell({
 export function DocIndex({ base, title, lead, entries, stage }: { base: string; title: string; lead: string; entries: DocEntry[]; stage: number }) {
   return (
     <div className="mx-auto max-w-[1280px] px-4 pt-10 pb-8 md:px-8 md:pt-16">
-      <h1 className="font-display text-[2.8rem] leading-[1.04] text-bone md:text-[3.8rem]">{title}</h1>
-      <p className="mt-3 max-w-2xl text-lg text-ash">{lead}</p>
-      <ul className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <h1 className="type-display text-[3.25rem] text-bone md:text-[5rem]">{title}</h1>
+      <p className="mt-5 max-w-2xl text-lg text-ash">{lead}</p>
+      <ul className="mt-10 border-b border-seam md:mt-14">
         {entries.map((e) => (
-          <li key={e.slug}>
-            <Link href={`${base}/${e.slug}`} className="card group flex h-full min-w-0 flex-col p-5 hover:border-gild/25 md:p-6">
-              <span className="flex items-center justify-between gap-2">
-                <span className="min-w-0 font-display text-2xl break-words text-bone group-hover:text-gild">{e.title}</span>
-                {e.stage > stage && <Badge>{copy.badges.notLive}</Badge>}
-              </span>
-              <span className="mt-2 text-sm text-ash">{e.summary}</span>
+          <li key={e.slug} className="border-t border-seam">
+            <Link
+              href={`${base}/${e.slug}`}
+              className="group grid min-w-0 gap-1.5 py-5 transition-colors hover:bg-gild md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)_auto] md:items-baseline md:gap-8 md:px-4"
+            >
+              <span className="min-w-0 font-display text-[1.75rem] leading-tight break-words text-bone group-hover:text-on-accent">{e.title}</span>
+              <span className="text-ash group-hover:text-on-accent">{e.summary}</span>
+              <span className="md:justify-self-end">{e.stage > stage && <Badge className="group-hover:border-on-accent/50 group-hover:text-on-accent">{copy.badges.notLive}</Badge>}</span>
             </Link>
           </li>
         ))}

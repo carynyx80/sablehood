@@ -76,7 +76,7 @@ function TokenLive({ a, token }: { a: Live; token: Address }) {
               <h2 id="token-title" className="font-display text-3xl text-bone">
                 {card.name}
               </h2>
-              <p className="font-mono text-sm text-ash">{card.symbol}</p>
+              <p className="type-label text-ash">{card.symbol}</p>
             </div>
             <PhaseBadge phase={card.phase} />
           </div>
@@ -85,12 +85,12 @@ function TokenLive({ a, token }: { a: Live; token: Address }) {
           <div className="flex flex-col gap-2">
             <div className="flex flex-wrap justify-between gap-2 text-sm">
               <span className="text-ash">{c.token.progress}</span>
-              <span className="font-mono text-bone tnum" data-testid="token-progress">
+              <span className="text-bone tnum" data-testid="token-progress">
                 {pct(cv.progressBps)}
               </span>
             </div>
             <ProgressBar bps={cv.progressBps} label={c.token.progress} testId="token-progress-bar" />
-            <p className="font-mono text-xs text-ash tnum" data-testid="token-raised">
+            <p className="text-xs text-ash tnum" data-testid="token-raised">
               {c.token.raised} {amount(cv.realQuoteReserve, q, q.decimals)} {c.token.of} {amount(cv.graduationThreshold, q, q.decimals)}
             </p>
           </div>
@@ -111,7 +111,7 @@ function TokenLive({ a, token }: { a: Live; token: Address }) {
 
           <div className="flex flex-wrap gap-3">
             {ponsUrl && (
-              <a href={ponsUrl} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1.5 text-gild underline underline-offset-2" data-testid="token-pons-link">
+              <a href={ponsUrl} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1.5 font-medium text-bone underline decoration-gild decoration-2 underline-offset-4" data-testid="token-pons-link">
                 {c.token.viewOnPons} <IconExternal width={14} height={14} />
               </a>
             )}
@@ -241,7 +241,7 @@ function TradePanel({ v, curve, token, owner, signOk }: { v: TokenView; curve: A
 
   return (
     <div className="flex flex-col gap-4" data-testid="token-trade">
-      <div role="tablist" className="grid grid-cols-2 gap-1 rounded-xl border border-transparent bg-stone/70 p-1">
+      <div role="tablist" className="grid grid-cols-2 gap-1 rounded-field bg-stone p-1">
         {(["buy", "sell"] as const).map((s) => (
           <button
             key={s}
@@ -252,7 +252,7 @@ function TradePanel({ v, curve, token, owner, signOk }: { v: TokenView; curve: A
               setSide(s);
               setAmountIn("");
             }}
-            className={cx("h-10 rounded-lg text-sm font-medium transition-colors", side === s ? "bg-pelt text-bone" : "text-ash hover:text-bone")}
+            className={cx("h-10 rounded-sm text-sm font-medium transition-colors", side === s ? "bg-pelt text-bone" : "text-ash hover:text-bone")}
             data-testid={`trade-${s}`}
           >
             {s === "buy" ? c.trade.buy : c.trade.sell}
@@ -274,7 +274,7 @@ function TradePanel({ v, curve, token, owner, signOk }: { v: TokenView; curve: A
       <Field id="trade-tol" label={c.trade.slippage} help={c.trade.slippageHelp} value={tolPct} onChange={setTolPct} inputMode="decimal" suffix="%" />
       {side === "buy" && acct.snipeBps > 0n && <Callout tone="warn">{c.trade.snipe(pct(acct.snipeBps))}</Callout>}
       {side === "buy" && needsApproval && <p className="text-xs text-ash">{c.trade.approveFirst(q.symbol)}</p>}
-      <div className="rounded-xl border border-seam p-4" data-testid="trade-quote">
+      <div className="rounded-field border border-seam p-4" data-testid="trade-quote">
         {buyQ && tol !== null ? (
           <div className="grid grid-cols-2 gap-3">
             <Stat label={c.trade.estimate} value={tokens(buyQ.tokensOut, card.decimals, card.symbol, 2)} />

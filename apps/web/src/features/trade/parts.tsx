@@ -14,7 +14,7 @@ export function ReadStatus({ r, testId }: { r: DualReadResult<unknown> | undefin
   if (!r) return <Skeleton className="h-5 w-48" label={c.loading} />;
   if (r.status === "agree")
     return (
-      <p data-testid={testId} data-read="agree" className="font-mono text-xs text-ash tnum">
+      <p data-testid={testId} data-read="agree" className="text-xs text-ash tnum">
         {c.agree(r.sources.length, formatInteger(r.blockNumber))}
       </p>
     );

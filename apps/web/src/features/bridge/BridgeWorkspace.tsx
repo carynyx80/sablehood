@@ -100,7 +100,7 @@ function Live({ addrs }: { addrs: NonNullable<ReturnType<typeof bridgeAddresses>
             aria-selected={tab === k}
             aria-controls={`panel-${k}`}
             onClick={() => setTab(k)}
-            className={cx("min-h-11 rounded-full px-5 text-sm font-semibold transition-colors", tab === k ? "bg-gild text-on-accent" : "border border-seam bg-pelt text-bone shadow-soft hover:border-seam-strong")}
+            className={cx("min-h-11 rounded-field px-5 text-sm font-semibold transition-colors", tab === k ? "bg-gild text-on-accent" : "border border-seam bg-pelt text-bone hover:border-seam-strong")}
             data-testid={`tab-${k}`}
           >
             {bridgeCopy.tabs[k]}

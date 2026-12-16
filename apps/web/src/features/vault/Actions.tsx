@@ -37,7 +37,7 @@ const parseAddr = (s: string): Address | null => (/^0x[0-9a-fA-F]{40}$/.test(s.t
 function TxProgress({ flow }: { flow: ReturnType<typeof useTxFlow> }) {
   if (!flow.active && !flow.error) return null;
   return (
-    <div className="mt-4 rounded-xl border border-transparent bg-stone/70 p-4" data-testid="tx-progress" data-status={flow.status}>
+    <div className="mt-4 rounded-field bg-stone p-4" data-testid="tx-progress" data-status={flow.status}>
       {flow.active && <Stepper steps={flow.steps} label={c.tx.steps} orientation="vertical" />}
       <ErrorLine>{flow.error}</ErrorLine>
     </div>
@@ -169,7 +169,7 @@ export function DepositPanel({ a }: { a: ActionContext }) {
           <fieldset className="flex flex-wrap gap-2">
             <legend className="mb-1.5 text-sm text-ash">{c.deposit.token}</legend>
             {(["native", "erc20"] as const).map((k) => (
-              <label key={k} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-transparent bg-stone/70 px-3 text-sm has-[:checked]:border-gild/50">
+              <label key={k} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-field border border-transparent bg-stone px-3 text-sm has-[:checked]:border-bone">
                 <input type="radio" name="deposit-kind" value={k} checked={kind === k} onChange={() => setKind(k)} className="accent-[var(--gild)]" />
                 {k === "native" ? c.deposit.native(copy.portfolio.native) : c.deposit.erc20}
               </label>
@@ -270,7 +270,7 @@ export function WithdrawPanel({ a, signer }: { a: ActionContext; signer: Signer 
           <fieldset className="flex flex-wrap gap-2">
             <legend className="mb-1.5 text-sm text-ash">{c.deposit.token}</legend>
             {balances.map((b) => (
-              <label key={b.token} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-transparent bg-stone/70 px-3 text-sm has-[:checked]:border-gild/50">
+              <label key={b.token} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-field border border-transparent bg-stone px-3 text-sm has-[:checked]:border-bone">
                 <input type="radio" name="withdraw-token" checked={token === b.token} onChange={() => setToken(b.token)} className="accent-[var(--gild)]" />
                 <span className="tnum">{amountText(a.meta[b.token.toLowerCase()], b.amount)}</span>
               </label>
@@ -437,7 +437,7 @@ export function ExitPanel({ a, readAtMs, signer }: { a: ActionContext; readAtMs:
 
   const label = state === EXIT_STATE.LOCKED ? c.exit.locked : state === EXIT_STATE.OPEN ? c.exit.open : state === EXIT_STATE.EXPIRED ? c.exit.expired : c.exit.none;
   return (
-    <Panel title={c.exit.title} lead={c.exit.lead} testId="exit" aside={<span className="font-mono text-xs text-ash" data-testid="exit-state" data-state={state}>{label}</span>}>
+    <Panel title={c.exit.title} lead={c.exit.lead} testId="exit" aside={<span className="type-label text-ash" data-testid="exit-state" data-state={state}>{label}</span>}>
       {pending && (
         <Callout tone={state === EXIT_STATE.OPEN ? "danger" : "warn"} title={label}>
           {c.exit.alarm}
@@ -451,12 +451,12 @@ export function ExitPanel({ a, readAtMs, signer }: { a: ActionContext; readAtMs:
           <Row k={c.exit.nonce}>{a.snap.exit.nonce.toString()}</Row>
           {state === EXIT_STATE.LOCKED && (
             <Row k={c.exit.unlocksIn} testId="exit-unlocks-in">
-              <span className="font-mono text-lamp">{formatCountdown(countdown(a.snap.exit.unlockAt, now))}</span>
+              <span className="font-semibold text-lamp tnum">{formatCountdown(countdown(a.snap.exit.unlockAt, now))}</span>
               <span className="ml-2 text-xs text-ash">{formatChainTime(a.snap.exit.unlockAt)}</span>
             </Row>
           )}
           <Row k={c.exit.expiresIn} testId="exit-expires-in">
-            <span className="font-mono text-bone">{formatCountdown(countdown(a.snap.exit.expiresAt, now))}</span>
+            <span className="font-semibold text-bone tnum">{formatCountdown(countdown(a.snap.exit.expiresAt, now))}</span>
             <span className="ml-2 text-xs text-ash">{formatChainTime(a.snap.exit.expiresAt)}</span>
           </Row>
         </dl>
@@ -519,7 +519,7 @@ export function ClosedPanel({ a }: { a: ActionContext }) {
           <Field label={c.closed.claimTo} value={to} onChange={(e) => setTo(e.target.value)} error={to && !dest ? c.form.invalidAddress : null} />
           <ul className="flex flex-col gap-2">
             {left.map((b) => (
-              <li key={b.token} className="flex items-center justify-between gap-3 rounded-xl border border-transparent bg-stone/70 px-4 py-3">
+              <li key={b.token} className="flex items-center justify-between gap-3 rounded-field bg-stone px-4 py-3">
                 <span className="tnum">{amountText(a.meta[b.token.toLowerCase()], b.amount)}</span>
                 <Button
                   size="sm"
@@ -563,9 +563,9 @@ export function SignedTray({ a }: { a: ActionContext }) {
     <Panel title={c.tray.title} lead={c.tray.lead} testId="signed-tray">
       <ul className="flex flex-col gap-2">
         {items.map((t) => (
-          <li key={`${t.root}:${t.leaf}`} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-lamp/25 bg-lamp/5 px-4 py-3">
+          <li key={`${t.root}:${t.leaf}`} className="flex flex-wrap items-center justify-between gap-3 rounded-field border border-lamp/40 px-4 py-3">
             <span className="text-sm">
-              <span className="text-bone">{c.tray.action[t.action]}</span> · <span className="font-mono text-ash">{c.tray.leaf(t.leaf)}</span>
+              <span className="text-bone">{c.tray.action[t.action]}</span>, <span className="text-ash tnum">{c.tray.leaf(t.leaf)}</span>
               <span className="block text-xs text-ash">{t.txHash ? c.tray.sent(shortAddress(t.txHash, 8, 6)) : c.tray.notSent}</span>
             </span>
             <Button

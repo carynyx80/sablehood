@@ -21,7 +21,7 @@ export default function Home() {
     <>
       {/* The hero is a full-bleed lime slab. Its headline compresses into place once, on load. */}
       <section aria-labelledby="home-title" className="bg-gild text-on-accent">
-        <div className={cx(container, "flex min-h-[80svh] flex-col justify-between gap-12 pt-10 pb-8 md:min-h-[min(calc(100svh-72px),60rem)] md:pt-14 md:pb-12")}>
+        <div className={cx(container, "flex flex-col gap-8 pt-8 pb-10 md:min-h-[min(calc(100svh-72px),60rem)] md:justify-between md:gap-12 md:pt-14 md:pb-12")}>
           <h1 id="home-title" className="headline-compress type-display max-w-[12ch] text-[clamp(3.75rem,10vw,10rem)] md:max-w-none">
             {H.title}
           </h1>

@@ -65,7 +65,7 @@ export function MarginPanel({
 
       <div className="grid gap-5 md:grid-cols-2">
         <div className="flex flex-col gap-2">
-          <Field id="margin-deposit" label={`${c.deposit} · ${c.amount}`} value={depIn} onChange={setDep} testId="margin-deposit" />
+          <Field id="margin-deposit" label={c.depositAmount} value={depIn} onChange={setDep} testId="margin-deposit" />
           {needsApproval ? (
             <Button
               data-testid="margin-approve"
@@ -90,7 +90,7 @@ export function MarginPanel({
           )}
         </div>
         <div className="flex flex-col gap-2">
-          <Field id="margin-withdraw" label={`${c.withdraw} · ${c.amount}`} value={wdIn} onChange={setWd} testId="margin-withdraw" />
+          <Field id="margin-withdraw" label={c.withdrawAmount} value={wdIn} onChange={setWd} testId="margin-withdraw" />
           <Field id="margin-to" label={c.to} value={toIn} onChange={setTo} inputMode="text" testId="margin-to" />
           {quantum ? (
             <p className="text-sm text-ash">{c.walletOnlyBlocked}</p>

@@ -108,7 +108,7 @@ function StakeActions({ a, s, me, owner, signOk }: { a: StakeAddresses; s: Stake
         />
       </div>
       <div className="flex flex-col gap-2">
-        <Field id="stake-amount" label={`${c.stake} · ${c.amount}`} value={stakeIn} onChange={setStake} inputMode="decimal" suffix={s.tokenSymbol} testId="stake-amount" />
+        <Field id="stake-amount" label={c.stakeAmount} value={stakeIn} onChange={setStake} inputMode="decimal" suffix={s.tokenSymbol} testId="stake-amount" />
         {needsApproval ? (
           <Button data-testid="stake-approve" disabled={!can} onClick={() => amt && send(c.approve, { address: a.token, abi: SableTokenAbi, functionName: "approve", args: [a.staking, amt] })}>
             {c.approve}
@@ -131,7 +131,7 @@ function StakeActions({ a, s, me, owner, signOk }: { a: StakeAddresses; s: Stake
       <div className="flex flex-col gap-2">
         <Field
           id="unstake-amount"
-          label={`${c.requestUnstake} · ${c.amount}`}
+          label={c.unstakeAmount}
           help={c.unstakeHelp(formatDuration(Number(s.cooldownSec)))}
           value={unIn}
           onChange={setUn}
@@ -205,7 +205,7 @@ function StakeHistory({ s, hasBuyback }: { s: StakeSnapshot; hasBuyback: boolean
           </ul>
         )}
       </div>
-      <a href={explorerAddressUrl(s.stakeToken)} target="_blank" rel="noreferrer noopener" className="text-xs text-gild">
+      <a href={explorerAddressUrl(s.stakeToken)} target="_blank" rel="noreferrer noopener" className="text-xs text-bone underline decoration-gild underline-offset-4">
         {s.tokenSymbol}
       </a>
     </section>

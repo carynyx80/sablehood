@@ -131,7 +131,7 @@ function GasPanel() {
       <dl>
         {rows.map(([k, v]) => (
           <Row key={k} k={k}>
-            <span className="font-mono">{formatInteger(v)}</span>
+            <span className="tnum">{formatInteger(v)}</span>
           </Row>
         ))}
       </dl>

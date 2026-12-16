@@ -227,7 +227,7 @@ export function KeyPanel({ ctx, scope, onChainRoot, record, onUnlocked }: KeyPan
           </Callout>
           <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4" data-testid="phrase-words">
             {phrase.split(" ").map((w, i) => (
-              <li key={i} className="flex items-baseline gap-2 rounded-lg border border-transparent bg-stone/70 px-3 py-2 font-mono text-sm">
+              <li key={i} className="flex items-baseline gap-2 rounded-field bg-stone px-3 py-2 font-mono text-sm">
                 <span className="w-5 text-right text-xs text-ash tnum">{i + 1}</span>
                 <span className="text-bone">{w}</span>
               </li>

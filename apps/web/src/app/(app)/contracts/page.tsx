@@ -47,7 +47,7 @@ export default function ContractsPage() {
                             href={explorerAddressUrl(d.address)}
                             target="_blank"
                             rel="noreferrer noopener"
-                            className="inline-flex min-h-11 items-center gap-1 font-mono text-sm text-gild"
+                            className="inline-flex min-h-11 items-center gap-1 font-mono text-sm text-bone underline decoration-seam-strong underline-offset-4 hover:decoration-gild"
                           >
                             {shortAddress(d.address)} <IconExternal width={12} height={12} />
                           </a>
@@ -95,9 +95,9 @@ export default function ContractsPage() {
         {deployment?.contracts.SableGovernor ? (
           <div className="card mt-6 flex flex-col gap-4 p-5 md:flex-row md:items-center md:justify-between md:p-6">
             <div className="min-w-0">
-              <p className="font-mono text-[0.7rem] tracking-[0.16em] text-ash uppercase">{c.governorAt}</p>
+              <p className="type-label text-ash">{c.governorAt}</p>
               <p className="mt-1.5 max-w-2xl text-[0.94rem] leading-relaxed text-ash">{c.governorQueueNote}</p>
-              <Link href="/govern" className="mt-2 inline-flex min-h-11 items-center text-sm text-gild" data-testid="govern-link">
+              <Link href="/govern" className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-bone underline decoration-gild decoration-2 underline-offset-4" data-testid="govern-link">
                 {governCopy.link}
               </Link>
             </div>
@@ -107,7 +107,7 @@ export default function ContractsPage() {
                 target="_blank"
                 rel="noreferrer noopener"
                 title={c.openExplorer}
-                className="inline-flex min-h-11 items-center gap-1 font-mono text-sm text-gild"
+                className="inline-flex min-h-11 items-center gap-1 font-mono text-sm text-bone underline decoration-seam-strong underline-offset-4 hover:decoration-gild"
               >
                 {shortAddress(deployment.contracts.SableGovernor.address)} <IconExternal width={12} height={12} />
               </a>

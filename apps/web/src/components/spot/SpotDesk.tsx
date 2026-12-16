@@ -165,7 +165,7 @@ export function SpotDesk() {
           <dd className="text-right text-bone tnum">{minOut !== null && decimals ? `${formatUnits(minOut, decimals.out, { maxFraction: 6 })} ${toSym}` : "—"}</dd>
           <dt className="text-ash">{copy.spot.slippage}</dt>
           <dd className="text-right text-bone tnum">
-            {formatBps(slippageBps)} · {copy.spot.deadline(risk.spot.deadlineSec.value / 60)}
+            {formatBps(slippageBps)}, {copy.spot.deadline(risk.spot.deadlineSec.value / 60)}
           </dd>
         </dl>
 
@@ -193,12 +193,12 @@ export function SpotDesk() {
               </Badge>
             </div>
             <p className="mt-2 text-ash">{copy.spot.unavailableBody}</p>
-            <p className="mt-5 text-xs tracking-[0.12em] text-ash uppercase">{copy.spot.pending}</p>
+            <p className="type-label mt-5 text-ash">{copy.spot.pending}</p>
             <ul className="mt-2 flex flex-col gap-2">
               {desk.blockers.map((b) => (
-                <li key={b.code} className="flex items-start justify-between gap-3 rounded-xl border border-transparent bg-stone/70 px-4 py-3 text-sm">
+                <li key={b.code} className="flex items-start justify-between gap-3 rounded-field bg-stone px-4 py-3 text-sm">
                   <span className="text-bone/90">{copy.spot.blockers[b.code]}</span>
-                  <span className="shrink-0 font-mono text-xs text-lamp">{b.vItems.join(" · ")}</span>
+                  <span className="type-label shrink-0 text-lamp">{b.vItems.join(", ")}</span>
                 </li>
               ))}
             </ul>
@@ -210,7 +210,7 @@ export function SpotDesk() {
             href={SOURCES.rhTokenContracts}
             target="_blank"
             rel="noreferrer noopener"
-            className="mt-2 inline-flex min-h-11 items-center gap-1 text-gild underline underline-offset-4"
+            className="mt-2 inline-flex min-h-11 items-center gap-1 text-bone underline decoration-gild underline-offset-4"
           >
             {copy.spot.issuer} <IconExternal width={12} height={12} />
           </a>
@@ -242,7 +242,7 @@ function TokenField({
 }) {
   const id = `field-${label.replace(/\s+/g, "-").toLowerCase()}`;
   return (
-    <div className="rounded-2xl border border-transparent bg-stone/70 p-4">
+    <div className="rounded-card bg-stone p-4">
       <label htmlFor={id} className="text-xs text-ash">
         {label}
       </label>
@@ -284,7 +284,7 @@ function SlippageSettings({ value, onChange }: { value: number; onChange: (bps: 
   const current = checkSlippage(value);
   const { min, max } = risk.spot.slippageBps;
   return (
-    <div className="mb-4 rounded-2xl border border-transparent bg-stone/70 p-4">
+    <div className="mb-4 rounded-card bg-stone p-4">
       <p id="slip-label" className="text-sm text-bone">
         {copy.spot.slippage}
       </p>
@@ -301,7 +301,7 @@ function SlippageSettings({ value, onChange }: { value: number; onChange: (bps: 
             }}
             className={cx(
               "h-11 rounded-xl border px-3.5 text-sm tnum sm:h-9",
-              value === p && !custom ? "border-gild bg-gild/9 text-bone" : "border-seam text-ash hover:text-bone",
+              value === p && !custom ? "border-gild bg-gild text-on-accent" : "border-seam text-ash hover:text-bone",
             )}
           >
             {formatBps(p)}

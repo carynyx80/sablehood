@@ -38,7 +38,6 @@ export interface PreviewProductCopy {
 }
 
 export const previewCopy = {
-  eyebrow: (chain: string) => `Coming to ${chain}`,
   status: {
     notLive: (chain: string) => `Not live on ${chain}`,
     deployed: (n: number, total: number) => `${n} of ${total} contracts deployed`,

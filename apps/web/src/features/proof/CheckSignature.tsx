@@ -38,7 +38,7 @@ export function ExplanationView({ x }: { x: Explanation }) {
           <p className="text-sm text-ash">{p.digitsTitle}</p>
           <p className="mt-1 break-all font-mono text-xs leading-relaxed text-bone">
             {x.digits.slice(0, 64).map((d) => d.toString(16)).join("")}
-            <span className="text-gild"> · {x.digits.slice(64).map((d) => d.toString(16)).join("")}</span>
+            <span className="text-ash"> {x.digits.slice(64).map((d) => d.toString(16)).join("")}</span>
           </p>
           <p className="mt-1 text-xs text-ash">{p.checksum(x.checksum)}</p>
         </div>
@@ -60,7 +60,7 @@ export function ExplanationView({ x }: { x: Explanation }) {
           <p className="text-sm text-ash">{p.path}</p>
           <ol className="mt-2 flex flex-col gap-2">
             {x.path.map((s) => (
-              <li key={s.height} className="rounded-xl border border-transparent bg-stone/70 px-3 py-2">
+              <li key={s.height} className="rounded-field bg-stone px-3 py-2">
                 <p className="flex flex-wrap justify-between gap-2 text-xs text-ash">
                   <span>{p.level(s.height)}</span>
                   <span>{p.side[s.side]}</span>

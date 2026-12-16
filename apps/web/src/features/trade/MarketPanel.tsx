@@ -49,8 +49,8 @@ export function MarketList({
           aria-pressed={m.id === selected}
           onClick={() => onSelect(m.id)}
           className={cx(
-            "flex min-h-11 shrink-0 items-center gap-2 rounded-2xl border px-3.5 py-2 text-left transition-colors",
-            m.id === selected ? "border-gild/40 bg-gild/8 shadow-soft" : "border-seam bg-pelt hover:border-seam-strong",
+            "flex min-h-11 shrink-0 items-center gap-2 rounded-field border px-3.5 py-2 text-left transition-colors",
+            m.id === selected ? "border-bone bg-stone" : "border-seam bg-pelt hover:border-seam-strong",
           )}
         >
           <span className="text-sm font-semibold text-bone">{m.name}</span>
@@ -102,14 +102,14 @@ export function MarketPanel({ m, block, now, btcUsd }: { m: MarketSnapshot; bloc
         />
         <Stat label={`${c.funding} (${perpsCopy.units.perHour})`} value={fundingPerHour(m.fundingRate)} sub={c.fundingNote} testId="market-funding" />
         <Stat
-          label={`${c.oi} · ${c.oiLong}`}
+          label={c.oiLongLabel}
           value={formatSize(m.inverse, m.longOI)}
-          sub={`${c.cap} ${formatSize(m.inverse, capL)} · ${ratioPct(m.longOI, capL)}`}
+          sub={`${c.cap} ${formatSize(m.inverse, capL)} (${ratioPct(m.longOI, capL)})`}
         />
         <Stat
-          label={`${c.oi} · ${c.oiShort}`}
+          label={c.oiShortLabel}
           value={formatSize(m.inverse, m.shortOI)}
-          sub={`${c.cap} ${formatSize(m.inverse, capS)} · ${ratioPct(m.shortOI, capS)}`}
+          sub={`${c.cap} ${formatSize(m.inverse, capS)} (${ratioPct(m.shortOI, capS)})`}
         />
         <Stat label={c.perBlockCap} value={formatSats(m.params.perBlockNotionalCapSats)} />
       </div>

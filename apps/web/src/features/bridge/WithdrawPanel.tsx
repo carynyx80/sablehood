@@ -94,7 +94,7 @@ export function WithdrawPanel({
                       role="radio"
                       aria-checked={unit === u}
                       onClick={() => setUnit(u)}
-                      className={cx("min-h-11 rounded-lg px-3 text-xs sm:min-h-8", unit === u ? "bg-gild text-on-accent" : "bg-stone text-ash")}
+                      className={cx("min-h-11 rounded-sm px-3 text-xs sm:min-h-8", unit === u ? "bg-gild text-on-accent" : "bg-stone text-ash")}
                     >
                       {u === "sats" ? w.unitSats : w.unitBtc}
                     </button>
@@ -222,10 +222,10 @@ function WithdrawalList({ list, overview, chainTime }: { list: WithdrawalView[];
               },
             ];
             return (
-              <li key={String(x.id)} className="rounded-xl border border-transparent bg-stone/70 p-4" data-testid="withdrawal-item" data-state={overdue ? "overdue" : x.state}>
+              <li key={String(x.id)} className="rounded-field bg-stone p-4" data-testid="withdrawal-item" data-state={overdue ? "overdue" : x.state}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-base text-bone tnum">
-                    #{String(x.id)} · {formatSats(x.sats)}
+                    #{String(x.id)}, {formatSats(x.sats)}
                   </span>
                   {x.state === "paid" ? (
                     <Badge tone="rise" dot>

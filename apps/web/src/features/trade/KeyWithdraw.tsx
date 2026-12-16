@@ -146,7 +146,7 @@ export function KeyWithdraw({
           onClick={withdraw}
         >
           {c.signAndSend}
-          {amount ? ` · ${formatSats(amount)}` : ""}
+          {amount ? `, ${formatSats(amount)}` : ""}
         </Button>
       )}
       <p className="text-xs text-ash">{c.keyLedger}</p>

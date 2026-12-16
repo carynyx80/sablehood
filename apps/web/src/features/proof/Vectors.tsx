@@ -126,9 +126,9 @@ export function VectorsPanel({
             <tbody>
               {rows.map((v, i) => (
                 <tr key={v.no} className="border-t border-seam">
-                  <td className="px-3 py-2 font-mono text-ash tnum">
+                  <td className="px-3 py-2 text-ash tnum">
                     {onLoad ? (
-                      <button type="button" className="min-h-11 text-gild underline-offset-2 hover:underline sm:min-h-0" onClick={() => onLoad(v)} aria-label={p.loadVector(v.no)}>
+                      <button type="button" className="min-h-11 text-bone underline decoration-gild underline-offset-4 sm:min-h-0" onClick={() => onLoad(v)} aria-label={p.loadVector(v.no)}>
                         {v.no}
                       </button>
                     ) : (

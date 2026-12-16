@@ -75,9 +75,9 @@ export function OverviewPanel({ o }: { o: BridgeOverview }) {
           aria-valuemax={Number(bucket.capacity)}
           aria-valuenow={Number(bucket.available)}
           aria-valuetext={`${sats(bucket.available)} / ${sats(bucket.capacity)}`}
-          className="mt-2 h-2.5 overflow-hidden rounded-full border border-transparent bg-stone/70"
+          className="mt-2 h-2.5 overflow-hidden rounded-full bg-stone"
         >
-          <div className="h-full rounded-full bg-gild transition-[width] duration-500" style={{ width: `${Math.round(bucket.fill * 100)}%` }} />
+          <div className="h-full rounded-full bg-bone transition-[width] duration-500" style={{ width: `${Math.round(bucket.fill * 100)}%` }} />
         </div>
         <p className="mt-2 text-xs text-ash tnum">{c.bucketDetail(sats(o.params.mintLimitPer24hSats), sats(bucket.refillPerHour))}</p>
       </div>
@@ -86,7 +86,7 @@ export function OverviewPanel({ o }: { o: BridgeOverview }) {
         <Field label={c.available} value={sats(bucket.available)} testId="available-capacity" />
         <Field label={c.headroom} value={<span title={c.headroomNote}>{sats(o.mintHeadroom)}</span>} />
         <Field label={c.supply(brand.satsToken.symbol)} value={`${sats(o.totalSupply)} / ${sats(o.params.globalSupplyCapSats)}`} />
-        <Field label={c.perDeposit} value={`${formatBtc(o.params.perDepositCapSats, { trim: true })} · ${sats(o.params.perDepositCapSats)}`} />
+        <Field label={c.perDeposit} value={`${formatBtc(o.params.perDepositCapSats, { trim: true })} (${sats(o.params.perDepositCapSats)})`} />
         <Field label={c.minDeposit} value={sats(o.params.minDepositSats)} />
         <Field label={c.minWithdrawal} value={sats(o.params.minWithdrawalSats)} />
         <Field label={c.minConf} value={formatInteger(o.params.minConf)} />

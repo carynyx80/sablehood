@@ -64,7 +64,7 @@ export function SatsBoard({ compact = false }: { compact?: boolean }) {
           </Badge>
         </div>
         <p className="mt-2 max-w-2xl text-ash">{copy.landing.board.emptyBody}</p>
-        {!compact && <p className="mt-3 font-mono text-xs text-ash">{copy.landing.board.vItems}</p>}
+        {!compact && <p className="type-label mt-3 text-ash">{copy.landing.board.vItems}</p>}
         <div className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-3" aria-hidden>
           {[0, 1, 2].map((i) => (
             <div key={i} className="flex h-16 items-center justify-between rounded-xl border border-dashed border-seam px-4">
@@ -96,9 +96,9 @@ export function SatsBoard({ compact = false }: { compact?: boolean }) {
               <p className="text-xs text-ash">{r.name}</p>
             </div>
             <div className="text-right tnum">
-              <p className="text-gild">{formatSats(r.sats)}</p>
+              <p className="font-semibold text-bone">{formatSats(r.sats)}</p>
               <p className="text-xs text-ash">
-                {formatUsd(r.usd.answer, r.usd.decimals)} · {formatAge(r.usd.updatedAt, now)}
+                {formatUsd(r.usd.answer, r.usd.decimals)}, {formatAge(r.usd.updatedAt, now)}
               </p>
             </div>
           </li>

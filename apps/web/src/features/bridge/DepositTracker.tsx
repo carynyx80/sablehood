@@ -24,7 +24,7 @@ const lower = (h: string) => h.toLowerCase();
 function confText(cs: Confirmations): string {
   if (cs.status === "unknown-block") return t.unknownBlock;
   if (cs.status === "not-in-best-chain") return t.staleBlock;
-  return `${cs.status === "confirmed" ? t.confirmed(cs.confirmations) : t.confirming(cs.confirmations, cs.needed)} · ${t.atHeight(cs.height)}`;
+  return `${cs.status === "confirmed" ? t.confirmed(cs.confirmations) : t.confirming(cs.confirmations, cs.needed)}, ${t.atHeight(cs.height)}`;
 }
 
 const confs = (b: BlockView | undefined, bestHeight: bigint, minConf: number): Confirmations =>
@@ -71,7 +71,7 @@ export function DepositTracker({
       </h2>
       {account.logsTruncated && <p className="mt-2 text-xs text-lamp">{t.logsTruncated}</p>}
 
-      <h3 className="eyebrow mt-5">{t.observedTitle}</h3>
+      <h3 className="type-label mt-5 text-ash">{t.observedTitle}</h3>
       <p className="mt-1 text-xs text-ash">{t.observedNote}</p>
       <div className="mt-3" data-testid="observed-payments" data-api={api?.status ?? "loading"}>
         {api === null ? null : api.status === "not-configured" ? (
@@ -93,7 +93,7 @@ export function DepositTracker({
               ];
               const txid = displayHash(p.txid);
               return (
-                <li key={`${p.txid}:${p.vout}`} className="rounded-xl border border-transparent bg-stone/70 p-4">
+                <li key={`${p.txid}:${p.vout}`} className="rounded-field bg-stone p-4">
                   <p className="font-mono text-xs break-all text-ash">
                     {txid}:{p.vout}
                   </p>
@@ -123,7 +123,7 @@ export function DepositTracker({
       </ul>
 
       <form
-        className="mt-6 rounded-xl border border-transparent bg-stone/70 p-4"
+        className="mt-6 rounded-field bg-stone p-4"
         onSubmit={(e) => {
           e.preventDefault();
           onCheck();
@@ -180,7 +180,7 @@ function DepositItem({ d, addrs, bestHeight, minConf, gate, onChanged }: { d: De
   ];
   const tone = d.state === "minted" ? "rise" : d.state === "queued" ? "lamp" : d.state === "refunded" ? "neutral" : "ember";
   return (
-    <li className="rounded-xl border border-transparent bg-stone/70 p-4" data-testid="deposit-item" data-state={d.state}>
+    <li className="rounded-field bg-stone p-4" data-testid="deposit-item" data-state={d.state}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-base text-bone tnum">{formatSats(d.sats)}</span>
         <Badge tone={tone} dot>

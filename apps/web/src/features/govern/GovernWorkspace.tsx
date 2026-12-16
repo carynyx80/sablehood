@@ -132,14 +132,14 @@ function CallList({ s, clock }: { s: GovernSnapshot; clock: bigint }) {
           const step = callStep(c, clock);
           const p = c.proposal;
           return (
-            <li key={i} className="rounded-2xl border border-transparent bg-stone/70 p-4" data-testid={`govern-call-${i}`} data-step={step}>
+            <li key={i} className="rounded-card bg-stone p-4" data-testid={`govern-call-${i}`} data-step={step}>
               <div className="mb-2 flex flex-wrap items-center gap-2">
                 <span className="text-xs text-ash">{g.call(i + 1)}</span>
                 <span className="font-mono text-sm font-semibold break-all text-bone">{callName(c.call)}</span>
                 <Badge tone={stepTone[step]} dot>
                   {g.state[step]}
                 </Badge>
-                {p && <span className="font-mono text-xs text-ash">{g.proposal(p.id.toString())}</span>}
+                {p && <span className="text-xs text-ash tnum">{g.proposal(p.id.toString())}</span>}
               </div>
               <dl>
                 <Row k={g.target}>
@@ -154,7 +154,7 @@ function CallList({ s, clock }: { s: GovernSnapshot; clock: bigint }) {
                 {p && (p.state === "proposed" || p.state === "queued") && (
                   <Row k={g.eta}>
                     {g.utc(new Date(Number(p.eta) * 1000))}
-                    {clock < p.eta && <span className="ml-2 text-ash">· {g.remaining(formatDuration(Number(p.eta - clock)))}</span>}
+                    {clock < p.eta && <span className="block text-sm text-ash sm:ml-3 sm:inline">{g.remaining(formatDuration(Number(p.eta - clock)))}</span>}
                   </Row>
                 )}
               </dl>
@@ -169,7 +169,7 @@ function CallList({ s, clock }: { s: GovernSnapshot; clock: bigint }) {
   );
 }
 
-// ------------------------------------------------------------------ 1 · owners
+// ------------------------------------------------------------------ 1. owners
 
 function OwnersStep({ s, governor, clock, signOk }: { s: GovernSnapshot; governor: Address; clock: bigint; signOk: boolean }) {
   const config = useConfig();
@@ -277,7 +277,7 @@ function OwnersStep({ s, governor, clock, signOk }: { s: GovernSnapshot; governo
   };
 
   return (
-    <Panel title={g.owners.title} lead={g.owners.lead(s.threshold.toString(), String(s.owners.length))} testId="govern-owners">
+    <Panel step={1} title={g.owners.title} lead={g.owners.lead(s.threshold.toString(), String(s.owners.length))} testId="govern-owners">
       {pending.length === 0 ? (
         <p className="text-sm text-ash">{g.owners.proposed}</p>
       ) : (
@@ -289,11 +289,11 @@ function OwnersStep({ s, governor, clock, signOk }: { s: GovernSnapshot; governo
           </dl>
           <ul className="flex flex-col gap-2">
             {pending.map((p) => (
-              <li key={p.digest} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-stone/70 px-3 py-2" data-testid="govern-owner-sigs">
+              <li key={p.digest} className="flex flex-wrap items-center justify-between gap-2 rounded-field bg-stone px-3 py-2" data-testid="govern-owner-sigs">
                 <span className="font-mono text-sm break-all text-bone">{callName(p.status.call)}</span>
                 <span className="text-xs text-ash tnum">
                   {g.owners.signed(have(p).length, Number(s.threshold))}
-                  {have(p).length > 0 && ` · ${g.owners.signedBy} ${have(p).map((x) => shortAddress(x.signer)).join(", ")}`}
+                  {have(p).length > 0 && <span className="block sm:text-right">{`${g.owners.signedBy} ${have(p).map((x) => shortAddress(x.signer)).join(", ")}`}</span>}
                 </span>
               </li>
             ))}
@@ -335,7 +335,7 @@ function OwnersStep({ s, governor, clock, signOk }: { s: GovernSnapshot; governo
   );
 }
 
-// ------------------------------------------------------------------ 2 · guardian
+// ------------------------------------------------------------------ 2. guardian
 
 type Built = { epoch: number; seeds: Seeds; tree: Tree };
 
@@ -421,7 +421,7 @@ function GuardianStep({ s, governor, clock, signOk }: { s: GovernSnapshot; gover
   };
 
   return (
-    <Panel title={g.guardian.title} lead={g.guardian.lead} testId="govern-guardian">
+    <Panel step={2} title={g.guardian.title} lead={g.guardian.lead} testId="govern-guardian">
       {waiting.length === 0 && !built ? (
         <p className="text-sm text-ash">{g.guardian.nothing}</p>
       ) : (
@@ -485,7 +485,7 @@ function GuardianStep({ s, governor, clock, signOk }: { s: GovernSnapshot; gover
   );
 }
 
-// ------------------------------------------------------------------ 3 · execute
+// ------------------------------------------------------------------ 3. execute
 
 function ExecuteStep({ s, governor, clock, signOk }: { s: GovernSnapshot; governor: Address; clock: bigint; signOk: boolean }) {
   const { address } = useAccount();
@@ -499,7 +499,7 @@ function ExecuteStep({ s, governor, clock, signOk }: { s: GovernSnapshot; govern
     }
   };
   return (
-    <Panel title={g.execute.title} lead={g.execute.lead} testId="govern-execute">
+    <Panel step={3} title={g.execute.title} lead={g.execute.lead} testId="govern-execute">
       {ready.length === 0 ? (
         <p className="text-sm text-ash">{g.execute.nothing}</p>
       ) : (

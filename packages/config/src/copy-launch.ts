@@ -15,7 +15,7 @@ export const launchCopy = {
     tokenDescription: `A BTC-paired token launched on ${P} through ${N}: its bonding curve, price and trades, read from ${P}' contracts.`,
   },
   header: {
-    eyebrow: `Paired with BTC · on ${P} · ${brand.chain.name}`,
+    eyebrow: `Paired with BTC on ${P}, ${brand.chain.name}`,
     title: "Launch a BTC-paired token",
     lead: `Fill in a name and a ticker, sign once, and your token goes live on ${P}' bonding curve, priced in BTC from the first trade. ${N} is the front door; ${P} is the launchpad.`,
   },

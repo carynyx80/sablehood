@@ -26,16 +26,16 @@ export function SeamPanel({ seam, contracts, deployment }: { seam: SeamKey; cont
         <NotDeployed contracts={contracts} />
       ) : (
         <section className="card p-6 md:p-8">
-          <p className="eyebrow mb-3">{copy.seams.connectsTo}</p>
+          <h2 className="mb-4 font-display text-2xl text-bone">{copy.seams.connectsTo}</h2>
           <ul className="flex flex-col gap-2">
             {found.map((c) => (
-              <li key={c.name} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-transparent bg-stone/70 px-4 py-3">
+              <li key={c.name} className="flex flex-wrap items-center justify-between gap-2 rounded-field bg-stone px-4 py-3">
                 <span className="font-mono text-sm text-bone">{c.name}</span>
                 <a
                   href={explorerAddressUrl(c.address)}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="inline-flex min-h-11 items-center gap-1 font-mono text-sm text-gild sm:min-h-0"
+                  className="inline-flex min-h-11 items-center gap-1 font-mono text-sm text-bone underline decoration-gild underline-offset-4 sm:min-h-0"
                 >
                   {shortAddress(c.address)} <IconExternal width={12} height={12} />
                 </a>
@@ -45,17 +45,16 @@ export function SeamPanel({ seam, contracts, deployment }: { seam: SeamKey; cont
         </section>
       )}
       <section className="card p-6 md:p-8" aria-labelledby={`${seam}-flows`}>
-        <h2 id={`${seam}-flows`} className="eyebrow mb-4">
+        <h2 id={`${seam}-flows`} className="mb-4 font-display text-2xl text-bone">
           {copy.seams.whatItDoes}
         </h2>
-        <ol className="flex flex-col gap-3">
-          {s.flows.map((f, i) => (
-            <li key={f} className="flex items-baseline gap-3 text-[0.95rem] text-bone/90">
-              <span className="font-mono text-xs text-ash tnum">{String(i + 1).padStart(2, "0")}</span>
+        <ul className="flex flex-col divide-y divide-seam">
+          {s.flows.map((f) => (
+            <li key={f} className="py-3 text-[0.95rem] text-bone first:pt-0 last:pb-0">
               {f}
             </li>
           ))}
-        </ol>
+        </ul>
       </section>
     </div>
   );
